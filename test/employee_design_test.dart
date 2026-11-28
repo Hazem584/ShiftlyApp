@@ -299,7 +299,7 @@ void main() {
           ),
         ),
       );
-      expect(find.text('04:12:38'), findsOneWidget);
+      expect(find.text('04:12'), findsOneWidget);
       expect(tester.takeException(), isNull);
     },
   );

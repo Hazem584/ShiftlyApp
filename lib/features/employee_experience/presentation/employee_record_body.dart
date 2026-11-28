@@ -55,7 +55,7 @@ class EmployeeRecordBody extends StatelessWidget {
         ),
         const SizedBox(height: 8),
         Text(
-          '${context.tr('Scheduled')} ${WorkspaceTime.time(record.scheduledStartAt, zone)}–${WorkspaceTime.time(record.scheduledEndAt, zone)} · $zone',
+          '${context.tr('Scheduled')} ${WorkspaceTime.time(record.scheduledStartAt, zone)} – ${WorkspaceTime.time(record.scheduledEndAt, zone)}',
         ),
         const SizedBox(height: 24),
         EmployeeTile(

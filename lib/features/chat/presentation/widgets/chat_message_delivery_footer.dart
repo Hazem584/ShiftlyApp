@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart' hide TextDirection;
 import 'package:shiftly/core/utils/workspace_time.dart';
 
 import 'message_delivery_status.dart';
@@ -25,8 +24,11 @@ class ChatMessageDeliveryFooter extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         Text(
-          DateFormat.Hm(Localizations.localeOf(context).toString())
-              .format(WorkspaceTime.inWorkspace(createdAt, timezone)),
+          WorkspaceTime.time(
+            createdAt,
+            timezone,
+            locale: Localizations.localeOf(context).toString(),
+          ),
           style: Theme.of(context).textTheme.labelSmall
               ?.copyWith(color: foreground.withValues(alpha: .72)),
         ),

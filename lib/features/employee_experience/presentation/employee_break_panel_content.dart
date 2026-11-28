@@ -37,7 +37,7 @@ class EmployeeBreakPanelContent extends StatelessWidget {
           icon: Icons.coffee_outlined,
           title: context.tr(running ? 'Break timer' : 'A moment to recharge'),
           subtitle: running
-              ? '${remaining.inMinutes.toString().padLeft(2, '0')}:${(remaining.inSeconds % 60).toString().padLeft(2, '0')} · ${context.tr('remaining')}'
+              ? '${workDuration((remaining.inSeconds / 60).ceil().clamp(1, 9999), arabic: arabic)} · ${context.tr('remaining')}'
               : context.tr('Available break: {duration}', {
                   'duration': workDuration(
                     breaks.availableSeconds ~/ 60,

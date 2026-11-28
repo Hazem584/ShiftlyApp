@@ -10,9 +10,23 @@ pluginManagement {
 
     includeBuild("$flutterSdkPath/packages/flutter_tools/gradle")
 
+    resolutionStrategy {
+        eachPlugin {
+            when (requested.id.id) {
+                "com.android.application" ->
+                    useModule("com.android.tools.build:gradle:${requested.version}")
+                "com.google.gms.google-services" ->
+                    useModule("com.google.gms:google-services:${requested.version}")
+                "org.jetbrains.kotlin.android" ->
+                    useModule("org.jetbrains.kotlin:kotlin-gradle-plugin:${requested.version}")
+            }
+        }
+    }
+
     repositories {
-        mavenCentral()
         google()
+        maven("https://maven-central.storage-download.googleapis.com/maven2/")
+        mavenCentral()
         gradlePluginPortal()
     }
 }

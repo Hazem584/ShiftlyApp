@@ -26,7 +26,7 @@ class EmployeeCompletedShiftBody extends StatelessWidget {
       ),
       const SizedBox(height: 16),
       Text(
-        '${WorkspaceTime.time(attendance.clockInAt, timezone)} → ${WorkspaceTime.time(attendance.clockOutAt, timezone)} · $timezone',
+        '${WorkspaceTime.time(attendance.clockInAt, timezone)} → ${WorkspaceTime.time(attendance.clockOutAt, timezone)}',
       ),
       Text(
         workDurationWithOvertime(

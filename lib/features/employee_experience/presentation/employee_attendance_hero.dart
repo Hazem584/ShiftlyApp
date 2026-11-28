@@ -55,7 +55,6 @@ class _EmployeeAttendanceHeroState extends State<EmployeeAttendanceHero> {
             .clamp(0, 9999999);
     final h = (net ~/ 3600).toString().padLeft(2, '0');
     final m = (net % 3600 ~/ 60).toString().padLeft(2, '0');
-    final s = (net % 60).toString().padLeft(2, '0');
     final dark = Theme.of(context).brightness == Brightness.dark;
     return Container(
       key: const Key('employee-attendance-hero'),
@@ -76,7 +75,7 @@ class _EmployeeAttendanceHeroState extends State<EmployeeAttendanceHero> {
           EmployeeAttendanceHeroBody(
             attendance: a,
             timezone: widget.timezone,
-            clockText: '$h:$m:$s',
+            clockText: '$h:$m',
             overview: widget.overview,
             onOpen: widget.onOpen,
           ),

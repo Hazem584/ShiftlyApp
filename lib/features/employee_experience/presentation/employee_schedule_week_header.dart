@@ -27,7 +27,7 @@ class EmployeeScheduleWeekHeader extends StatelessWidget {
       children: [
         Expanded(
           child: Text(
-            '$firstDay–$lastDay ${DateFormat.yMMMM(locale).format(month)} · $timezone',
+            '$firstDay–$lastDay ${DateFormat.yMMMM(locale).format(month)}',
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
               color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),

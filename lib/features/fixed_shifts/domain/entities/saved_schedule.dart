@@ -25,5 +25,5 @@ class SavedSchedule {
       conversionPolicy == null ||
       conversionPolicy == 'LEGACY_UNVERSIONED';
   String get summary =>
-      '$name · ${ClockTime.minutes(fields['startMinute'] as int)} – ${ClockTime.minutes(fields['endMinute'] as int)}${(fields['endMinute'] as int) <= (fields['startMinute'] as int) ? ' (ends next day)' : ''} · $timezone';
+      '$name · ${ClockTime.minutes(fields['startMinute'] as int)} – ${ClockTime.minutes(fields['endMinute'] as int)}${(fields['endMinute'] as int) <= (fields['startMinute'] as int) ? ' (ends next day)' : ''}';
 }

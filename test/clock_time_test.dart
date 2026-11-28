@@ -45,22 +45,22 @@ void main() {
     () {
       expect(
         WorkspaceTime.time(DateTime.utc(2026, 1, 2, 5), 'America/New_York'),
-        '12:00 AM EST',
+        '12:00 AM',
       );
       expect(
         WorkspaceTime.dateTime(
           DateTime.utc(2026, 1, 2, 17),
           'America/New_York',
         ),
-        '2026-01-02 12:00 PM EST',
+        '2026-01-02 12:00 PM',
       );
       expect(
         WorkspaceTime.time(DateTime.utc(2026, 3, 8, 6, 30), 'America/New_York'),
-        '1:30 AM EST',
+        '1:30 AM',
       );
       expect(
         WorkspaceTime.time(DateTime.utc(2026, 3, 8, 7, 30), 'America/New_York'),
-        '3:30 AM EDT',
+        '3:30 AM',
       );
       final utc = WorkspaceTime.wallTimeToUtc(
         date: DateTime(2026, 1, 2),

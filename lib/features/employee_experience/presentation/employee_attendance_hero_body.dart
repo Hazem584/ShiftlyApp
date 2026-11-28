@@ -38,7 +38,7 @@ class EmployeeAttendanceHeroBody extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           Text(
-            '${time(attendance.scheduledStartAt)} – ${time(attendance.scheduledEndAt)} · $timezone',
+            '${time(attendance.scheduledStartAt)} – ${time(attendance.scheduledEndAt)}',
             style: const TextStyle(
               color: EmployeeDesign.heroText,
               fontSize: 15,

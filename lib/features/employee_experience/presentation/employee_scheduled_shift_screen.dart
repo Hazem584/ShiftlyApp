@@ -22,7 +22,7 @@ class EmployeeScheduledShiftScreen extends StatelessWidget {
       padding: const EdgeInsets.all(24),
       children: [
         Text(
-          '${WorkspaceTime.dateKey(shift.startsAt, timezone)} · $timezone',
+          WorkspaceTime.dateKey(shift.startsAt, timezone),
           style: Theme.of(context).textTheme.bodyMedium,
         ),
         const SizedBox(height: 24),

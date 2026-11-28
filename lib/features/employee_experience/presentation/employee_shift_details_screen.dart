@@ -28,7 +28,7 @@ class EmployeeShiftDetailsScreen extends StatelessWidget {
     final cubit = context.read<FlexibleAttendanceCubit>();
     final elig = cubit.state.eligibility;
     final notes = <String>[
-      '${value.template.name} · ${value.operationalDate} · $timezone',
+      '${value.template.name} · ${value.operationalDate}',
       if ((elig?.geofenceMode ?? 'OFF') != 'OFF')
         context.tr(
           'You must be on-site at the workplace location to clock in.',

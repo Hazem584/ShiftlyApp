@@ -80,15 +80,11 @@ Widget buildAttendanceRecordDetailsColumn(
                 ),
           style: Theme.of(context).textTheme.bodySmall,
         ),
-        Text(
-          context.tr('Operational date: {value1} / {value2}', {
-            'value1':
-                (record.operationalDate?.split('T').first ?? 'Not recorded')
-                    .toString(),
-            'value2': savedTimezone,
-          }),
-          style: Theme.of(context).textTheme.bodySmall,
-        ),
+        if (record.operationalDate != null)
+          Text(
+            record.operationalDate!.split('T').first,
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
       ],
       const SizedBox(height: 3),
       Text(

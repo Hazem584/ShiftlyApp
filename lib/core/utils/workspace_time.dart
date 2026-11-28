@@ -78,13 +78,13 @@ abstract final class WorkspaceTime {
     final date = locale?.split('_').first == 'ar'
         ? DateFormat.yMMMd('ar').format(value)
         : '${value.year}-$month-$day';
-    return '$date $time ${value.timeZoneName}';
+    return '$date $time';
   }
 
   static String time(DateTime? utc, String ianaName, {String? locale}) {
     if (utc == null) return 'Not recorded';
     final value = inWorkspace(utc, ianaName);
-    return '${ClockTime.wallTime(value, locale: locale)} ${value.timeZoneName}';
+    return ClockTime.wallTime(value, locale: locale);
   }
 
   static String _two(int value) => value.toString().padLeft(2, '0');

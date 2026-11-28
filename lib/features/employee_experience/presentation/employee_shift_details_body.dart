@@ -35,7 +35,7 @@ class EmployeeShiftDetailsBody extends StatelessWidget {
       padding: const EdgeInsets.all(24),
       children: [
         Text(
-          '${e.operationalDate} · $timezone',
+          e.operationalDate,
           style: Theme.of(context).textTheme.bodyMedium
               ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
         ),
