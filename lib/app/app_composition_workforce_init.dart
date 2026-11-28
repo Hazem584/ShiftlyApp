@@ -6,6 +6,7 @@ import 'package:shiftly/features/attendance/presentation/cubit/leave_requests_cu
 import 'package:shiftly/features/attendance/presentation/cubit/manager_attendance_cubit.dart';
 import 'package:shiftly/features/employees/presentation/cubit/employees_cubit.dart';
 import 'package:shiftly/features/fixed_shifts/presentation/cubit/fixed_shifts_cubit.dart';
+import 'package:shiftly/features/fixed_shifts/presentation/selfie/attendance_selfie_capture.dart';
 import 'package:shiftly/features/notifications/presentation/cubit/notifications_cubit.dart';
 import 'package:shiftly/features/profile/presentation/cubit/profile_cubit.dart';
 import 'package:shiftly/features/shifts/presentation/cubit/employee_shifts_cubit.dart';
@@ -61,6 +62,12 @@ void initializeWorkforceComposition(
       registered<NotificationsCubit>() ?? NotificationsCubit(c.notifications);
   c.flexibleAttendanceCubit = FlexibleAttendanceCubit(
     c.fixedShifts,
+    selfieReader: ({required requiredForPunch}) async {
+      final context =
+          c.router.routerDelegate.navigatorKey.currentState?.overlay?.context;
+      if (context == null || !context.mounted) return null;
+      return showAttendanceSelfieCamera(context);
+    },
     onAttendanceChanged: () async {
       await c.employeeAttendanceCubit.load(refresh: true);
       invalidateDashboardAndCalendar();

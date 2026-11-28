@@ -56,7 +56,7 @@ class _GeofenceRepo implements FixedShiftRepository {
     this.selfieMode = 'OFF',
     this.workLocations = const [],
   });
-  final String geofenceMode;
+  String geofenceMode;
   final String selfieMode;
   final List<WorkspaceWorkLocation> workLocations;
   AttendanceLocationPoint? lastClockInLocation;
@@ -281,46 +281,71 @@ void main() {
     },
   );
 
-  test('rejects before opening selfie camera when employee is outside work location in ENFORCE mode', () async {
-    var selfieCalls = 0;
-    final repo = _GeofenceRepo(
-      'ENFORCE',
-      selfieMode: 'REQUIRED',
-      workLocations: const [
-        WorkspaceWorkLocation(
-          id: 'loc-1',
-          workspaceId: 'workspace-1',
-          name: 'Cairo HQ',
-          latitude: 30.0444,
-          longitude: 31.2357,
-          radiusMeters: 100,
-        ),
-      ],
-    );
+  test(
+    'checks a newly enforced work location before opening the selfie camera',
+    () async {
+      var selfieCalls = 0;
+      final repo = _GeofenceRepo(
+        'OFF',
+        selfieMode: 'REQUIRED',
+        workLocations: const [
+          WorkspaceWorkLocation(
+            id: 'loc-1',
+            workspaceId: 'workspace-1',
+            name: 'Cairo HQ',
+            latitude: 30.0444,
+            longitude: 31.2357,
+            radiusMeters: 100,
+          ),
+        ],
+      );
+      final cubit = FlexibleAttendanceCubit(
+        repo,
+        locationReader: ({required requiredForPunch}) async =>
+            const AttendanceLocationPoint(
+              latitude: 30.0600,
+              longitude: 31.2500,
+              accuracyMeters: 10,
+            ),
+        selfieReader: ({required requiredForPunch}) async {
+          selfieCalls++;
+          return 'base64-jpeg-selfie';
+        },
+      )..bindSession(_scope);
+      await cubit.load();
+      repo.geofenceMode = 'ENFORCE';
+
+      final res = await cubit.clockIn(_occurrence());
+      expect(res, FixedShiftMutationResult.failure);
+      expect(selfieCalls, 0);
+      expect(repo.lastClockInLocation, isNull);
+      expect(
+        cubit.state.failure?.message,
+        contains('outside the allowed workplace area'),
+      );
+      expect(cubit.state.recoveryBlocked, isFalse);
+      await cubit.close();
+    },
+  );
+
+  test('cancelling a required selfie stops clock-in and clears the pending request', () async {
+    final repo = _GeofenceRepo('OFF', selfieMode: 'REQUIRED');
     final cubit = FlexibleAttendanceCubit(
       repo,
-      locationReader: ({required requiredForPunch}) async =>
-          const AttendanceLocationPoint(
-            latitude: 30.0600,
-            longitude: 31.2500,
-            accuracyMeters: 10,
-          ),
       selfieReader: ({required requiredForPunch}) async {
-        selfieCalls++;
-        return 'base64-jpeg-selfie';
+        expect(requiredForPunch, isTrue);
+        return null;
       },
     )..bindSession(_scope);
     await cubit.load();
 
-    final res = await cubit.clockIn(_occurrence());
-    expect(res, FixedShiftMutationResult.failure);
-    expect(selfieCalls, 0);
-    expect(repo.lastClockInLocation, isNull);
     expect(
-      cubit.state.failure?.message,
-      contains('outside the allowed workplace area'),
+      await cubit.clockIn(_occurrence()),
+      FixedShiftMutationResult.failure,
     );
-    expect(cubit.state.recoveryBlocked, isFalse);
+    expect(cubit.state.failure?.code, 'SELFIE_REQUIRED');
+    expect(cubit.state.current, isNull);
+    expect(repo.savedPending, isNull);
     await cubit.close();
   });
 }

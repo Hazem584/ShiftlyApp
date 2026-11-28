@@ -94,7 +94,11 @@ class FlexibleClockInController {
         return FixedShiftMutationResult.stale;
       }
       host.emitState(
-        host.state.copyWith(recovery: pending, recoveryBlocked: true),
+        host.state.copyWith(
+          eligibility: fresh,
+          recovery: pending,
+          recoveryBlocked: true,
+        ),
       );
       return await submitPendingClockIn(
         host,

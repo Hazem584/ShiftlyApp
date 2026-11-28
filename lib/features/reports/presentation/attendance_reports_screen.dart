@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shiftly/core/localization/app_localizations.dart';
 import 'package:shiftly/core/widgets/app_content_loading.dart';
+import 'package:shiftly/core/widgets/hub_section_navigation.dart';
 import 'package:shiftly/features/reports/domain/report_export.dart';
 import 'package:shiftly/features/reports/presentation/attendance_report_actions.dart';
 import 'package:shiftly/features/reports/presentation/attendance_report_controls.dart';
@@ -35,7 +36,10 @@ class _AttendanceReportsScreenState extends State<AttendanceReportsScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text(context.tr('Attendance summary'))),
+    appBar: AppBar(
+      leading: HubSectionNavigation.backButtonOf(context),
+      title: Text(context.tr('Attendance summary')),
+    ),
     body: BlocConsumer<AttendanceReportsCubit, AttendanceReportsState>(
       listenWhen: (b, a) => b.range != null && a.range == null,
       listener: (context, _) =>

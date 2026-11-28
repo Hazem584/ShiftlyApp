@@ -4,6 +4,7 @@ import 'package:shiftly/core/localization/app_localizations.dart';
 import 'package:shiftly/core/offline/read_sync_banner.dart';
 import 'package:shiftly/core/offline/read_sync_state.dart';
 import 'package:shiftly/core/services/toast_service.dart';
+import 'package:shiftly/core/widgets/hub_section_navigation.dart';
 import 'package:shiftly/features/fixed_shifts/presentation/cubit/fixed_shifts_cubit.dart';
 import 'package:shiftly/features/fixed_shifts/presentation/screens/shift_templates_actions.dart';
 import 'package:shiftly/features/fixed_shifts/presentation/screens/shift_templates_body.dart';
@@ -17,7 +18,10 @@ class ShiftTemplatesScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text(context.tr('Shift templates'))),
+    appBar: AppBar(
+      leading: HubSectionNavigation.backButtonOf(context),
+      title: Text(context.tr('Shift templates')),
+    ),
     body: BlocConsumer<ManagerTemplatesCubit, ManagerTemplatesState>(
       listenWhen: (a, b) => a.failure != b.failure && b.failure != null,
       listener: (context, state) => ToastService.error(

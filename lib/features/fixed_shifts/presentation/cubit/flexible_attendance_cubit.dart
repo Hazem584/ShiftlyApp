@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:shiftly/core/error/api_exception.dart';
+import 'package:shiftly/core/error/failure.dart';
 import 'package:shiftly/core/location/location_reader.dart';
 import 'package:shiftly/core/location/selfie_capture.dart';
 import 'package:shiftly/core/session/feature_scope.dart';
@@ -20,18 +22,17 @@ class FlexibleAttendanceCubit extends Cubit<FlexibleAttendanceState>
     String Function()? uuid,
     DateTime Function()? now,
     AttendanceLocationReader? locationReader,
-    AttendanceSelfieReader? selfieReader,
+    this._selfieReader,
   }) : _now = now ?? DateTime.now,
        _uuid = uuid ?? fixedShiftUuid,
        _locationReader = locationReader ?? readDeviceAttendanceLocation,
-       _selfieReader = selfieReader ?? captureFrontCameraSelfieBase64,
        super(const FlexibleAttendanceState());
   final FixedShiftRepository _repository;
   final FutureOr<void> Function()? onAttendanceChanged;
   final String Function() _uuid;
   final DateTime Function() _now;
   final AttendanceLocationReader _locationReader;
-  final AttendanceSelfieReader _selfieReader;
+  final AttendanceSelfieReader? _selfieReader;
   FeatureSessionScope? _scope;
   int _generation = 0, _revision = 0;
   bool _refreshQueued = false, _busy = false;
@@ -115,7 +116,16 @@ class FlexibleAttendanceCubit extends Cubit<FlexibleAttendanceState>
   Future<String?> readSelfie() async {
     final mode = state.eligibility?.selfieMode ?? 'OFF';
     if (mode == 'OFF') return null;
-    return _selfieReader(requiredForPunch: mode == 'REQUIRED');
+    final required = mode == 'REQUIRED';
+    final selfie = await _selfieReader?.call(requiredForPunch: required);
+    if ((selfie == null || selfie.isEmpty) && required) {
+      throw const ApiException(
+        code: 'SELFIE_REQUIRED',
+        message: 'Take a front-camera selfie to clock in at this workspace.',
+        kind: FailureKind.validation,
+      );
+    }
+    return selfie;
   }
 
   @override

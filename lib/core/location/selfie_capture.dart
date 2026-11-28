@@ -1,15 +1,10 @@
-import 'package:image_picker/image_picker.dart';
-import 'package:shiftly/core/location/native_selfie_capture.dart'
-    if (dart.library.js_interop) 'package:shiftly/core/location/browser_selfie_capture.dart';
-
 typedef AttendanceSelfieReader = Future<String?> Function({
   required bool requiredForPunch,
 });
 
-Future<String?> captureFrontCameraSelfieBase64({
-  required bool requiredForPunch,
-  ImagePicker? picker,
-}) => platformCaptureFrontCameraSelfieBase64(
-  requiredForPunch: requiredForPunch,
-  picker: picker,
-);
+const attendanceSelfieTitle = 'Take a verification selfie';
+const attendanceSelfieInstructions =
+    '• Remove any glasses.\n'
+    '• Use bright, even lighting on your face.\n'
+    '• Center your face and look straight at the camera.';
+const attendanceSelfieButtonLabel = 'Take selfie';

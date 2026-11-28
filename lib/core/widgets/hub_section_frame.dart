@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
 import 'package:shiftly/core/localization/app_localizations.dart';
+import 'package:shiftly/core/widgets/hub_section_navigation.dart';
 
 class HubSectionFrame extends StatelessWidget {
   const HubSectionFrame({
@@ -20,14 +20,7 @@ class HubSectionFrame extends StatelessWidget {
         Align(
           alignment: AlignmentDirectional.centerStart,
           child: TextButton.icon(
-            onPressed: () {
-              final router = GoRouter.of(context);
-              if (router.canPop()) {
-                router.pop();
-              } else {
-                router.go(fallback);
-              }
-            },
+            onPressed: () => HubSectionNavigation.goBack(context, fallback),
             icon: const BackButtonIcon(),
             label: Text(context.tr(title)),
           ),

@@ -3,7 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shiftly/core/localization/app_localizations.dart';
 import 'package:shiftly/core/session/session_coordinator.dart';
-import 'package:shiftly/core/widgets/hub_section_frame.dart';
+import 'package:shiftly/core/widgets/hub_section_navigation.dart';
 import 'package:shiftly/features/shell/presentation/screens/work_hub_section_resolver.dart';
 
 class WorkHubScreen extends StatelessWidget {
@@ -20,11 +20,8 @@ class WorkHubScreen extends StatelessWidget {
       'Shift templates, workplace GPS geofence & selfie rules',
       'shifts',
     ),
-    (
-      'Tasks & announcements',
-      'Personal tasks, team assigned tasks & announcements',
-      'personal',
-    ),
+    ('My personal tasks', 'Your personal tasks', 'personal'),
+    ('Team announcements', null, 'announcements'),
     (
       'Reports & payroll',
       'Attendance analytics, payroll calculations & Excel/PDF export',
@@ -37,11 +34,7 @@ class WorkHubScreen extends StatelessWidget {
     final member = context.read<SessionCoordinator?>()?.state.activeMembership;
     final selected = resolveWorkHubSection(section, member);
     if (selected != null) {
-      return HubSectionFrame(
-        title: 'Work hub',
-        fallback: '/work',
-        child: selected,
-      );
+      return HubSectionNavigation(fallback: '/work', child: selected);
     }
     return Scaffold(
       appBar: AppBar(title: Text(context.tr('Work hub'))),
@@ -62,7 +55,7 @@ class WorkHubScreen extends StatelessWidget {
                   vertical: 10,
                 ),
                 title: Text(context.tr(item.$1)),
-                subtitle: Text(context.tr(item.$2)),
+                subtitle: item.$2 == null ? null : Text(context.tr(item.$2!)),
                 onTap: () => context.push('/work?tab=${item.$3}'),
               ),
             ),

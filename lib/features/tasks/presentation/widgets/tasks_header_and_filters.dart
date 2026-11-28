@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shiftly/core/localization/app_localizations.dart';
+import 'package:shiftly/core/widgets/hub_section_navigation.dart';
 
 import '../../application/tasks_cubit.dart';
 
@@ -12,7 +13,10 @@ Widget buildTasksHeader(
   padding: const EdgeInsets.fromLTRB(24, 20, 12, 24),
   child: Row(
     children: [
-      if (Navigator.canPop(context)) const BackButton(),
+      if (HubSectionNavigation.backButtonOf(context) case final back?)
+        back
+      else if (Navigator.canPop(context))
+        const BackButton(),
       Expanded(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,

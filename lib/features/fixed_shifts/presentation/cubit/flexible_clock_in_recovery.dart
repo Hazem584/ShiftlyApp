@@ -68,6 +68,7 @@ Future<FixedShiftMutationResult> recoverSavedFlexibleClockIn(
         );
         return FixedShiftMutationResult.failure;
       }
+      host.emitState(host.state.copyWith(eligibility: fresh));
     }
     return await submitPendingClockIn(
       host,

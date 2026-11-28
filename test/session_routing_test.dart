@@ -373,6 +373,79 @@ void main() {
     },
   );
 
+  testWidgets(
+    'work sections render a single back button and keep inbox links',
+    (tester) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(430, 932);
+      tester.view.padding = FakeViewPadding(top: 44);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetPadding);
+      getIt.registerSingleton<TeamWorkRepository>(_RoutingTeamWork());
+      addTearDown(() => getIt.unregister<TeamWorkRepository>());
+      await _pumpRole(tester, WorkspaceRole.manager);
+      await tester.tap(find.byKey(const Key('nav-2')));
+      await tester.pumpAndSettle();
+
+      for (final (section, title) in const [
+        ('tasks', 'Action inbox'),
+        ('shifts', 'Shift templates'),
+        ('personal', 'A little more done.'),
+        ('announcements', 'Team announcements'),
+        ('reports', 'Attendance summary'),
+      ]) {
+        final destination = find.byKey(Key('work-destination-$section'));
+        await tester.ensureVisible(destination);
+        await tester.tap(destination);
+        await tester.pumpAndSettle();
+        expect(find.text(title), findsOneWidget);
+        expect(find.text('Work hub'), findsNothing);
+        final back = find.byType(BackButton);
+        expect(back, findsOneWidget);
+        expect(tester.getTopLeft(back).dy, greaterThanOrEqualTo(44));
+        if (section == 'tasks') {
+          final records = find.widgetWithText(ActionChip, 'Team records');
+          expect(find.text('Team records'), findsOneWidget);
+          await tester.tap(records);
+          await tester.pumpAndSettle();
+          expect(find.text('Team records'), findsOneWidget);
+          expect(find.text('Work hub'), findsNothing);
+          expect(find.byType(BackButton), findsOneWidget);
+          await tester.tap(find.byType(BackButton));
+          await tester.pumpAndSettle();
+          expect(find.text('Action inbox'), findsOneWidget);
+        }
+        if (section == 'personal') {
+          expect(
+            find.widgetWithText(ChoiceChip, 'Announcements'),
+            findsNothing,
+          );
+        }
+        await tester.tap(back);
+        await tester.pumpAndSettle();
+        expect(find.text('Work hub'), findsOneWidget);
+      }
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets('a directly opened work section has a back button to the hub', (
+    tester,
+  ) async {
+    await _pumpRole(tester, WorkspaceRole.manager);
+    final navigation = find.byKey(const Key('manager-bottom-navigation'));
+    final router = GoRouter.of(tester.element(navigation));
+    router.go('/work?tab=shifts');
+    await tester.pumpAndSettle();
+    final back = find.byType(BackButton);
+    expect(back, findsOneWidget);
+    await tester.tap(back);
+    await tester.pumpAndSettle();
+    expect(router.routeInformationProvider.value.uri.toString(), '/work');
+    expect(find.text('Work hub'), findsOneWidget);
+  });
+
   testWidgets('dashboard avatar opens the manager profile', (tester) async {
     await _pumpRole(tester, WorkspaceRole.manager);
     await tester.tap(find.byKey(const Key('nav-4')));

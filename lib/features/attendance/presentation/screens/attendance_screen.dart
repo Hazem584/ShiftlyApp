@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:shiftly/core/localization/app_localizations.dart';
+import 'package:shiftly/core/widgets/hub_section_navigation.dart';
 import 'package:shiftly/features/attendance/presentation/cubit/attendance_calendar_cubit.dart';
 import 'package:shiftly/features/attendance/presentation/cubit/leave_requests_cubit.dart';
 import 'package:shiftly/features/attendance/presentation/cubit/manager_attendance_cubit.dart';
@@ -75,17 +77,27 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    body: SafeArea(
-      child: RefreshIndicator(
-        onRefresh: _refresh,
-        child: AttendanceScreenContent(
-          selectedTab: _selectedTab,
-          timezone: widget.timezone,
+  Widget build(BuildContext context) {
+    final back = HubSectionNavigation.backButtonOf(context);
+    return Scaffold(
+      appBar: back == null
+          ? null
+          : AppBar(
+              leading: back,
+              title: Text(context.tr(attendanceSectionTitle(_selectedTab))),
+            ),
+      body: SafeArea(
+        child: RefreshIndicator(
           onRefresh: _refresh,
-          onSelected: _selectTab,
+          child: AttendanceScreenContent(
+            selectedTab: _selectedTab,
+            timezone: widget.timezone,
+            onRefresh: _refresh,
+            onSelected: _selectTab,
+            showTitle: back == null,
+          ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }

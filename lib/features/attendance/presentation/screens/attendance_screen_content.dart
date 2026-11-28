@@ -9,16 +9,24 @@ import 'package:shiftly/features/attendance/presentation/widgets/attendance_tab_
 import 'package:shiftly/features/attendance/presentation/widgets/leave_requests_panel.dart';
 import 'package:shiftly/features/attendance/presentation/widgets/manager_attendance_panel.dart';
 
+String attendanceSectionTitle(int tab) => switch (tab) {
+  1 => 'Team requests',
+  2 => 'Monthly calendar',
+  _ => 'Team records',
+};
+
 class AttendanceScreenContent extends StatelessWidget {
   const AttendanceScreenContent({
     required this.selectedTab,
     required this.timezone,
     required this.onRefresh,
     required this.onSelected,
+    this.showTitle = true,
     super.key,
   });
 
   final int selectedTab;
+  final bool showTitle;
   final String timezone;
   final Future<void> Function() onRefresh;
   final ValueChanged<int> onSelected;
@@ -29,17 +37,13 @@ class AttendanceScreenContent extends StatelessWidget {
     padding: const EdgeInsets.fromLTRB(18, 14, 18, 30),
     children: [
       ReadSyncBanner(category: ReadCategory.attendance, onRefresh: onRefresh),
-      Text(
-        context.tr(
-          selectedTab == 2
-              ? 'Monthly calendar'
-              : selectedTab == 1
-              ? 'Team requests'
-              : 'Team records',
+      if (showTitle) ...[
+        Text(
+          context.tr(attendanceSectionTitle(selectedTab)),
+          style: Theme.of(context).textTheme.headlineSmall,
         ),
-        style: Theme.of(context).textTheme.headlineSmall,
-      ),
-      const SizedBox(height: 8),
+        const SizedBox(height: 8),
+      ],
       Text(
         context.tr('Workspace time · {timezone}', {'timezone': timezone}),
         style: Theme.of(context).textTheme.bodySmall,
