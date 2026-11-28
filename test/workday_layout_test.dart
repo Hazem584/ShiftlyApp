@@ -71,7 +71,7 @@ void main() {
       final cubit = HomeAttendance(active());
       final breaks = ShiftBreakController(now: () => now)..bind('owner');
       await mountAttendance(tester, cubit, breaks);
-      expect(find.text('02:48:00'), findsOneWidget);
+      expect(find.text('02:48'), findsOneWidget);
       Future<void> start() async {
         await tester.ensureVisible(
           find.byKey(const Key('employee-break-action')),
