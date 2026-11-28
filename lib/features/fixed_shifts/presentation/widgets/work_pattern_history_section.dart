@@ -18,14 +18,9 @@ List<Widget> buildWorkPatternHistorySection(
     ExpansionTile(
       tilePadding: EdgeInsets.zero,
       title: Text(
-        context.tr('Version history ({value1})', {
+        context.tr('Previous shifts ({value1})', {
           'value1': history.history.length.toString(),
         }),
-      ),
-      subtitle: Text(
-        context.tr(
-          'New patterns create versions; history is never overwritten.',
-        ),
       ),
       children: [
         for (final pattern in history.history)

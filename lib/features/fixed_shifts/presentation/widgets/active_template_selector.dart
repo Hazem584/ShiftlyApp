@@ -17,7 +17,7 @@ class ActiveTemplateSelector extends StatelessWidget {
     initialValue: value,
     isExpanded: true,
     decoration: InputDecoration(
-      labelText: context.tr('Active fixed-shift template'),
+      labelText: context.tr('Select shift'),
     ),
     items: [
       for (final template in templates.where((v) => v.active))

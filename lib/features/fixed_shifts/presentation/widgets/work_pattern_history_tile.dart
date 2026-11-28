@@ -17,37 +17,51 @@ class WorkPatternHistoryTile extends StatelessWidget {
   final String timezone;
 
   @override
-  Widget build(BuildContext context) => ListTile(
-    contentPadding: EdgeInsets.zero,
-    leading: Icon(
-      pattern.effectiveTo == null
-          ? Icons.event_available_outlined
-          : Icons.history_rounded,
-    ),
-    title: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          isCurrent
-              ? context.tr('Current assignment')
-              : pattern.effectiveFrom.compareTo(
-                      WorkspaceTime.dateKey(DateTime.now().toUtc(), timezone),
-                    ) >
-                    0
-              ? context.tr('Future assignment')
-              : context.tr('Historical assignment'),
-        ),
-        WeekdayRow(days: pattern.expectedWeekdays),
-      ],
-    ),
-    subtitle: Text(
-      context.tr('{value1}\n{value2} → {value3}', {
-        'value1': pattern.assignmentSnapshot != null
-            ? savedScheduleLabel(context, pattern.assignmentSnapshot!)
-            : context.tr('Assignment evidence not recorded'),
-        'value2': pattern.effectiveFrom,
-        'value3': pattern.effectiveTo ?? context.tr('ongoing'),
-      }),
-    ),
-  );
+  Widget build(BuildContext context) {
+    final isFuture =
+        !isCurrent &&
+        pattern.effectiveFrom.compareTo(
+              WorkspaceTime.dateKey(DateTime.now().toUtc(), timezone),
+            ) >
+            0;
+    final statusLabel = isCurrent
+        ? context.tr('Current')
+        : isFuture
+        ? context.tr('Upcoming')
+        : context.tr('Previous');
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(
+                isCurrent
+                    ? Icons.check_circle_outline
+                    : Icons.history_rounded,
+                size: 18,
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  pattern.assignmentSnapshot != null
+                      ? savedScheduleLabel(context, pattern.assignmentSnapshot!)
+                      : statusLabel,
+                  style: const TextStyle(fontWeight: FontWeight.w600),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          WeekdayRow(days: pattern.expectedWeekdays),
+          const SizedBox(height: 4),
+          Text(
+            '$statusLabel · ${pattern.effectiveFrom} → ${pattern.effectiveTo ?? context.tr('ongoing')}',
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
+        ],
+      ),
+    );
+  }
 }

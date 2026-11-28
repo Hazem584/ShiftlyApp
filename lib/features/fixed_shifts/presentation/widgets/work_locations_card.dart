@@ -20,12 +20,15 @@ Widget buildWorkLocationsCard({
   required VoidCallback onRefresh,
 }) {
   final disabled = loading || busy;
+  final scheme = Theme.of(context).colorScheme;
   return SurfaceCard(
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Row(
           children: [
+            Icon(Icons.verified_user_outlined, color: scheme.primary),
+            const SizedBox(width: 10),
             Expanded(
               child: Text(
                 context.tr('Workplace locations & Geofence'),
@@ -38,12 +41,19 @@ Widget buildWorkLocationsCard({
             ),
           ],
         ),
+        const SizedBox(height: 4),
         Text(
           context.tr(
             'Verify that employees clock in from an approved branch radius.',
           ),
+          style: Theme.of(context).textTheme.bodySmall,
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 12),
+        Text(
+          context.tr('Workplace location check'),
+          style: Theme.of(context).textTheme.labelLarge,
+        ),
+        const SizedBox(height: 6),
         _chipsRow(
           context,
           'geofence-mode',
@@ -56,7 +66,7 @@ Widget buildWorkLocationsCard({
           disabled,
           onModeChanged,
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: 12),
         Text(
           context.tr('Front-camera selfie at clock-in'),
           style: Theme.of(context).textTheme.labelLarge,
@@ -74,32 +84,41 @@ Widget buildWorkLocationsCard({
           disabled,
           onSelfieModeChanged,
         ),
-        const SizedBox(height: 8),
-        Align(
-          alignment: AlignmentDirectional.centerStart,
-          child: OutlinedButton.icon(
-            key: const Key('add-work-location'),
-            onPressed: disabled ? null : onAdd,
-            icon: const Icon(Icons.add_location_alt_outlined),
-            label: Text(context.tr('Add work location')),
-          ),
+        const Divider(height: 24),
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                context.tr('Work location'),
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+            ),
+            FilledButton.tonalIcon(
+              key: const Key('add-work-location'),
+              onPressed: disabled ? null : onAdd,
+              icon: const Icon(Icons.add_location_alt_outlined, size: 18),
+              label: Text(context.tr('Add work location')),
+            ),
+          ],
         ),
+        const SizedBox(height: 8),
         if (error != null)
           Text(
             context.tr(error),
-            style: TextStyle(color: Theme.of(context).colorScheme.error),
+            style: TextStyle(color: scheme.error),
           ),
         if (loading) const AppContentLoading(rows: 1),
         if (!loading && locations.isEmpty)
-          Text(context.tr('No work locations added yet.')),
+          Text(
+            context.tr('No work locations added yet.'),
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
         for (final loc in locations)
           ListTile(
             contentPadding: EdgeInsets.zero,
-            leading: const Icon(Icons.place_outlined),
+            leading: Icon(Icons.place_outlined, color: scheme.primary),
             title: Text(loc.name),
-            subtitle: Text(
-              '${loc.latitude.toStringAsFixed(5)}, ${loc.longitude.toStringAsFixed(5)} · ${loc.radiusMeters}m',
-            ),
+            subtitle: Text('${loc.radiusMeters}m · ${loc.latitude.toStringAsFixed(4)}, ${loc.longitude.toStringAsFixed(4)}'),
             trailing: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -108,7 +127,7 @@ Widget buildWorkLocationsCard({
                   onPressed: disabled ? null : () => onEdit(loc),
                 ),
                 IconButton(
-                  icon: const Icon(Icons.archive_outlined),
+                  icon: const Icon(Icons.delete_outline),
                   onPressed: disabled ? null : () => onArchive(loc),
                 ),
               ],
@@ -128,6 +147,7 @@ Widget _chipsRow(
   ValueChanged<String> onSelect,
 ) => Wrap(
   spacing: 8,
+  runSpacing: 6,
   children: [
     for (final item in options)
       ChoiceChip(

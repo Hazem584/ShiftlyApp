@@ -238,4 +238,20 @@ const arabicShiftsWorkflowTranslations = <String, String>{
   'Reset overtime': 'إلغاء الإضافي (نهاية الشفت)',
   'Set the actual clock-in, clock-out, and overtime directly.':
       'حدّد وقت الحضور الفعلي ووقت الانصراف والـ Overtime مباشرة.',
+  'Regular working days and assigned shift': 'أيام العمل الأسبوعية والشيفت المعيّن',
+  'Assigned shift': 'الشيفت المعيّن',
+  'Starts {value1}{value2}': 'يبدأ من {value1}{value2}',
+  'No shift assigned yet. Schedule a shift below.':
+      'لم يتم تعيين شيفت بعد. يمكنك تعيين شيفت جديد بالأسفل.',
+  'Schedule new shift': 'تعيين شيفت جديد',
+  'Previous shifts ({value1})': 'الشيفتات السابقة ({value1})',
+  'Upcoming': 'قادم',
+  'Choose the shift, working days, and start date for this employee.':
+      'اختر الشيفت وأيام العمل الأسبوعية وتاريخ البداية لهذا الموظف.',
+  'Select shift': 'اختر الشيفت',
+  'Working days': 'أيام العمل',
+  'Start date: {value1}': 'تاريخ البداية: {value1}',
+  'Confirm shift schedule': 'تأكيد جدول الشيفت',
+  '{value1}\nStart date: {value2}': '{value1}\nتاريخ البداية: {value2}',
+  'Save schedule': 'حفظ الجدول',
 };

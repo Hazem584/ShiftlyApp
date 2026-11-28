@@ -21,7 +21,7 @@ class WorkHubScreen extends StatelessWidget {
       'shifts',
     ),
     ('My personal tasks', 'Your personal tasks', 'personal'),
-    ('Team announcements', null, 'announcements'),
+    ('Team announcements', 'Stay updated with the latest team news and updates', 'announcements'),
     (
       'Reports & payroll',
       'Attendance analytics, payroll calculations & Excel/PDF export',
@@ -55,7 +55,7 @@ class WorkHubScreen extends StatelessWidget {
                   vertical: 10,
                 ),
                 title: Text(context.tr(item.$1)),
-                subtitle: item.$2 == null ? null : Text(context.tr(item.$2!)),
+                subtitle: Text(context.tr(item.$2)),
                 onTap: () => context.push('/work?tab=${item.$3}'),
               ),
             ),

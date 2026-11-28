@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:shiftly/core/localization/app_localizations.dart';
-import 'package:shiftly/core/widgets/manager_form_page.dart';
 import 'package:shiftly/features/fixed_shifts/domain/repositories/fixed_shift_repository.dart';
 import 'package:shiftly/features/fixed_shifts/presentation/utils/shift_templates_formatters.dart';
 
@@ -16,78 +15,110 @@ class ManagerTemplateDetails extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
     final start = shiftTemplatesScreenTod(template.startMinute).format(context);
     final end = shiftTemplatesScreenTod(template.endMinute).format(context);
     final rows = [
-      ('Grace minutes', template.graceMinutes),
-      ('Early check-in minutes', template.allowedEarlyCheckInMinutes),
-      ('Late check-in minutes', template.allowedLateCheckInMinutes),
-      ('Minimum work minutes', template.minimumWorkMinutes),
-      ('Break minutes', template.breakMinutes),
+      ('Grace minutes', '${template.graceMinutes} min'),
+      ('Break minutes', '${template.breakMinutes} min'),
+      ('Early check-in minutes', '${template.allowedEarlyCheckInMinutes} min'),
+      ('Late check-in minutes', '${template.allowedLateCheckInMinutes} min'),
+      ('Minimum work minutes', '${template.minimumWorkMinutes} min'),
     ];
     void closeAndRun(VoidCallback fn) {
       Navigator.pop(context);
       fn();
     }
 
-    return ManagerFormPage(
-      title: template.name,
-      subtitle: template.description,
-      content: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Card(
-            child: ListTile(
-              leading: const Icon(Icons.schedule_outlined),
-              title: Text('$start – $end'),
-              subtitle: Text(
-                context.tr(
-                  template.overnight
-                      ? 'Ends the following day'
-                      : 'Same-day shift',
+    return SafeArea(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                BackButton(onPressed: () => Navigator.pop(context)),
+                Expanded(
+                  child: Text(
+                    template.name,
+                    style: Theme.of(context).textTheme.titleLarge,
+                  ),
                 ),
-              ),
+              ],
             ),
-          ),
-          if (template.workLocationName != null) ...[
-            const SizedBox(height: 10),
-            Card(
-              child: ListTile(
-                leading: const Icon(Icons.place_outlined),
-                title: Text(context.tr('Work location')),
-                trailing: Text(template.workLocationName!),
+            if (template.description != null &&
+                template.description!.trim().isNotEmpty) ...[
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                child: Text(template.description!),
               ),
-            ),
-          ],
-          const SizedBox(height: 16),
-          for (final v in rows) ...[
-            Card(
-              child: ListTile(
-                title: Text(context.tr(v.$1)),
-                trailing: Text('${v.$2}'),
-              ),
-            ),
-            const SizedBox(height: 10),
-          ],
-        ],
-      ),
-      actions: template.active
-          ? [
-              TextButton(
-                onPressed: () => closeAndRun(onArchive),
-                child: Text(context.tr('Archive template')),
-              ),
-              FilledButton(
-                onPressed: () => closeAndRun(onEdit),
-                child: Text(context.tr('Edit template')),
-              ),
-            ]
-          : [
-              TextButton(
-                onPressed: () => Navigator.pop(context),
-                child: Text(context.tr('Done')),
-              ),
+              const SizedBox(height: 12),
             ],
+            Container(
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: scheme.primaryContainer,
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: Row(
+                children: [
+                  Icon(Icons.schedule_outlined, color: scheme.primary),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      '$start – $end · ${context.tr(template.overnight ? 'Ends the following day' : 'Same-day shift')}${template.workLocationName == null ? '' : ' · ${template.workLocationName}'}',
+                      style: const TextStyle(fontWeight: FontWeight.w600),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 14),
+            Wrap(
+              spacing: 10,
+              runSpacing: 10,
+              children: [
+                for (final r in rows)
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 10,
+                    ),
+                    decoration: BoxDecoration(
+                      color: scheme.surfaceContainerLow,
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: scheme.outlineVariant),
+                    ),
+                    child: Text('${context.tr(r.$1)}: ${r.$2}'),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 20),
+            if (template.active)
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      onPressed: () => closeAndRun(onArchive),
+                      icon: const Icon(Icons.archive_outlined),
+                      label: Text(context.tr('Archive template')),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: FilledButton.icon(
+                      onPressed: () => closeAndRun(onEdit),
+                      icon: const Icon(Icons.edit_outlined),
+                      label: Text(context.tr('Edit template')),
+                    ),
+                  ),
+                ],
+              ),
+          ],
+        ),
+      ),
     );
   }
 }
