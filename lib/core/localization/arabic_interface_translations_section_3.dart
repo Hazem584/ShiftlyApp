@@ -6,7 +6,7 @@ const arabicTranslationSection3 = <String, String>{
   'Shift: {value1}': 'الشيفت: {value1}',
   'Clock-in: {value1}': 'الحضور: {value1}',
   'Clock-out: {value1}': 'الخروج: {value1}',
-  'Assignment: {value1}': 'التعيين: {value1}',
+  'Assigned to: {value1}': 'مكلّف به: {value1}',
   'Extra authorization: {value1}': 'تصريح الشيفت الإضافي: {value1}',
   'Entered by membership: {value1}': 'سجّله العضو: {value1}',
   'Saved schedule: {value1} to {value2}':

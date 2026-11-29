@@ -21,8 +21,8 @@ List<Widget> buildTemplateAttendanceInfo(
     ),
     if (record.assignmentId != null)
       Text(
-        context.tr('Assignment: {value1}', {
-          'value1': (record.assignmentId).toString(),
+        context.tr('Assigned to: {value1}', {
+          'value1': record.employee.displayName,
         }),
       ),
     if (record.extraAuthorizationId != null)

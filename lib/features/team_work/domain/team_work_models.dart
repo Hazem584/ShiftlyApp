@@ -34,7 +34,7 @@ class CorrectionRequest {
       ? null
       : workMap(occurrenceSnapshot!['schedule'])['name'] as String?;
   String? get operationalDate =>
-      occurrenceSnapshot?['operationalDate'] as String?;
+      ApiModelParser.optionalDateKey(occurrenceSnapshot?['operationalDate']);
 }
 
 class AssignedTeamTask {

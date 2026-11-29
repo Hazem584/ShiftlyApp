@@ -14,17 +14,16 @@ class AttendanceDayDecision extends Equatable {
   final String date, employeeMembershipId, status, reason;
   final int revision;
   final ShiftEmployeeSummary employee;
-  factory AttendanceDayDecision.fromJson(Map<String, Object?> j) =>
-      AttendanceDayDecision(
-        date: ApiModelParser.string(j, 'operationalDate').split('T').first,
-        employeeMembershipId: ApiModelParser.string(j, 'employeeMembershipId'),
-        status: ApiModelParser.string(j, 'status'),
-        reason: ApiModelParser.string(j, 'reason'),
-        revision: ApiModelParser.integer(j, 'revision'),
-        employee: ShiftEmployeeSummary.fromJson(
-          ApiModelParser.map(j['employee']),
-        ),
-      );
+  factory AttendanceDayDecision.fromJson(
+    Map<String, Object?> j,
+  ) => AttendanceDayDecision(
+    date: ApiModelParser.dateKey(j, 'operationalDate', allowTimestamp: true),
+    employeeMembershipId: ApiModelParser.string(j, 'employeeMembershipId'),
+    status: ApiModelParser.string(j, 'status'),
+    reason: ApiModelParser.string(j, 'reason'),
+    revision: ApiModelParser.integer(j, 'revision'),
+    employee: ShiftEmployeeSummary.fromJson(ApiModelParser.map(j['employee'])),
+  );
   @override
   List<Object?> get props => [
     date,
@@ -59,9 +58,7 @@ class AttendanceControlEvent extends Equatable {
         ApiModelParser.optionalMap(j['before'])?['status'] as String?,
         ApiModelParser.optionalMap(j['after'])?['status'] as String?,
         employee: ApiModelParser.optionalString(j['employee']),
-        operationalDate: ApiModelParser.optionalString(j['operationalDate'])
-            ?.split('T')
-            .first,
+        operationalDate: ApiModelParser.optionalDateKey(j['operationalDate']),
       );
   @override
   List<Object?> get props => [
@@ -87,7 +84,7 @@ class AttendanceApprovedDay extends Equatable {
   final ShiftEmployeeSummary? employee;
   factory AttendanceApprovedDay.fromJson(Map<String, Object?> j) =>
       AttendanceApprovedDay(
-        ApiModelParser.string(j, 'date'),
+        ApiModelParser.dateKey(j, 'date', allowTimestamp: true),
         ApiModelParser.string(j, 'employeeMembershipId'),
         ApiModelParser.string(j, 'status'),
         j['employee'] == null

@@ -33,7 +33,7 @@ AttendanceRecordApi parseAttendanceRecordApi(
   shiftTemplateId: ApiModelParser.optionalString(json['shiftTemplateId']),
   templateName: ApiModelParser.optionalString(json['templateName']),
   workspaceTimezone: ApiModelParser.optionalString(json['workspaceTimezone']),
-  operationalDate: ApiModelParser.optionalString(json['operationalDate']),
+  operationalDate: ApiModelParser.optionalDateKey(json['operationalDate']),
   scheduledStartAt: ApiModelParser.optionalDate(json['scheduledStartAt']),
   scheduledEndAt: ApiModelParser.optionalDate(json['scheduledEndAt']),
   graceMinutesUsed: ApiModelParser.optionalInteger(json['graceMinutesUsed']),

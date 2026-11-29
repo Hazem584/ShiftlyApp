@@ -42,7 +42,11 @@ class ScheduleException {
     return ScheduleException(
       id: ApiModelParser.string(json, 'id'),
       workspaceId: ApiModelParser.string(json, 'workspaceId'),
-      operationalDate: ApiModelParser.string(json, 'operationalDate'),
+      operationalDate: ApiModelParser.dateKey(
+        json,
+        'operationalDate',
+        allowTimestamp: true,
+      ),
       kind: ApiModelParser.string(json, 'kind'),
       reason: ApiModelParser.string(json, 'reason'),
       status: ApiModelParser.string(json, 'status'),
@@ -82,7 +86,11 @@ class ScheduleExceptionNotice {
   final String operationalDate, kind, reason;
   factory ScheduleExceptionNotice.fromJson(Map<String, Object?> json) =>
       ScheduleExceptionNotice(
-        operationalDate: ApiModelParser.string(json, 'operationalDate'),
+        operationalDate: ApiModelParser.dateKey(
+          json,
+          'operationalDate',
+          allowTimestamp: true,
+        ),
         kind: ApiModelParser.string(json, 'kind'),
         reason: ApiModelParser.string(json, 'reason'),
       );

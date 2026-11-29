@@ -25,7 +25,9 @@ List<Widget> buildManagerAttendanceRecordInfo(
       record.source == AttendanceSource.template
           ? context.tr('Template: {value1} • {value2}', {
               'value1': (record.templateName ?? 'Unavailable').toString(),
-              'value2': (record.operationalDate ?? 'Unknown date').toString(),
+              'value2':
+                  record.operationalDate ??
+                  WorkspaceTime.dateKey(record.clockInAt, tz),
             })
           : context.tr('Shift: {value1}', {
               'value1':

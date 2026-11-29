@@ -28,6 +28,37 @@ abstract final class ApiModelParser {
   static String? optionalString(Object? value) =>
       value is String && value.isNotEmpty ? value : null;
 
+  static String dateKey(
+    Map<String, Object?> json,
+    String key, {
+    bool allowTimestamp = false,
+  }) {
+    final value = string(json, key);
+    final match = RegExp(r'^(\d{4})-(\d{2})-(\d{2})$').firstMatch(value);
+    if (match == null) {
+      final date = allowTimestamp ? DateTime.tryParse(value) : null;
+      if (date == null) throw FormatException('Invalid $key');
+      return date.toUtc().toIso8601String().split('T').first;
+    }
+    final year = int.parse(match.group(1)!);
+    final month = int.parse(match.group(2)!);
+    final day = int.parse(match.group(3)!);
+    final date = DateTime.utc(year, month, day);
+    if (date.year != year || date.month != month || date.day != day) {
+      throw FormatException('Invalid $key');
+    }
+    return value;
+  }
+
+  static String? optionalDateKey(Object? value) {
+    if (optionalString(value) == null) return null;
+    try {
+      return dateKey({'date': value}, 'date', allowTimestamp: true);
+    } on FormatException {
+      return null;
+    }
+  }
+
   static int integer(Map<String, Object?> json, String key, {int minimum = 0}) {
     final value = json[key];
     if (value is! int || value < minimum) throw FormatException('Invalid $key');
