@@ -36,7 +36,7 @@ Future<ReportExportFile> buildPdfReport(
         pw.SizedBox(height: 12),
         buildPdfReportTable(
           ExportSheetData.summaryHeaders.map(strings.text).toList(),
-          [...data.summaryRows, ExportSheetData.summaryRow(data.totals)],
+          [...data.summaryRows, data.summaryTotalsRow],
           font,
           rtl,
         ),

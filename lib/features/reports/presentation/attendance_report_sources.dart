@@ -28,8 +28,10 @@ class AttendanceSummarySource extends DataTableSource {
           (m.excessMinutes / 60).toStringAsFixed(2),
           r.hourlyRate.toStringAsFixed(2),
           r.basePay.toStringAsFixed(2),
-          r.deductions.toStringAsFixed(2),
           r.overtimePay.toStringAsFixed(2),
+          r.bonuses.toStringAsFixed(2),
+          r.advances.toStringAsFixed(2),
+          r.deductions.toStringAsFixed(2),
           r.netPay.toStringAsFixed(2),
         ])
           DataCell(Text('$value')),

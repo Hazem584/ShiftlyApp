@@ -43,4 +43,11 @@ const reportExportLabelKeys = <String>[
   "Unknown",
   "Extra shift",
   "Regular shift",
+  "Hourly rate",
+  "Base pay",
+  "Overtime pay",
+  "Bonuses",
+  "Salary advances",
+  "Deductions",
+  "Net payable",
 ];

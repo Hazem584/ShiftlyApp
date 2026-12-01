@@ -5,6 +5,8 @@ import 'package:shiftly/core/offline/read_sync_cubit.dart';
 import 'package:shiftly/features/chat/data/chat_realtime.dart';
 import 'package:shiftly/features/chat/domain/repositories/chat_repository.dart';
 import 'package:shiftly/features/fixed_shifts/domain/repositories/fixed_shift_repository.dart';
+import 'package:shiftly/features/payroll/data/pdf_payslip_exporter.dart';
+import 'package:shiftly/features/payroll/domain/payroll_repository.dart';
 import 'package:shiftly/features/reports/data/attendance_report_exporter.dart';
 import 'package:shiftly/features/reports/data/native_report_file_delivery.dart';
 import 'package:shiftly/features/reports/domain/report_export.dart';
@@ -27,6 +29,7 @@ Widget buildAppScopeProviders({
       RepositoryProvider<ReportExporter>(
         create: (_) => AttendanceReportExporter(),
       ),
+      RepositoryProvider<PayslipExporter>(create: (_) => PdfPayslipExporter()),
       RepositoryProvider<ReportFileDelivery>(
         create: (_) => NativeReportFileDelivery(),
       ),

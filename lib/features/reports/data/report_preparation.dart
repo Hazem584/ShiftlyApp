@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:shiftly/features/attendance/domain/entities/attendance_record_api.dart';
+import 'package:shiftly/features/payroll/domain/payroll_models.dart';
 import 'package:shiftly/features/reports/domain/attendance_report.dart';
 
 class ReportPreparation {
@@ -12,6 +13,8 @@ class ReportPreparation {
     required this.employees,
     required this.records,
     this.payrollDays,
+    this.policy = const WorkspacePayrollPolicy(),
+    this.payrollLedger,
   });
   final String workspaceId, workspaceName, timezone;
   final ReportRange range;
@@ -19,6 +22,9 @@ class ReportPreparation {
   final List<ReportEmployee> employees;
   final List<AttendanceRecordApi> records;
   final Map<String, ({int absent, int leave})>? payrollDays;
+  final WorkspacePayrollPolicy policy;
+  final Map<String, ({double advances, double bonuses, double penalties})>?
+  payrollLedger;
 }
 
 Future<AttendanceReport> prepareAttendanceReport(ReportPreparation input) =>
@@ -56,6 +62,8 @@ AttendanceReport buildAttendanceReport(ReportPreparation input) {
     employees: sorted,
     records: records,
     payrollDays: input.payrollDays,
+    policy: input.policy,
+    payrollLedger: input.payrollLedger,
   );
   // Populate the report's lazy metric cache in the worker, not during rendering.
   report.totalsFor(null);

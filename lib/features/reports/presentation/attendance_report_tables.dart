@@ -26,8 +26,10 @@ const _summaryColumns = [
   'Schedule excess hours',
   'Hourly rate',
   'Base pay',
-  'Deductions',
   'Overtime pay',
+  'Bonuses',
+  'Salary advances',
+  'Deductions',
   'Net payable',
 ];
 

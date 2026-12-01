@@ -40,8 +40,10 @@ class ExportSheetData {
     'Schedule excess hours',
     'Hourly rate',
     'Base pay',
-    'Deductions',
     'Overtime pay',
+    'Bonuses',
+    'Salary advances',
+    'Deductions',
     'Net payable',
   ];
 
@@ -74,9 +76,37 @@ class ExportSheetData {
       m.excessMinutes / 60,
       row.hourlyRate,
       row.basePay,
-      row.deductions,
       row.overtimePay,
+      row.bonuses,
+      row.advances,
+      row.deductions,
       row.netPay,
+    ];
+  }
+
+  List<Object> get summaryTotalsRow {
+    final m = totals.metrics;
+    double sum(double Function(ReportEmployeeRow) fn) =>
+        rows.fold(0.0, (a, r) => a + fn(r));
+    return [
+      totals.employee.name,
+      m.attendanceDays,
+      m.approved,
+      m.pending,
+      m.rejected,
+      m.open,
+      m.late,
+      m.lateMinutes,
+      m.workMinutes / 60,
+      m.extraMinutes / 60,
+      m.excessMinutes / 60,
+      0.0,
+      sum((r) => r.basePay),
+      sum((r) => r.overtimePay),
+      sum((r) => r.bonuses),
+      sum((r) => r.advances),
+      sum((r) => r.deductions),
+      sum((r) => r.netPay),
     ];
   }
 

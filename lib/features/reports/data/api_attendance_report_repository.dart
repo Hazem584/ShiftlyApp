@@ -1,6 +1,7 @@
 import 'package:shiftly/features/attendance/domain/repositories/attendance_calendar_repository.dart';
 import 'package:shiftly/features/attendance/domain/repositories/attendance_repository.dart';
 import 'package:shiftly/features/employees/domain/repositories/employee_repository.dart';
+import 'package:shiftly/features/payroll/domain/payroll_repository.dart';
 import 'package:shiftly/features/reports/data/report_data_fetchers.dart';
 import 'package:shiftly/features/reports/domain/attendance_report.dart';
 
@@ -13,12 +14,14 @@ class ApiAttendanceReportRepository implements AttendanceReportRepository {
     this._employees, {
     DateTime Function()? now,
     this.calendar,
+    this.payroll,
   }) : _now = now ?? DateTime.now;
 
   final AttendanceRepository _attendance;
   final EmployeeRepository _employees;
   final DateTime Function() _now;
   final AttendanceCalendarRepository? calendar;
+  final PayrollRepository? payroll;
 
   @override
   Future<AttendanceReport> load({
@@ -52,6 +55,17 @@ class ApiAttendanceReportRepository implements AttendanceReportRepository {
             isCurrent,
           )
         : null;
+    ReportPageValidator.checkCurrent(isCurrent);
+    final payrollRepo = payroll;
+    PayrollEntriesBundle? payrollBundle;
+    if (payrollRepo != null) {
+      payrollBundle = await payrollRepo.listEntries(
+        workspaceId,
+        from: range.startKey,
+        to: range.endKey,
+      );
+      ReportPageValidator.checkCurrent(isCurrent);
+    }
     final report = await prepareAttendanceReport(
       ReportPreparation(
         workspaceId: workspaceId,
@@ -62,6 +76,8 @@ class ApiAttendanceReportRepository implements AttendanceReportRepository {
         employees: employees,
         records: records,
         payrollDays: payrollDays,
+        policy: payrollBundle?.policy ?? const WorkspacePayrollPolicy(),
+        payrollLedger: payrollBundle?.totalsByEmployee(),
       ),
     );
     ReportPageValidator.checkCurrent(isCurrent);

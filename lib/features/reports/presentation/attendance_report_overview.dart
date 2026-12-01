@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shiftly/core/localization/app_localizations.dart';
 import 'package:shiftly/core/utils/workspace_time.dart';
+import 'package:shiftly/features/payroll/presentation/manager_payroll_entries_screen.dart';
+import 'package:shiftly/features/payroll/presentation/payroll_policy_dialog.dart';
+import 'package:shiftly/features/payroll/presentation/payslip_export_action.dart';
 import 'package:shiftly/features/reports/domain/attendance_report.dart';
 import 'package:shiftly/features/reports/domain/report_export.dart';
 import 'package:shiftly/features/reports/presentation/attendance_report_totals.dart';
@@ -77,6 +80,63 @@ List<Widget> buildReportOverviewSection(
           onPressed: busy ? null : () => onExport(ReportFileFormat.pdf),
           icon: const Icon(Icons.picture_as_pdf_outlined),
           label: Text(context.tr('Export PDF')),
+        ),
+        if (state.employeeId != null &&
+            report.rowsFor(state.employeeId).isNotEmpty)
+          OutlinedButton.icon(
+            key: const Key('report-export-payslip'),
+            onPressed: busy
+                ? null
+                : () => exportPayslipPdf(
+                    context,
+                    report
+                        .rowsFor(state.employeeId)
+                        .first
+                        .toPayslipInput(
+                          workspaceName: report.workspaceName,
+                          periodLabel: report.range.label,
+                        ),
+                  ),
+            icon: const Icon(Icons.receipt_long_outlined),
+            label: Text(context.tr('Payslip PDF')),
+          ),
+        OutlinedButton.icon(
+          key: const Key('open-payroll-entries'),
+          onPressed: busy
+              ? null
+              : () async {
+                  await Navigator.push(
+                    context,
+                    MaterialPageRoute<void>(
+                      builder: (_) => ManagerPayrollEntriesScreen(
+                        workspaceId: report.workspaceId,
+                        employeeId: state.employeeId,
+                        from: report.range.startKey,
+                        to: report.range.endKey,
+                      ),
+                    ),
+                  );
+                  if (context.mounted) await cubit.load();
+                },
+          icon: const Icon(Icons.account_balance_wallet_outlined),
+          label: Text(context.tr('Advances, bonuses & penalties')),
+        ),
+        OutlinedButton.icon(
+          key: const Key('open-lateness-policy'),
+          onPressed: busy
+              ? null
+              : () async {
+                  final saved = await showDialog<bool>(
+                    context: context,
+                    builder: (_) => PayrollPolicyDialog(
+                      workspaceId: report.workspaceId,
+                      initial: report.policy,
+                    ),
+                  );
+                  if (saved == true && context.mounted) await cubit.load();
+                },
+          icon: const Icon(Icons.policy_outlined),
+          label: Text(context.tr('Lateness policy')),
         ),
         IconButton(
           tooltip: context.tr('Refresh report'),

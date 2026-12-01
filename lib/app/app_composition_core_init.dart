@@ -24,6 +24,7 @@ import 'package:shiftly/features/dashboard/presentation/cubit/dashboard_cubit.da
 import 'package:shiftly/features/onboarding/data/memory_onboarding_storage.dart';
 import 'package:shiftly/features/onboarding/domain/repositories/onboarding_storage.dart';
 import 'package:shiftly/features/onboarding/presentation/cubit/onboarding_cubit.dart';
+import 'package:shiftly/features/payroll/domain/payroll_repository.dart';
 import 'package:shiftly/features/reports/data/api_attendance_report_repository.dart';
 import 'package:shiftly/features/reports/presentation/attendance_reports_cubit.dart';
 
@@ -99,6 +100,7 @@ void initializeCoreComposition(
       c.attendance,
       c.employees,
       calendar: calendar,
+      payroll: registered<PayrollRepository>(),
     ),
   );
 }

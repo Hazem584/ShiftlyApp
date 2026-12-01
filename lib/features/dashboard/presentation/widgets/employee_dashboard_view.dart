@@ -54,7 +54,11 @@ class EmployeeDashboardView extends StatelessWidget {
           title: context.tr('My salary & earnings'),
           subtitle:
               '${context.tr('Net payable')}: ${data.summary.netPayMonth.toStringAsFixed(2)} ${data.summary.currency}',
-          onTap: () => showEmployeeMyPayrollSheet(context, data.summary),
+          onTap: () => showEmployeeMyPayrollSheet(
+            context,
+            data.summary,
+            dashboard: data,
+          ),
         ),
         const SizedBox(height: 14),
         EmployeeTile(

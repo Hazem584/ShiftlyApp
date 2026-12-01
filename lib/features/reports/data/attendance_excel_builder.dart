@@ -21,7 +21,7 @@ ReportExportFile buildExcelReport(ExportSheetData data) {
   for (final row in data.summaryRows) {
     _append(summarySheet, row);
   }
-  _append(summarySheet, ExportSheetData.summaryRow(data.totals), header: true);
+  _append(summarySheet, data.summaryTotalsRow, header: true);
   summarySheet.setColumnWidth(0, 28);
   for (var col = 1; col < ExportSheetData.summaryHeaders.length; col++) {
     summarySheet.setColumnWidth(col, 22);

@@ -24,6 +24,8 @@ class ReportAnalyticsCard extends StatelessWidget {
     final netPayroll = rows.fold<double>(0, (sum, r) => sum + r.netPay);
     final deductions = rows.fold<double>(0, (sum, r) => sum + r.deductions);
     final overtime = rows.fold<double>(0, (sum, r) => sum + r.overtimePay);
+    final bonuses = rows.fold<double>(0, (sum, r) => sum + r.bonuses);
+    final advances = rows.fold<double>(0, (sum, r) => sum + r.advances);
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -48,6 +50,14 @@ class ReportAnalyticsCard extends StatelessWidget {
                 Text(
                   '${context.tr('Deductions')}: ${deductions.toStringAsFixed(2)}',
                 ),
+                if (advances > 0)
+                  Text(
+                    '${context.tr('Salary advances')}: ${advances.toStringAsFixed(2)}',
+                  ),
+                if (bonuses > 0)
+                  Text(
+                    '${context.tr('Bonuses')}: ${bonuses.toStringAsFixed(2)}',
+                  ),
                 Text(
                   '${context.tr('Overtime pay')}: ${overtime.toStringAsFixed(2)}',
                 ),

@@ -20,6 +20,8 @@ import 'package:shiftly/features/fixed_shifts/domain/repositories/schedule_excep
 import 'package:shiftly/features/fixed_shifts/domain/repositories/work_location_repository.dart';
 import 'package:shiftly/features/fixed_shifts/presentation/cubit/fixed_shifts_cubit.dart';
 import 'package:shiftly/features/notifications/presentation/cubit/notifications_cubit.dart';
+import 'package:shiftly/features/payroll/data/api_payroll_repository.dart';
+import 'package:shiftly/features/payroll/domain/payroll_repository.dart';
 import 'package:shiftly/features/profile/data/api_profile_repository.dart';
 import 'package:shiftly/features/profile/data/profile_image_picker.dart';
 import 'package:shiftly/features/profile/domain/repositories/profile_repository.dart';
@@ -40,6 +42,9 @@ void registerOperationsAndFactoryDependencies(GetIt t) {
     )
     ..registerLazySingleton<WorkLocationRepository>(
       () => ApiWorkLocationRepository(t()),
+    )
+    ..registerLazySingleton<PayrollRepository>(
+      () => ApiPayrollRepository(t()),
     )
     ..registerLazySingleton<ProfileRepository>(
       () => ApiProfileRepository(
