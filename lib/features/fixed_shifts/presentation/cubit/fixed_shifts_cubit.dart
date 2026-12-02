@@ -5,4 +5,3 @@ export 'package:shiftly/features/fixed_shifts/presentation/cubit/manager_templat
 export 'package:shiftly/features/fixed_shifts/presentation/cubit/manager_templates_state.dart';
 export 'package:shiftly/features/fixed_shifts/presentation/cubit/work_pattern_cubit.dart';
 export 'package:shiftly/features/fixed_shifts/presentation/cubit/work_pattern_state.dart';
-export 'package:shiftly/features/fixed_shifts/presentation/widgets/schedule_exceptions_section.dart';

@@ -29,7 +29,7 @@ class AppMonitor with WidgetsBindingObserver {
     _auth = authentication.authStateChanges.listen(
       (_) => unawaited(heartbeat()),
     );
-    _timer = Timer.periodic(const Duration(seconds: 30), (_) {
+    _timer = Timer.periodic(const Duration(minutes: 3), (_) {
       if (_telemetry.lifecycle == 'resumed') unawaited(heartbeat());
     });
     unawaited(heartbeat());

@@ -42,7 +42,7 @@ class MonitoringRuntime with WidgetsBindingObserver {
   void start() {
     WidgetsBinding.instance.addObserver(this);
     _icons.start();
-    _timer = Timer.periodic(const Duration(seconds: 30), (_) {
+    _timer = Timer.periodic(const Duration(minutes: 15), (_) {
       if (WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed) {
         unawaited(checkRelease());
       }

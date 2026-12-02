@@ -33,7 +33,11 @@ class PlatformGateState extends State<PlatformGate>
       }
       unawaited(_refresh());
     });
-    _timer = Timer.periodic(const Duration(seconds: 30), (_) => _refresh());
+    _timer = Timer.periodic(const Duration(minutes: 5), (_) {
+      if (WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed) {
+        unawaited(_refresh());
+      }
+    });
     unawaited(_refresh());
   }
 

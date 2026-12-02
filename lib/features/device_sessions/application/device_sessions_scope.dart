@@ -36,7 +36,7 @@ class _DeviceSessionsScopeState extends State<DeviceSessionsScope>
     _subscription = widget.authentication.authStateChanges.listen(
       (_) => unawaited(_sync()),
     );
-    _timer = Timer.periodic(const Duration(seconds: 60), (_) {
+    _timer = Timer.periodic(const Duration(minutes: 10), (_) {
       if (WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed) {
         unawaited(_sync());
       }

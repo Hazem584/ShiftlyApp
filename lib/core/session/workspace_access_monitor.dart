@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:dio/dio.dart';
+import 'package:flutter/widgets.dart';
 import 'package:shiftly/core/error/api_error_parser.dart';
 import 'package:shiftly/core/offline/saved_read_store.dart';
 
@@ -33,7 +34,12 @@ class WorkspaceAccessMonitor {
       },
     );
     api.interceptors.add(interceptor);
-    timer = Timer.periodic(const Duration(seconds: 30), (_) => check());
+    timer = Timer.periodic(const Duration(minutes: 5), (_) {
+      final lifecycle = WidgetsBinding.instance.lifecycleState;
+      if (lifecycle == null || lifecycle == AppLifecycleState.resumed) {
+        unawaited(check());
+      }
+    });
   }
   final Future<void> Function(String, String)? onRemoval;
   final Dio api;
