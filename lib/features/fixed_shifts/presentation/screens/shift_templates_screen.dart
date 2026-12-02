@@ -84,7 +84,9 @@ class _ShiftTemplatesScreenState extends State<ShiftTemplatesScreen> {
             if (_tab == 0) ...[
               Padding(
                 padding: const EdgeInsets.fromLTRB(20, 0, 20, 10),
-                child: Row(
+                child: Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
                   children: [
                     ChoiceChip(
                       label: Text(context.tr('Active')),
@@ -93,7 +95,6 @@ class _ShiftTemplatesScreenState extends State<ShiftTemplatesScreen> {
                           .read<ManagerTemplatesCubit>()
                           .load(includeArchived: false),
                     ),
-                    const SizedBox(width: 8),
                     ChoiceChip(
                       key: const Key('show-archived-templates'),
                       label: Text(context.tr('Archived')),
