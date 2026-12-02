@@ -32,7 +32,7 @@ Widget buildShiftTemplateEditorDialog({
   required VoidCallback onSave,
 }) => BlocBuilder<ManagerTemplatesCubit, ManagerTemplatesState>(
   builder: (context, state) => ManagerDialog(
-    insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+    compact: true,
     onBack: ManagerDesign.applies(context) && step == 1
         ? () => onStepChanged(0)
         : null,
@@ -41,59 +41,54 @@ Widget buildShiftTemplateEditorDialog({
           ? context.tr(step == 0 ? 'Create template' : 'Template policy')
           : context.tr('Edit template'),
     ),
-    content: SizedBox(
-      width: 520,
-      child: Form(
-        key: formKey,
-        child: SingleChildScrollView(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (template != null) ...[
-                Text(
-                  context.tr(
-                    'Changes apply automatically to assigned employees. Shifts already started keep their saved schedule; changes apply from the next day.',
-                  ),
-                ),
-                const SizedBox(height: 12),
-              ],
-              if (!ManagerDesign.applies(context) || step == 0)
-                ...buildTemplateEditorBasicFields(
-                  context: context,
-                  name: name,
-                  description: description,
-                  start: start,
-                  end: end,
-                  colorValue: colorValue,
-                  workLocationId: workLocationId,
-                  saving: state.saving,
-                  input: input,
-                  onPickTime: onPickTime,
-                  onColorChanged: onColorChanged,
-                  onWorkLocationChanged: onWorkLocationChanged,
-                ),
-              if (!ManagerDesign.applies(context) || step == 1)
-                ...buildTemplatePolicyStep(
-                  context: context,
-                  start: start,
-                  end: end,
-                  breakAt: breakAt,
-                  policies: policies,
-                  input: input,
-                  state: state,
-                  onBreakChanged: onBreakChanged,
-                  onPolicyChanged: onPolicyChanged,
-                ),
-              if (localError != null) ...[
-                const SizedBox(height: 10),
-                Text(
-                  context.tr(localError),
-                  style: TextStyle(color: Theme.of(context).colorScheme.error),
-                ),
-              ],
-            ],
-          ),
-        ),
+    content: Form(
+      key: formKey,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (template != null) ...[
+            Text(
+              context.tr(
+                'Changes apply automatically to assigned employees. Shifts already started keep their saved schedule; changes apply from the next day.',
+              ),
+            ),
+            const SizedBox(height: 12),
+          ],
+          if (!ManagerDesign.applies(context) || step == 0)
+            ...buildTemplateEditorBasicFields(
+              context: context,
+              name: name,
+              description: description,
+              start: start,
+              end: end,
+              colorValue: colorValue,
+              workLocationId: workLocationId,
+              saving: state.saving,
+              input: input,
+              onPickTime: onPickTime,
+              onColorChanged: onColorChanged,
+              onWorkLocationChanged: onWorkLocationChanged,
+            ),
+          if (!ManagerDesign.applies(context) || step == 1)
+            ...buildTemplatePolicyStep(
+              context: context,
+              start: start,
+              end: end,
+              breakAt: breakAt,
+              policies: policies,
+              input: input,
+              state: state,
+              onBreakChanged: onBreakChanged,
+              onPolicyChanged: onPolicyChanged,
+            ),
+          if (localError != null) ...[
+            const SizedBox(height: 10),
+            Text(
+              context.tr(localError),
+              style: TextStyle(color: Theme.of(context).colorScheme.error),
+            ),
+          ],
+        ],
       ),
     ),
     actions: buildTemplateEditorActions(

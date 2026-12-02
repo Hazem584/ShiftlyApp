@@ -143,10 +143,12 @@ class _ShiftTemplatesScreenState extends State<ShiftTemplatesScreen> {
     final selected = _tab == index;
     final theme = Theme.of(context);
     final palette = AppPalette.of(context);
-    return InkWell(
-      borderRadius: BorderRadius.circular(10),
-      onTap: () => setState(() => _tab = index),
-      child: AnimatedContainer(
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () => setState(() => _tab = index),
+        child: AnimatedContainer(
         duration: const Duration(milliseconds: 180),
         padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
         decoration: BoxDecoration(
@@ -189,6 +191,7 @@ class _ShiftTemplatesScreenState extends State<ShiftTemplatesScreen> {
           ],
         ),
       ),
+    ),
     );
   }
 }

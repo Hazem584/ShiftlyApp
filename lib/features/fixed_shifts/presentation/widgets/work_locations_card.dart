@@ -222,11 +222,15 @@ Widget _segmentedRow(
       children: [
         for (final item in options)
           Expanded(
-            child: InkWell(
-              key: Key('$keyPrefix-${item.$1}'),
-              borderRadius: BorderRadius.circular(9),
-              onTap: disabled ? null : () => onSelect(item.$1),
-              child: AnimatedContainer(
+            child: MouseRegion(
+              cursor: disabled
+                  ? SystemMouseCursors.basic
+                  : SystemMouseCursors.click,
+              child: GestureDetector(
+                key: Key('$keyPrefix-${item.$1}'),
+                behavior: HitTestBehavior.opaque,
+                onTap: disabled ? null : () => onSelect(item.$1),
+                child: AnimatedContainer(
                 duration: const Duration(milliseconds: 160),
                 padding: const EdgeInsets.symmetric(vertical: 9, horizontal: 6),
                 decoration: BoxDecoration(
@@ -250,6 +254,7 @@ Widget _segmentedRow(
                   ),
                 ),
               ),
+            ),
             ),
           ),
       ],

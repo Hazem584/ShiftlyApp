@@ -17,61 +17,57 @@ Widget buildWorkLocationDialogView({
   required VoidCallback onUseCurrentLocation,
   required VoidCallback onSave,
 }) => ManagerDialog(
+  compact: true,
   title: Text(
     context.tr(existing == null ? 'Add work location' : 'Edit work location'),
   ),
-  content: SizedBox(
-    width: 440,
-    child: SingleChildScrollView(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+  content: Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      TextField(
+        controller: name,
+        enabled: !busy,
+        decoration: InputDecoration(
+          labelText: context.tr('Location name'),
+          hintText: context.tr('e.g. Main Branch'),
+        ),
+      ),
+      const SizedBox(height: 10),
+      OutlinedButton.icon(
+        onPressed: busy || locating ? null : onUseCurrentLocation,
+        icon: const Icon(Icons.my_location_outlined),
+        label: Text(context.tr('Use my current GPS location')),
+      ),
+      const SizedBox(height: 10),
+      Row(
         children: [
-          TextField(
-            controller: name,
-            enabled: !busy,
-            decoration: InputDecoration(
-              labelText: context.tr('Location name'),
-              hintText: context.tr('e.g. Main Branch'),
-            ),
-          ),
-          const SizedBox(height: 10),
-          OutlinedButton.icon(
-            onPressed: busy || locating ? null : onUseCurrentLocation,
-            icon: const Icon(Icons.my_location_outlined),
-            label: Text(context.tr('Use my current GPS location')),
-          ),
-          const SizedBox(height: 10),
-          Row(
-            children: [
-              Expanded(child: _coordField(context, lat, 'Latitude', busy)),
-              const SizedBox(width: 10),
-              Expanded(child: _coordField(context, lng, 'Longitude', busy)),
-            ],
-          ),
-          const SizedBox(height: 12),
-          Text(
-            context.tr('Allowed radius: {value1} meters', {
-              'value1': radius.toString(),
-            }),
-          ),
-          Slider(
-            value: radius.clamp(25, 500).toDouble(),
-            min: 25,
-            max: 500,
-            divisions: 19,
-            onChanged: busy ? null : (v) => onRadiusChanged(v.round()),
-          ),
-          if (error != null)
-            Text(
-              context.tr(error),
-              style: TextStyle(color: Theme.of(context).colorScheme.error),
-            ),
+          Expanded(child: _coordField(context, lat, 'Latitude', busy)),
+          const SizedBox(width: 10),
+          Expanded(child: _coordField(context, lng, 'Longitude', busy)),
         ],
       ),
-    ),
+      const SizedBox(height: 12),
+      Text(
+        context.tr('Allowed radius: {value1} meters', {
+          'value1': radius.toString(),
+        }),
+      ),
+      Slider(
+        value: radius.clamp(25, 500).toDouble(),
+        min: 25,
+        max: 500,
+        divisions: 19,
+        onChanged: busy ? null : (v) => onRadiusChanged(v.round()),
+      ),
+      if (error != null)
+        Text(
+          context.tr(error),
+          style: TextStyle(color: Theme.of(context).colorScheme.error),
+        ),
+    ],
   ),
   actions: [
-    TextButton(
+    OutlinedButton(
       onPressed: busy ? null : () => Navigator.pop(context, false),
       child: Text(context.tr('Cancel')),
     ),

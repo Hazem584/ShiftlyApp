@@ -59,13 +59,22 @@ class ManagerFormPage extends StatelessWidget {
                     ),
                   ),
                   if (busy) const AppContentLoading(rows: 1),
+                  const Divider(height: 1),
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(24, 12, 24, 24),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      mainAxisSize: MainAxisSize.min,
-                      children: actions.reversed.toList(),
-                    ),
+                    padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
+                    child: actions.length == 2
+                        ? Row(
+                            children: [
+                              Expanded(child: actions[0]),
+                              const SizedBox(width: 10),
+                              Expanded(child: actions[1]),
+                            ],
+                          )
+                        : Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            mainAxisSize: MainAxisSize.min,
+                            children: actions.reversed.toList(),
+                          ),
                   ),
                 ],
               ),

@@ -84,7 +84,7 @@ List<Widget> buildTemplateEditorActions({
 }) {
   final isStep0 = ManagerDesign.applies(context) && step == 0;
   return [
-    TextButton(
+    OutlinedButton(
       onPressed: state.saving ? null : () => Navigator.pop(context),
       child: Text(context.tr('Cancel')),
     ),
