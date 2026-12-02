@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shiftly/core/localization/app_localizations.dart';
+import 'package:shiftly/core/routing/pending_join_code_store.dart';
 import 'package:shiftly/core/services/toast_service.dart';
 import 'package:shiftly/core/widgets/access_screen.dart';
 import 'package:shiftly/features/auth/presentation/screens/workspace_selection_navigation.dart';
@@ -26,6 +27,21 @@ class _WorkspaceJoinByCodeScreenState extends State<WorkspaceJoinByCodeScreen> {
   bool _submitting = false;
 
   @override
+  void initState() {
+    super.initState();
+    if (_code.text.trim().isEmpty) {
+      _loadPendingCode();
+    }
+  }
+
+  Future<void> _loadPendingCode() async {
+    final stored = await PendingJoinCodeStore.load();
+    if (mounted && stored != null && _code.text.trim().isEmpty) {
+      _code.text = stored;
+    }
+  }
+
+  @override
   void dispose() {
     _code.dispose();
     _jobTitle.dispose();
@@ -45,6 +61,8 @@ class _WorkspaceJoinByCodeScreenState extends State<WorkspaceJoinByCodeScreen> {
     if (!mounted) return;
     setState(() => _submitting = false);
     if (success) {
+      await PendingJoinCodeStore.clear();
+      if (!mounted) return;
       openActiveWorkspaceRoute(context);
     } else {
       ToastService.error(
@@ -53,6 +71,16 @@ class _WorkspaceJoinByCodeScreenState extends State<WorkspaceJoinByCodeScreen> {
             context.read<WorkspacesCubit>().state.failure?.message ??
             'Could not join workspace.',
       );
+    }
+  }
+
+  Future<void> _decline() async {
+    await PendingJoinCodeStore.clear();
+    if (!mounted) return;
+    if (Navigator.of(context).canPop()) {
+      Navigator.of(context).pop();
+    } else {
+      openActiveWorkspaceRoute(context);
     }
   }
 
@@ -69,6 +97,11 @@ class _WorkspaceJoinByCodeScreenState extends State<WorkspaceJoinByCodeScreen> {
                 child: CircularProgressIndicator(strokeWidth: 2),
               )
             : Text(context.tr('Join workspace')),
+      ),
+      TextButton(
+        key: const Key('decline-join-workspace-by-code'),
+        onPressed: _submitting ? null : _decline,
+        child: Text(context.tr('Decline')),
       ),
     ],
     children: [

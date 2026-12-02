@@ -140,12 +140,21 @@ Future<String?> rotateWorkspaceCodeAction(
     final nextCode = await (repository as WorkspaceJoinCodeRepository)
         .rotateWorkspaceCode(workspaceId);
     if (!t.current(isClosed(), user, gen)) return nextCode;
-    await t.refreshMembership(
-      expectedUser: user,
-      workspaceId: workspaceId,
-      isClosed: isClosed,
-      refresh: onRefresh,
-    );
+    final updated = getState().workspaces
+        .map(
+          (w) => w.id == workspaceId
+              ? WorkspaceRecord(
+                  id: w.id,
+                  name: w.name,
+                  code: nextCode,
+                  timezone: w.timezone,
+                  role: w.role,
+                  status: w.status,
+                )
+              : w,
+        )
+        .toList(growable: false);
+    emit(getState().copyWith(workspaces: updated));
     return nextCode;
   } catch (e) {
     if (!isClosed() && t.userId == user) {

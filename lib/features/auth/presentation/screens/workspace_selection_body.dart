@@ -7,6 +7,7 @@ import 'package:shiftly/core/widgets/ease_hint.dart';
 import 'package:shiftly/features/auth/domain/entities/current_user.dart';
 import 'package:shiftly/features/auth/presentation/screens/workspace_invitation_list_screen.dart';
 import 'package:shiftly/features/auth/presentation/screens/workspace_selection_actions.dart';
+import 'package:shiftly/features/auth/presentation/widgets/pending_join_invite_card.dart';
 import 'package:shiftly/features/auth/presentation/widgets/workspace_access_link.dart';
 import 'package:shiftly/features/auth/presentation/widgets/workspace_membership_chooser.dart';
 import 'package:shiftly/features/workspaces/presentation/cubit/workspaces_cubit.dart';
@@ -26,6 +27,7 @@ Widget buildWorkspaceSelectionBody(
     children: [
       Text(context.tr('Your role belongs to each workspace.')),
       const SizedBox(height: 16),
+      const PendingJoinInviteCard(),
       if (memberships.isNotEmpty) ...[
         WorkspaceMembershipChooser(
           memberships: memberships,

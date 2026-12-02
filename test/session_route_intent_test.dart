@@ -1,45 +1,56 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shiftly/core/routing/pending_join_code_store.dart';
 import 'package:shiftly/core/routing/session_route_intent.dart';
 import 'package:shiftly/core/session/session_state.dart';
 
 void main() {
-  test('remembers /join?code=ABC123 while unauthenticated and consumes at workspace selection', () {
-    final intent = SessionRouteIntent();
+  tearDown(PendingJoinCodeStore.clear);
 
-    intent.remember(
-      Uri.parse('https://shiftlyapp-ecru.vercel.app/join?code=ABC123'),
-      SessionStatus.unauthenticated,
-    );
+  test(
+    'remembers /join?invite=ABC123 while unauthenticated and consumes at workspace selection',
+    () async {
+      final intent = SessionRouteIntent();
 
-    expect(intent.takeFor(SessionStatus.profileSetupRequired), isNull);
-    expect(
-      intent.takeFor(SessionStatus.workspaceSelectionRequired),
-      '/join?code=ABC123',
-    );
-    expect(intent.takeFor(SessionStatus.workspaceSelectionRequired), isNull);
-  });
+      intent.remember(
+        Uri.parse('https://shiftlyapp-ecru.vercel.app/join?invite=ABC123'),
+        SessionStatus.unauthenticated,
+      );
 
-  test('normalizes shiftly://join?code=XYZ789 for authenticated employee and manager', () {
-    final intent = SessionRouteIntent();
+      expect(await PendingJoinCodeStore.load(), 'ABC123');
+      expect(intent.takeFor(SessionStatus.profileSetupRequired), isNull);
+      expect(
+        intent.takeFor(SessionStatus.workspaceSelectionRequired),
+        '/join?invite=ABC123',
+      );
+      expect(intent.takeFor(SessionStatus.workspaceSelectionRequired), isNull);
+    },
+  );
 
-    intent.remember(
-      Uri.parse('shiftly://join?code=XYZ789'),
-      SessionStatus.initializing,
-    );
+  test(
+    'supports legacy ?code= and shiftly://join for authenticated employee and manager',
+    () async {
+      final intent = SessionRouteIntent();
 
-    expect(
-      intent.takeFor(SessionStatus.authenticatedEmployee),
-      '/join?code=XYZ789',
-    );
+      intent.remember(
+        Uri.parse('shiftly://join?code=XYZ789'),
+        SessionStatus.initializing,
+      );
 
-    intent.remember(
-      Uri.parse('shiftly://join?code=MGR111'),
-      SessionStatus.loadingCurrentUser,
-    );
+      expect(await PendingJoinCodeStore.load(), 'XYZ789');
+      expect(
+        intent.takeFor(SessionStatus.authenticatedEmployee),
+        '/join?invite=XYZ789',
+      );
 
-    expect(
-      intent.takeFor(SessionStatus.authenticatedManager),
-      '/join?code=MGR111',
-    );
-  });
+      intent.remember(
+        Uri.parse('shiftly://join?invite=MGR111'),
+        SessionStatus.loadingCurrentUser,
+      );
+
+      expect(
+        intent.takeFor(SessionStatus.authenticatedManager),
+        '/join?invite=MGR111',
+      );
+    },
+  );
 }

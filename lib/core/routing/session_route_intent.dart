@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:shiftly/core/routing/pending_join_code_store.dart';
 import 'package:shiftly/core/session/session_state.dart';
 
 /// Holds a browser entry URL while authentication restores the session.
@@ -18,6 +21,10 @@ class SessionRouteIntent {
   void remember(Uri uri, SessionStatus status) {
     final normalizedJoin = _normalizeJoinUri(uri);
     if (normalizedJoin != null) {
+      final invite = normalizedJoin.queryParameters['invite'];
+      if (invite != null && invite.isNotEmpty) {
+        unawaited(PendingJoinCodeStore.save(invite));
+      }
       if (status == SessionStatus.initializing ||
           status == SessionStatus.loadingCurrentUser ||
           status == SessionStatus.unauthenticated ||
@@ -45,9 +52,14 @@ class SessionRouteIntent {
     final isJoinPath = uri.path == '/join';
     final isCustomSchemeJoin = uri.scheme == 'shiftly' && uri.host == 'join';
     if (!isJoinPath && !isCustomSchemeJoin) return null;
+    final rawInvite =
+        uri.queryParameters['invite'] ?? uri.queryParameters['code'];
+    final trimmed = rawInvite?.trim().toUpperCase();
     return Uri(
       path: '/join',
-      queryParameters: uri.queryParameters.isEmpty ? null : uri.queryParameters,
+      queryParameters: trimmed != null && trimmed.isNotEmpty
+          ? <String, String>{'invite': trimmed}
+          : null,
     );
   }
 

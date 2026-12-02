@@ -35,6 +35,7 @@ abstract final class DependencyRegistration {
     await Supabase.initialize(
       url: config.supabaseUrl.toString(),
       publishableKey: config.supabasePublishableKey,
+      authOptions: const FlutterAuthClientOptions(detectSessionInUri: false),
     );
     final prefs = await SharedPreferences.getInstance();
     final chatDb = await ChatCacheDatabase.open(await chatStorageDirectory());

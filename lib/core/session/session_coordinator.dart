@@ -97,6 +97,49 @@ class SessionCoordinator extends SessionCoordinatorCubit {
     if (updated != null) updateState(updated);
   }
 
+  void synchronizeWorkspaceCode(String workspaceId, String code) {
+    final user = state.currentUser;
+    if (user == null) return;
+    WorkspaceMembership mapMembership(WorkspaceMembership m) {
+      if (m.workspace.id != workspaceId) return m;
+      return WorkspaceMembership(
+        id: m.id,
+        role: m.role,
+        status: m.status,
+        jobTitle: m.jobTitle,
+        joinedAt: m.joinedAt,
+        workspace: Workspace(
+          id: m.workspace.id,
+          name: m.workspace.name,
+          code: code,
+          timezone: m.workspace.timezone,
+        ),
+      );
+    }
+
+    final updatedUser = CurrentUser(
+      id: user.id,
+      createdAt: user.createdAt,
+      updatedAt: user.updatedAt,
+      email: user.email,
+      fullName: user.fullName,
+      phone: user.phone,
+      avatarUrl: user.avatarUrl,
+      memberships: user.memberships.map(mapMembership).toList(growable: false),
+    );
+    final active = state.activeMembership;
+    updateState(
+      SessionState(
+        status: state.status,
+        currentUser: updatedUser,
+        activeMembership: active == null ? null : mapMembership(active),
+        failure: state.failure,
+        verificationEmail: state.verificationEmail,
+        resendingVerification: state.resendingVerification,
+      ),
+    );
+  }
+
   Future<void> signOut() async {
     loggingOut = true;
     hasObservedSession = false;

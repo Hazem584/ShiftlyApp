@@ -124,7 +124,11 @@ class _WorkspaceQuickInviteSheetState extends State<WorkspaceQuickInviteSheet> {
         _code = nextCode;
       }
     });
-    if (nextCode != null) {
+    if (nextCode != null && nextCode.isNotEmpty) {
+      context.read<SessionCoordinator>().synchronizeWorkspaceCode(
+        widget.workspaceId,
+        nextCode,
+      );
       ToastService.success(context, message: 'Join code updated.');
     } else {
       ToastService.error(context, message: 'Could not update join code.');
@@ -159,7 +163,21 @@ class _WorkspaceQuickInviteSheetState extends State<WorkspaceQuickInviteSheet> {
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 20),
-            WorkspaceQrCode(data: _joinUrl, size: 196),
+            Stack(
+              alignment: Alignment.center,
+              children: [
+                AnimatedOpacity(
+                  duration: const Duration(milliseconds: 160),
+                  opacity: _rotating ? 0.35 : 1.0,
+                  child: WorkspaceQrCode(
+                    key: ValueKey(_code),
+                    data: _joinUrl,
+                    size: 196,
+                  ),
+                ),
+                if (_rotating) const CircularProgressIndicator(),
+              ],
+            ),
             const SizedBox(height: 16),
             InkWell(
               borderRadius: BorderRadius.circular(12),

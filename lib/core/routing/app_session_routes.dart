@@ -44,7 +44,9 @@ List<RouteBase> buildSessionAppRoutes() => [
     path: '/join',
     builder: (_, state) => CollaborationAppearance(
       child: WorkspaceJoinByCodeScreen(
-        initialCode: state.uri.queryParameters['code'],
+        initialCode:
+            state.uri.queryParameters['invite'] ??
+            state.uri.queryParameters['code'],
       ),
     ),
   ),
