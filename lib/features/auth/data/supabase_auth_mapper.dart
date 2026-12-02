@@ -14,7 +14,7 @@ class SupabaseAuthMapper {
       : const String.fromEnvironment(
           'AUTH_EMAIL_REDIRECT_URL',
           defaultValue:
-              'https://shiftly-app-smoky.vercel.app/email-confirmed.html',
+              'https://shiftlyapp-ecru.vercel.app/email-confirmed.html',
         );
 
   static AuthSession? mapSession(Session? session) =>

@@ -8,7 +8,7 @@
     <string>development</string>
     <key>com.apple.developer.associated-domains</key>
     <array>
-        <string>applinks:shiftly-app-smoky.vercel.app</string>
+        <string>applinks:shiftlyapp-ecru.vercel.app</string>
     </array>
 </dict>
 </plist>

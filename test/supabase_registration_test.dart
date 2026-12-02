@@ -106,7 +106,7 @@ void main() {
       expect(client.submittedEmail, 'new@example.com');
       expect(
         client.redirect,
-        'https://shiftly-app-smoky.vercel.app/email-confirmed.html',
+        'https://shiftlyapp-ecru.vercel.app/email-confirmed.html',
       );
     },
   );
