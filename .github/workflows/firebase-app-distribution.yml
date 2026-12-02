@@ -338,7 +338,7 @@ jobs:
         set -euo pipefail
         apk="$GITHUB_WORKSPACE/build/app/outputs/flutter-apk/app-release.apk"
         tools="$ANDROID_HOME/build-tools/36.0.0"
-        "$tools/apksigner" verify "$apk"
+        "$tools/apksigner" verify --print-certs "$apk" > "$CI_PRIVATE_DIR/apk-certs.txt"
         "$tools/aapt" dump badging "$apk" > "$CI_PRIVATE_DIR/apk-badging.txt"
         python3 - <<'PY'
         import os, pathlib, re
@@ -350,6 +350,12 @@ jobs:
             raise SystemExit('APK package ID does not match the Gradle applicationId.')
         if actual[2] != os.environ['CI_BUILD_NUMBER']:
             raise SystemExit('APK versionCode does not match the requested CI build number.')
+        certs = (pathlib.Path(os.environ['CI_PRIVATE_DIR']) / 'apk-certs.txt').read_text()
+        sha_match = re.search(r'certificate SHA-256 digest:\s*([0-9a-fA-F]{64})', certs)
+        if sha_match:
+            raw = sha_match.group(1).upper()
+            formatted = ':'.join(raw[i:i+2] for i in range(0, len(raw), 2))
+            print(f'App Links Release SHA-256: {formatted}')
         print('Verified signed APK, applicationId, and versionCode.')
         PY
 

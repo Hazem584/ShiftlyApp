@@ -43,6 +43,14 @@ Widget buildWorkspaceSelectionBody(
         ),
       const SizedBox(height: AppSpacing.m),
       WorkspaceAccessLink(
+        key: const Key('join-by-code-link'),
+        icon: Icons.qr_code_scanner_rounded,
+        title: 'Join with workspace code',
+        subtitle: 'Enter the code or link shared on WhatsApp',
+        onTap: state.busy ? null : () => promptJoinWorkspaceByCode(context),
+      ),
+      const SizedBox(height: 12),
+      WorkspaceAccessLink(
         icon: Icons.mail_outline,
         title: 'Pending invitations',
         subtitle: 'Invitations for your account',

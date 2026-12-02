@@ -6,6 +6,7 @@ import 'package:shiftly/features/dashboard/presentation/cubit/dashboard_cubit.da
 import 'package:shiftly/features/dashboard/presentation/widgets/manager_dashboard_header.dart';
 import 'package:shiftly/features/manager_experience/presentation/manager_attendance_overview.dart';
 import 'package:shiftly/features/manager_experience/presentation/manager_review_summary.dart';
+import 'package:shiftly/features/manager_experience/presentation/manager_setup_wizard_card.dart';
 import 'package:shiftly/features/manager_experience/presentation/manager_team_update.dart';
 
 class ManagerDashboardContent extends StatelessWidget {
@@ -32,6 +33,11 @@ class ManagerDashboardContent extends StatelessWidget {
             workspaceName: scope?.workspaceName,
           ),
           const SizedBox(height: 24),
+          if (scope != null && scope.workspaceId.isNotEmpty)
+            ManagerSetupWizardCard(
+              workspaceId: scope.workspaceId,
+              summary: data.summary,
+            ),
           if (state.failure != null)
             Padding(
               padding: const EdgeInsets.only(bottom: 16),

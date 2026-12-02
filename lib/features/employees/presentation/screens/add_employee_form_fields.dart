@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:shiftly/core/localization/app_localizations.dart';
+import 'package:shiftly/features/workspaces/presentation/widgets/workspace_quick_invite_sheet.dart';
 
 class AddEmployeeFormFields extends StatelessWidget {
   const AddEmployeeFormFields({
@@ -26,6 +27,20 @@ class AddEmployeeFormFields extends StatelessWidget {
       key: const Key('add-employee-form'),
       padding: const EdgeInsets.fromLTRB(18, 20, 18, 32),
       children: [
+        Card(
+          margin: const EdgeInsets.only(bottom: 18),
+          child: ListTile(
+            leading: const Icon(Icons.qr_code_2_rounded),
+            title: Text(context.tr('Quick invite & QR')),
+            subtitle: Text(
+              context.tr('Share WhatsApp link or QR code instead of email'),
+            ),
+            trailing: const Icon(Icons.chevron_right_rounded),
+            onTap: submitting
+                ? null
+                : () => showWorkspaceQuickInviteSheet(context),
+          ),
+        ),
         Text(
           context.tr('An invitation gives access after acceptance.'),
           style: Theme.of(context).textTheme.bodyMedium,

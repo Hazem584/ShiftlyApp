@@ -12,6 +12,8 @@ class ManagerDashboardSummary extends Equatable {
     required this.onApprovedLeave,
     required this.pendingLeaveRequests,
     required this.unreadNotifications,
+    this.workLocationsCount = 0,
+    this.shiftTemplatesCount = 0,
   });
 
   final int totalEmployees;
@@ -23,6 +25,8 @@ class ManagerDashboardSummary extends Equatable {
   final int onApprovedLeave;
   final int pendingLeaveRequests;
   final int unreadNotifications;
+  final int workLocationsCount;
+  final int shiftTemplatesCount;
 
   factory ManagerDashboardSummary.fromJson(
     Map<String, Object?> json,
@@ -36,6 +40,12 @@ class ManagerDashboardSummary extends Equatable {
     onApprovedLeave: ApiModelParser.integer(json, 'onApprovedLeave'),
     pendingLeaveRequests: ApiModelParser.integer(json, 'pendingLeaveRequests'),
     unreadNotifications: ApiModelParser.integer(json, 'unreadNotifications'),
+    workLocationsCount: json['workLocationsCount'] is num
+        ? (json['workLocationsCount']! as num).toInt()
+        : 0,
+    shiftTemplatesCount: json['shiftTemplatesCount'] is num
+        ? (json['shiftTemplatesCount']! as num).toInt()
+        : 0,
   );
 
   @override
@@ -49,5 +59,7 @@ class ManagerDashboardSummary extends Equatable {
     onApprovedLeave,
     pendingLeaveRequests,
     unreadNotifications,
+    workLocationsCount,
+    shiftTemplatesCount,
   ];
 }

@@ -31,7 +31,9 @@ String? resolveAppRedirect(
           ? null
           : '/profile-setup',
     SessionStatus.workspaceSelectionRequired =>
-      location == '/workspaces' || location == '/devices'
+      location == '/workspaces' ||
+              location == '/join' ||
+              location == '/devices'
           ? null
           : '/workspaces',
     SessionStatus.offlineWithSession =>
@@ -51,6 +53,7 @@ String? resolveAppRedirect(
               location == '/assigned-tasks' ||
               location == '/team-work' ||
               location == '/workspaces' ||
+              location == '/join' ||
               location == '/employee' ||
               location.startsWith('/employee/chat/')
           ? null

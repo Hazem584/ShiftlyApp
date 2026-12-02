@@ -66,6 +66,28 @@ class WorkspacesCubit extends Cubit<WorkspacesState> {
         _closed,
       );
 
+  Future<bool> joinByCode(String code, {String? jobTitle}) =>
+      joinWorkspaceByCodeAction(
+        _t,
+        _workspaces,
+        code,
+        jobTitle,
+        onMembershipChanged,
+        _state,
+        emit,
+        _closed,
+      );
+
+  Future<String?> rotateCode(String workspaceId) => rotateWorkspaceCodeAction(
+    _t,
+    _workspaces,
+    workspaceId,
+    onMembershipChanged,
+    _state,
+    emit,
+    _closed,
+  );
+
   Future<bool> accept(String inviteToken) => acceptWorkspaceInvitation(
     _t,
     () => _invitations.acceptInvitation(inviteToken.trim()),

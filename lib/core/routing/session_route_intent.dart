@@ -16,6 +16,20 @@ class SessionRouteIntent {
   };
 
   void remember(Uri uri, SessionStatus status) {
+    final normalizedJoin = _normalizeJoinUri(uri);
+    if (normalizedJoin != null) {
+      if (status == SessionStatus.initializing ||
+          status == SessionStatus.loadingCurrentUser ||
+          status == SessionStatus.unauthenticated ||
+          status == SessionStatus.sessionExpired ||
+          status == SessionStatus.authenticating ||
+          status == SessionStatus.registering ||
+          status == SessionStatus.emailVerificationRequired ||
+          status == SessionStatus.profileSetupRequired) {
+        _destination = normalizedJoin;
+      }
+      return;
+    }
     if (status != SessionStatus.initializing &&
         status != SessionStatus.loadingCurrentUser) {
       return;
@@ -27,7 +41,23 @@ class SessionRouteIntent {
     }
   }
 
+  Uri? _normalizeJoinUri(Uri uri) {
+    final isJoinPath = uri.path == '/join';
+    final isCustomSchemeJoin = uri.scheme == 'shiftly' && uri.host == 'join';
+    if (!isJoinPath && !isCustomSchemeJoin) return null;
+    return Uri(
+      path: '/join',
+      queryParameters: uri.queryParameters.isEmpty ? null : uri.queryParameters,
+    );
+  }
+
   String? takeFor(SessionStatus status) {
+    if (status == SessionStatus.workspaceSelectionRequired) {
+      if (_destination?.path != '/join') return null;
+      final destination = _destination;
+      _destination = null;
+      return destination?.toString();
+    }
     if (status != SessionStatus.authenticatedManager &&
         status != SessionStatus.authenticatedEmployee) {
       return null;
@@ -44,6 +74,7 @@ class SessionRouteIntent {
         destination.path == '/tasks' ||
         destination.path == '/assigned-tasks' ||
         destination.path == '/workspaces' ||
+        destination.path == '/join' ||
         destination.path == '/team-work';
     if (status == SessionStatus.authenticatedEmployee &&
         !employeeRoute &&

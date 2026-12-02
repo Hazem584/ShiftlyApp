@@ -8,6 +8,7 @@ import 'package:shiftly/features/employees/presentation/cubit/employees_cubit.da
 import 'package:shiftly/features/employees/presentation/screens/employees_loaded_body.dart';
 import 'package:shiftly/features/employees/presentation/widgets/employee_search_bar.dart';
 import 'package:shiftly/features/employees/presentation/widgets/employees_loading.dart';
+import 'package:shiftly/features/workspaces/presentation/widgets/workspace_quick_invite_sheet.dart';
 
 import 'employees_screen_heading.dart';
 
@@ -50,13 +51,25 @@ class _EmployeesScreenState extends State<EmployeesScreen> {
               Expanded(child: _stateBody(context, s)),
               Padding(
                 padding: const EdgeInsets.fromLTRB(24, 12, 24, 16),
-                child: SizedBox(
-                  width: double.infinity,
-                  child: FilledButton(
-                    key: const Key('invite-employee'),
-                    onPressed: () => _openAddEmployee(context),
-                    child: Text(context.tr('Invite employee')),
-                  ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        key: const Key('quick-invite-qr'),
+                        onPressed: () => showWorkspaceQuickInviteSheet(context),
+                        icon: const Icon(Icons.qr_code_2_rounded, size: 18),
+                        label: Text(context.tr('Quick invite & QR')),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: FilledButton(
+                        key: const Key('invite-employee'),
+                        onPressed: () => _openAddEmployee(context),
+                        child: Text(context.tr('Invite employee')),
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ],

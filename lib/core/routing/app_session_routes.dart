@@ -5,6 +5,7 @@ import 'package:shiftly/features/auth/presentation/screens/login_screen.dart';
 import 'package:shiftly/features/auth/presentation/screens/profile_setup_screen.dart';
 import 'package:shiftly/features/auth/presentation/screens/register_screen.dart';
 import 'package:shiftly/features/auth/presentation/screens/session_status_screen.dart';
+import 'package:shiftly/features/auth/presentation/screens/workspace_join_by_code_screen.dart';
 import 'package:shiftly/features/auth/presentation/screens/workspace_selection_screen.dart';
 import 'package:shiftly/features/onboarding/presentation/screens/onboarding_screen.dart';
 
@@ -38,6 +39,14 @@ List<RouteBase> buildSessionAppRoutes() => [
     path: '/workspaces',
     builder: (_, _) =>
         const CollaborationAppearance(child: WorkspaceSelectionScreen()),
+  ),
+  GoRoute(
+    path: '/join',
+    builder: (_, state) => CollaborationAppearance(
+      child: WorkspaceJoinByCodeScreen(
+        initialCode: state.uri.queryParameters['code'],
+      ),
+    ),
   ),
   GoRoute(
     path: '/offline',

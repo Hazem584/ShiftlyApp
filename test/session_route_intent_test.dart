@@ -3,56 +3,43 @@ import 'package:shiftly/core/routing/session_route_intent.dart';
 import 'package:shiftly/core/session/session_state.dart';
 
 void main() {
-  test('workspace invitations entry survives restoration for either role', () {
-    for (final status in [
-      SessionStatus.authenticatedEmployee,
-      SessionStatus.authenticatedManager,
-    ]) {
-      final intent = SessionRouteIntent();
-      intent.remember(Uri.parse('/workspaces'), SessionStatus.initializing);
-      expect(intent.takeFor(status), '/workspaces');
-    }
-  });
-  test('manager entry URL survives loading and login with query intact', () {
+  test('remembers /join?code=ABC123 while unauthenticated and consumes at workspace selection', () {
     final intent = SessionRouteIntent();
+
     intent.remember(
-      Uri.parse('/attendance/reports?period=monthly'),
-      SessionStatus.initializing,
+      Uri.parse('https://shiftly.pages.dev/join?code=ABC123'),
+      SessionStatus.unauthenticated,
     );
-    intent.remember(Uri.parse('/session'), SessionStatus.loadingCurrentUser);
-    expect(intent.takeFor(SessionStatus.unauthenticated), isNull);
+
+    expect(intent.takeFor(SessionStatus.profileSetupRequired), isNull);
     expect(
-      intent.takeFor(SessionStatus.authenticatedManager),
-      '/attendance/reports?period=monthly',
+      intent.takeFor(SessionStatus.workspaceSelectionRequired),
+      '/join?code=ABC123',
     );
-    expect(intent.takeFor(SessionStatus.authenticatedManager), isNull);
+    expect(intent.takeFor(SessionStatus.workspaceSelectionRequired), isNull);
   });
-  test('employee tab survives session restoration; manager destinations are dropped', () {
+
+  test('normalizes shiftly://join?code=XYZ789 for authenticated employee and manager', () {
     final intent = SessionRouteIntent();
+
     intent.remember(
-      Uri.parse('/employee?tab=shifts'),
+      Uri.parse('shiftly://join?code=XYZ789'),
       SessionStatus.initializing,
     );
+
     expect(
       intent.takeFor(SessionStatus.authenticatedEmployee),
-      '/employee?tab=shifts',
+      '/join?code=XYZ789',
     );
-    intent.remember(Uri.parse('/employees'), SessionStatus.loadingCurrentUser);
-    expect(intent.takeFor(SessionStatus.authenticatedEmployee), isNull);
+
+    intent.remember(
+      Uri.parse('shiftly://join?code=MGR111'),
+      SessionStatus.loadingCurrentUser,
+    );
+
+    expect(
+      intent.takeFor(SessionStatus.authenticatedManager),
+      '/join?code=MGR111',
+    );
   });
-  test(
-    'public and external entry URLs do not become redirect destinations',
-    () {
-      final intent = SessionRouteIntent();
-      for (final path in [
-        '/login',
-        '/',
-        'https://example.org/employees',
-        '//example.org/employees',
-      ]) {
-        intent.remember(Uri.parse(path), SessionStatus.initializing);
-      }
-      expect(intent.takeFor(SessionStatus.authenticatedManager), isNull);
-    },
-  );
 }

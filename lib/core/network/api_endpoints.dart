@@ -4,7 +4,10 @@ abstract final class ApiEndpoints {
   static const profile = '/profiles/me';
   static const avatar = '/profiles/me/avatar';
   static const workspaces = '/workspaces';
+  static const joinWorkspaceByCode = '/workspaces/join';
   static String workspace(String workspaceId) => '/workspaces/$workspaceId';
+  static String rotateWorkspaceCode(String workspaceId) =>
+      '/workspaces/$workspaceId/code/rotate';
   static String employees(String workspaceId) =>
       '/workspaces/$workspaceId/employees';
   static String employee(String workspaceId, String membershipId) =>

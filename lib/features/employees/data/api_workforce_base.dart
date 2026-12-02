@@ -4,10 +4,14 @@ import 'package:shiftly/core/network/api_endpoints.dart';
 import 'package:shiftly/features/employees/data/workforce_entity_mapper.dart';
 import 'package:shiftly/features/employees/data/workforce_json_parser.dart';
 import 'package:shiftly/features/workspaces/domain/repositories/workspace_exit_repository.dart';
+import 'package:shiftly/features/workspaces/domain/repositories/workspace_join_code_repository.dart';
 import 'package:shiftly/features/workspaces/domain/repositories/workspace_repository.dart';
 
 abstract class ApiWorkforceBase
-    implements WorkspaceRepository, WorkspaceExitRepository {
+    implements
+        WorkspaceRepository,
+        WorkspaceExitRepository,
+        WorkspaceJoinCodeRepository {
   ApiWorkforceBase(this.dio);
 
   final Dio dio;
@@ -62,4 +66,30 @@ abstract class ApiWorkforceBase
       ),
     ),
   );
+
+  @override
+  Future<WorkspaceRecord> joinWorkspaceByCode(
+    String code, {
+    String? jobTitle,
+  }) => request(() async {
+    final normalizedTitle = jobTitle?.trim();
+    final response = await dio.post<Object?>(
+      ApiEndpoints.joinWorkspaceByCode,
+      data: <String, Object?>{
+        'code': code.trim().toUpperCase(),
+        'jobTitle': ?(normalizedTitle?.isNotEmpty == true
+            ? normalizedTitle
+            : null),
+      },
+    );
+    return parseWorkspaceRecord(asJsonMap(response.data));
+  });
+
+  @override
+  Future<String> rotateWorkspaceCode(String workspaceId) => request(() async {
+    final response = await dio.post<Object?>(
+      ApiEndpoints.rotateWorkspaceCode(workspaceId),
+    );
+    return (asJsonMap(response.data)['code'] as String).trim();
+  });
 }

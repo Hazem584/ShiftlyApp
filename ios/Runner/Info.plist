@@ -4,6 +4,8 @@
 <dict>
     <key>CFBundleURLTypes</key>
     <array><dict><key>CFBundleURLSchemes</key><array><string>shiftly</string></array></dict></array>
+    <key>FlutterDeepLinkingEnabled</key>
+    <true/>
     <key>FirebaseMessagingAutoInitEnabled</key>
     <false/>
     <key>UIBackgroundModes</key>
@@ -44,7 +46,7 @@
 	<key>NSCameraUsageDescription</key>
 	<string>Shiftly uses your front camera when your workspace requires a live selfie at clock-in.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
-hiftly uses your location to verify workplace attendance and when you share a location in chat.</string>	<string>S
+	<string>Shiftly uses your location to verify workplace attendance and when you share a location in chat.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

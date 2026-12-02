@@ -285,4 +285,41 @@ const arabicShiftsWorkflowTranslations = <String, String>{
   'Absence deduction': 'خصم الغياب',
   'Lateness deduction': 'خصم التأخير',
   'Amount': 'المبلغ',
+  'Quick team invite': 'دعوة سريعة للفريق',
+  'Quick invite & QR': 'دعوة سريعة و QR',
+  'Share this QR code or WhatsApp link so employees join immediately.':
+      'شارك كود الـ QR أو رابط واتساب عشان الموظفين ينضموا فوراً.',
+  'Share on WhatsApp': 'مشاركة على واتساب',
+  'Copy link': 'نسخ الرابط',
+  'Share': 'مشاركة',
+  'Generate new join code': 'إنشاء كود انضمام جديد',
+  'Generate new join code?': 'إنشاء كود انضمام جديد؟',
+  'The previous join link and QR code will stop working immediately.':
+      'الرابط وكود الـ QR القديمين هيتوقفوا عن العمل فوراً.',
+  'Generate': 'إنشاء',
+  'Join code updated.': 'تم تحديث كود الانضمام.',
+  'Could not update join code.': 'تعذر تحديث كود الانضمام.',
+  'Workspace code copied': 'تم نسخ كود مساحة العمل',
+  'Invite link copied': 'تم نسخ رابط الدعوة',
+  'No active workspace selected.': 'لم يتم اختيار مساحة عمل نشطة.',
+  'Share WhatsApp link or QR code instead of email':
+      'شارك رابط واتساب أو كود QR بدل البريد الإلكتروني',
+  'Join with workspace code': 'الانضمام بكود مساحة العمل',
+  'Enter the code or link shared on WhatsApp':
+      'أدخل الكود أو الرابط المرسل على واتساب',
+  'Enter the workspace code or paste the invite link shared by your manager.':
+      'أدخل كود مساحة العمل أو الصق رابط الدعوة المرسل من المدير.',
+  'Workspace code or link': 'كود مساحة العمل أو الرابط',
+  'Enter a valid workspace code': 'أدخل كود مساحة عمل صحيح',
+  'Join workspace': 'انضمام لمساحة العمل',
+  'Could not join workspace.': 'تعذر الانضمام لمساحة العمل.',
+  'Setup guide': 'خطوات البداية السريعة',
+  'Hide': 'إخفاء',
+  'Add workplace location': 'إضافة موقع العمل (GPS)',
+  'Set GPS radius for employee clock-in':
+      'تحديد نطاق الموقع لتسجيل حضور الموظفين',
+  'Create first shift template': 'إنشاء أول قالب شيفت',
+  'Define working hours and break times': 'تحديد ساعات العمل وأوقات الراحة',
+  'Invite your team': 'دعوة فريق العمل',
+  'Share WhatsApp invite link or QR code': 'مشاركة رابط واتساب أو كود QR',
 };

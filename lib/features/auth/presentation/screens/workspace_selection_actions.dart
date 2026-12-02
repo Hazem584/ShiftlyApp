@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shiftly/core/services/toast_service.dart';
 import 'package:shiftly/features/auth/presentation/screens/workspace_entry_screen.dart';
+import 'package:shiftly/features/auth/presentation/screens/workspace_join_by_code_screen.dart';
 import 'package:shiftly/features/auth/presentation/screens/workspace_selection_navigation.dart';
 import 'package:shiftly/features/workspaces/presentation/cubit/workspaces_cubit.dart';
 
@@ -45,4 +46,12 @@ Future<void> promptAcceptInvitationToken(BuildContext context) async {
           'Could not accept invitation.',
     );
   }
+}
+
+Future<void> promptJoinWorkspaceByCode(BuildContext context) async {
+  await Navigator.of(context).push(
+    MaterialPageRoute<void>(
+      builder: (_) => const WorkspaceJoinByCodeScreen(),
+    ),
+  );
 }
