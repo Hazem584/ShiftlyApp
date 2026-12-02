@@ -16,9 +16,8 @@ Widget buildShiftTemplatesBody(
       .where((t) => state.includeArchived ? !t.active : t.active)
       .toList();
   if (state.loading) return const AppContentLoading();
-  final locations = _buildWorkspaceLocations(context);
   if (templates.isEmpty) {
-    return buildShiftTemplatesEmptyView(context, state, locations);
+    return buildShiftTemplatesEmptyView(context, state);
   }
   return RefreshIndicator(
     onRefresh: () => context.read<ManagerTemplatesCubit>().load(refresh: true),
@@ -26,16 +25,16 @@ Widget buildShiftTemplatesBody(
       builder: (context, constraints) {
         final wide = constraints.maxWidth >= 760;
         final cardWidth = wide
-            ? (constraints.maxWidth - 48) / 2
-            : constraints.maxWidth - 36;
+            ? (constraints.maxWidth - 52) / 2
+            : constraints.maxWidth - 40;
         return ListView(
           key: const Key('shift-template-list'),
           physics: const AlwaysScrollableScrollPhysics(),
           padding: EdgeInsets.fromLTRB(
-            18,
+            20,
             4,
-            18,
-            160 + MediaQuery.viewPaddingOf(context).bottom,
+            20,
+            120 + MediaQuery.viewPaddingOf(context).bottom,
           ),
           children: [
             Wrap(
@@ -55,8 +54,6 @@ Widget buildShiftTemplatesBody(
                   ),
               ],
             ),
-            const SizedBox(height: 16),
-            locations,
           ],
         );
       },
@@ -64,7 +61,7 @@ Widget buildShiftTemplatesBody(
   );
 }
 
-Widget _buildWorkspaceLocations(BuildContext context) {
+Widget buildWorkspaceLocationsView(BuildContext context) {
   final cubit = context.read<ManagerTemplatesCubit>();
   final scope = cubit.scope;
   if (scope == null || !getIt.isRegistered<WorkLocationRepository>()) {

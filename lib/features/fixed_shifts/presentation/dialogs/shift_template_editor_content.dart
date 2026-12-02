@@ -19,45 +19,61 @@ List<Widget> buildTemplateEditorBasicFields({
   required void Function(bool) onPickTime,
   required ValueChanged<String> onColorChanged,
   required ValueChanged<String?> onWorkLocationChanged,
-}) => [
-  TextFormField(
-    controller: name,
-    maxLength: 100,
-    decoration: InputDecoration(labelText: context.tr('Template name')),
-    validator: (_) =>
-        input.validate()?.contains('name') == true ? input.validate() : null,
-  ),
-  const SizedBox(height: 10),
-  TextFormField(
-    controller: description,
-    maxLength: 1000,
-    maxLines: 2,
-    decoration: InputDecoration(
-      labelText: context.tr('Description (optional)'),
+}) {
+  final labelStyle = Theme.of(
+    context,
+  ).textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w600);
+  return [
+    TextFormField(
+      controller: name,
+      maxLength: 100,
+      decoration: InputDecoration(
+        labelText: context.tr('Template name'),
+        hintText: context.tr('e.g. Morning shift'),
+        prefixIcon: const Icon(Icons.badge_outlined),
+        counterText: '',
+      ),
+      validator: (_) =>
+          input.validate()?.contains('name') == true ? input.validate() : null,
     ),
-  ),
-  const SizedBox(height: 12),
-  TemplateWorkLocationPicker(
-    selectedId: workLocationId,
-    enabled: !saving,
-    onChanged: onWorkLocationChanged,
-  ),
-  buildTemplateTimeButtons(
-    context: context,
-    start: start,
-    end: end,
-    saving: saving,
-    onPickTime: onPickTime,
-  ),
-  const SizedBox(height: 12),
-  buildTemplateColorPicker(
-    context: context,
-    colorValue: colorValue,
-    saving: saving,
-    onColorChanged: onColorChanged,
-  ),
-  const SizedBox(height: 12),
-];
+    const SizedBox(height: 12),
+    TextFormField(
+      controller: description,
+      maxLength: 1000,
+      maxLines: 2,
+      decoration: InputDecoration(
+        labelText: context.tr('Description (optional)'),
+        prefixIcon: const Icon(Icons.notes_rounded),
+        counterText: '',
+      ),
+    ),
+    const SizedBox(height: 14),
+    TemplateWorkLocationPicker(
+      selectedId: workLocationId,
+      enabled: !saving,
+      onChanged: onWorkLocationChanged,
+    ),
+    Text(context.tr('Shift hours'), style: labelStyle),
+    const SizedBox(height: 8),
+    buildTemplateTimeButtons(
+      context: context,
+      start: start,
+      end: end,
+      saving: saving,
+      onPickTime: onPickTime,
+    ),
+    const SizedBox(height: 16),
+    Text(context.tr('Tag color'), style: labelStyle),
+    const SizedBox(height: 10),
+    buildTemplateColorPicker(
+      context: context,
+      colorValue: colorValue,
+      saving: saving,
+      onColorChanged: onColorChanged,
+    ),
+    const SizedBox(height: 12),
+  ];
+}
 
 List<Widget> buildTemplateEditorActions({
   required BuildContext context,

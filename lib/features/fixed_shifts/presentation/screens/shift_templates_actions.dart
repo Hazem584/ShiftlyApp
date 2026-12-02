@@ -11,11 +11,11 @@ import 'package:shiftly/features/manager_experience/presentation/manager_dialog.
 Widget buildShiftTemplatesEmptyView(
   BuildContext context,
   ManagerTemplatesState state,
-  Widget holidays,
 ) => RefreshIndicator(
   onRefresh: () => context.read<ManagerTemplatesCubit>().load(refresh: true),
   child: ListView(
     physics: const AlwaysScrollableScrollPhysics(),
+    padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 48),
     children: [
       EmptyState(
         icon: state.failure == null
@@ -36,7 +36,6 @@ Widget buildShiftTemplatesEmptyView(
                 child: Text(context.tr('Retry')),
               ),
       ),
-      Padding(padding: const EdgeInsets.all(18), child: holidays),
     ],
   ),
 );
