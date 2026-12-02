@@ -5,7 +5,8 @@
       "namespace": "android_app",
       "package_name": "com.example.shiftly",
       "sha256_cert_fingerprints": [
-        "6E:61:EC:1D:6B:0E:30:7D:77:5B:CF:A7:4C:D4:CB:A9:2E:55:B7:44:30:5C:BF:A0:35:FC:05:06:8D:4A:FE:1E"
+        "6E:61:EC:1D:6B:0E:30:7D:77:5B:CF:A7:4C:D4:CB:A9:2E:55:B7:44:30:5C:BF:A0:35:FC:05:06:8D:4A:FE:1E",
+        "88:81:63:F1:6D:0F:15:B0:CC:CF:A4:3F:2B:3A:BA:EF:E6:58:22:D7:5D:4C:4B:9F:FF:8E:49:39:34:64:50:FA"
       ]
     }
   }
