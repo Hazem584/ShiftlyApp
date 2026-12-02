@@ -1,5 +1,5 @@
 String buildWorkspaceJoinUrl(String code) =>
-    'https://shiftly.pages.dev/join?code=${Uri.encodeQueryComponent(code.trim().toUpperCase())}';
+    'https://shiftly-app-smoky.vercel.app/join?code=${Uri.encodeQueryComponent(code.trim().toUpperCase())}';
 
 String extractWorkspaceJoinCode(String raw) {
   final trimmed = raw.trim();

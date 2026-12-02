@@ -7,7 +7,7 @@ void main() {
     final intent = SessionRouteIntent();
 
     intent.remember(
-      Uri.parse('https://shiftly.pages.dev/join?code=ABC123'),
+      Uri.parse('https://shiftly-app-smoky.vercel.app/join?code=ABC123'),
       SessionStatus.unauthenticated,
     );
 
