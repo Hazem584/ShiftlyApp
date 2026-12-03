@@ -123,10 +123,9 @@ class _WorkspaceJoinByCodeScreenState extends State<WorkspaceJoinByCodeScreen> {
               textCapitalization: TextCapitalization.characters,
               autocorrect: false,
               enableSuggestions: false,
-              validator: (v) =>
-                  extractWorkspaceJoinCode(v ?? '').length >= 4
-                      ? null
-                      : context.tr('Enter a valid workspace code'),
+              validator: (v) => extractWorkspaceJoinCode(v ?? '').length >= 4
+                  ? null
+                  : context.tr('Enter a valid workspace code'),
               decoration: InputDecoration(
                 labelText: context.tr('Workspace code or link'),
                 prefixIcon: const Icon(Icons.qr_code_rounded),

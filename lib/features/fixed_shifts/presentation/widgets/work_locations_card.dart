@@ -64,11 +64,7 @@ Widget buildWorkLocationsCard({
               context,
               'geofence-mode',
               mode,
-              const [
-                ('OFF', 'Off'),
-                ('WARN', 'Warn'),
-                ('ENFORCE', 'Enforce'),
-              ],
+              const [('OFF', 'Off'), ('WARN', 'Warn'), ('ENFORCE', 'Enforce')],
               disabled,
               onModeChanged,
             ),
@@ -120,10 +116,7 @@ Widget buildWorkLocationsCard({
             ),
             if (error != null) ...[
               const SizedBox(height: 10),
-              Text(
-                context.tr(error),
-                style: TextStyle(color: scheme.error),
-              ),
+              Text(context.tr(error), style: TextStyle(color: scheme.error)),
             ],
             const SizedBox(height: 12),
             if (loading) const AppContentLoading(rows: 1),
@@ -156,11 +149,7 @@ Widget buildWorkLocationsCard({
                 ),
                 child: Row(
                   children: [
-                    Icon(
-                      Icons.place_outlined,
-                      size: 20,
-                      color: scheme.primary,
-                    ),
+                    Icon(Icons.place_outlined, size: 20, color: scheme.primary),
                     const SizedBox(width: 10),
                     Expanded(
                       child: Column(
@@ -231,30 +220,33 @@ Widget _segmentedRow(
                 behavior: HitTestBehavior.opaque,
                 onTap: disabled ? null : () => onSelect(item.$1),
                 child: AnimatedContainer(
-                duration: const Duration(milliseconds: 160),
-                padding: const EdgeInsets.symmetric(vertical: 9, horizontal: 6),
-                decoration: BoxDecoration(
-                  color: selected == item.$1
-                      ? palette.surface
-                      : Colors.transparent,
-                  borderRadius: BorderRadius.circular(9),
-                ),
-                child: Text(
-                  context.tr(item.$2),
-                  textAlign: TextAlign.center,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.labelMedium?.copyWith(
-                    fontWeight: selected == item.$1
-                        ? FontWeight.w700
-                        : FontWeight.w500,
+                  duration: const Duration(milliseconds: 160),
+                  padding: const EdgeInsets.symmetric(
+                    vertical: 9,
+                    horizontal: 6,
+                  ),
+                  decoration: BoxDecoration(
                     color: selected == item.$1
-                        ? theme.colorScheme.primary
-                        : palette.textSecondary,
+                        ? palette.surface
+                        : Colors.transparent,
+                    borderRadius: BorderRadius.circular(9),
+                  ),
+                  child: Text(
+                    context.tr(item.$2),
+                    textAlign: TextAlign.center,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.labelMedium?.copyWith(
+                      fontWeight: selected == item.$1
+                          ? FontWeight.w700
+                          : FontWeight.w500,
+                      color: selected == item.$1
+                          ? theme.colorScheme.primary
+                          : palette.textSecondary,
+                    ),
                   ),
                 ),
               ),
-            ),
             ),
           ),
       ],

@@ -28,7 +28,10 @@ void registerCoreProductionDependencies(
   ChatCacheDatabase chatStorage,
 ) {
   t
-    ..registerSingleton<ChatCacheDatabase>(chatStorage, dispose: (s) => s.close())
+    ..registerSingleton<ChatCacheDatabase>(
+      chatStorage,
+      dispose: (s) => s.close(),
+    )
     ..registerSingleton<AppConfig>(config)
     ..registerSingleton<SupabaseClient>(Supabase.instance.client)
     ..registerSingleton<SharedPreferences>(prefs)
@@ -38,8 +41,12 @@ void registerCoreProductionDependencies(
       dispose: (c) => c.close(),
     )
     ..registerSingleton<ThemePreferenceStore>(PreferencesThemeStore(prefs))
-    ..registerSingleton<LanguagePreferenceStore>(PreferencesLanguageStore(prefs))
-    ..registerLazySingleton<OnboardingStorage>(() => PreferencesOnboardingStorage(t()))
+    ..registerSingleton<LanguagePreferenceStore>(
+      PreferencesLanguageStore(prefs),
+    )
+    ..registerLazySingleton<OnboardingStorage>(
+      () => PreferencesOnboardingStorage(t()),
+    )
     ..registerLazySingleton<ActiveWorkspaceStorage>(
       () => SharedPreferencesActiveWorkspaceStorage(t()),
     )
@@ -59,7 +66,9 @@ void registerCoreProductionDependencies(
       dispose: (client) => client.dio.close(force: true),
     )
     ..registerLazySingleton<Dio>(() => t<ApiClient>().dio)
-    ..registerLazySingleton<AuthenticationRepository>(() => AuthenticationApiRepository(t()))
+    ..registerLazySingleton<AuthenticationRepository>(
+      () => AuthenticationApiRepository(t()),
+    )
     ..registerLazySingleton<SessionCoordinator>(
       () => SessionCoordinator(t(), t(), t()),
       dispose: (c) => c.close(),

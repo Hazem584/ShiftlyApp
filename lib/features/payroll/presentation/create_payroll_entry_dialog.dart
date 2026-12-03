@@ -55,7 +55,10 @@ class _CreatePayrollEntryDialogState extends State<CreatePayrollEntryDialog> {
   Future<void> _save() async {
     final amount = double.tryParse(_amount.text.trim());
     final reason = _reason.text.trim();
-    if (_employeeId == null || amount == null || amount <= 0 || reason.isEmpty) {
+    if (_employeeId == null ||
+        amount == null ||
+        amount <= 0 ||
+        reason.isEmpty) {
       setState(() => _error = 'Enter a valid amount and reason.');
       return;
     }
@@ -103,7 +106,9 @@ class _CreatePayrollEntryDialogState extends State<CreatePayrollEntryDialog> {
                 DropdownButtonFormField<String>(
                   initialValue: _employeeId,
                   isExpanded: true,
-                  decoration: InputDecoration(labelText: context.tr('Employee')),
+                  decoration: InputDecoration(
+                    labelText: context.tr('Employee'),
+                  ),
                   items: [
                     for (final emp in widget.employees)
                       DropdownMenuItem(value: emp.$1, child: Text(emp.$2)),

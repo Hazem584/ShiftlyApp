@@ -2,11 +2,7 @@ import 'package:barcode/barcode.dart';
 import 'package:flutter/material.dart';
 
 class WorkspaceQrCode extends StatelessWidget {
-  const WorkspaceQrCode({
-    required this.data,
-    this.size = 196,
-    super.key,
-  });
+  const WorkspaceQrCode({required this.data, this.size = 196, super.key});
 
   final String data;
   final double size;

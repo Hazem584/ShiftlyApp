@@ -19,7 +19,9 @@ Future<void> openChatGroupInformation(
     MaterialPageRoute<void>(
       builder: (infoContext) => ChatGroupInformationScreen(
         details: details,
-        manager: context.read<ChatGroupsCubit>().scope?.isManager == true,
+        manager:
+            context.read<ChatGroupsCubit>().scope?.isManager == true ||
+            (details.state.group ?? group).canManage,
         onMembers: () =>
             showChatGroupMembers(context, details.state.group ?? group),
         onSearch: () {
@@ -44,7 +46,9 @@ Future<void> openChatGroupInformation(
 }
 
 Future<void> showChatGroupMembers(BuildContext context, ChatGroup group) async {
-  final manager = context.read<ChatGroupsCubit>().scope?.isManager == true;
+  final manager =
+      context.read<ChatGroupsCubit>().scope?.isManager == true ||
+      group.canManage;
   final details = context.read<ChatGroupDetailsCubit>();
   final groups = context.read<ChatGroupsCubit>();
   await Navigator.push(

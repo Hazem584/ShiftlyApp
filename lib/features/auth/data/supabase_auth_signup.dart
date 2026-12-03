@@ -38,8 +38,7 @@ Future<AuthenticationResult> runSupabaseSignUp(
   } catch (_) {
     throw const AuthenticationException(
       Failure(
-        message:
-            'Unable to create your account. Check your connection and try again.',
+        message: 'Unable to create your account. Check your connection and try again.',
         kind: FailureKind.network,
       ),
     );

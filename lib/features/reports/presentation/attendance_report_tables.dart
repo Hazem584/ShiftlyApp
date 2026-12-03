@@ -105,9 +105,7 @@ Widget _tableCard(
             columns: [
               for (final t in columns) DataColumn(label: Text(context.tr(t))),
             ],
-            rows: [
-              for (var i = 0; i < source.rowCount; i++) ?source.getRow(i),
-            ],
+            rows: [for (var i = 0; i < source.rowCount; i++) ?source.getRow(i)],
           ),
         ),
       ],

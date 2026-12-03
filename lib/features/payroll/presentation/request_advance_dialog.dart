@@ -55,7 +55,9 @@ class _RequestAdvanceDialogState extends State<RequestAdvanceDialog> {
       Navigator.pop(context, true);
     } catch (e) {
       if (mounted) {
-        setState(() => (_saving = false, _error = ApiErrorParser.parse(e).message));
+        setState(
+          () => (_saving = false, _error = ApiErrorParser.parse(e).message),
+        );
       }
     }
   }

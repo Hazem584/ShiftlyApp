@@ -33,6 +33,11 @@ ChatGroup parseChatGroupJson(Map<String, Object?> json) {
   final name = chatModelsText(json, 'name');
   if (name.length > 80) throw const FormatException('Invalid name');
   return ChatGroup(
+    canManage: json['canManage'] == true,
+    kind: json['kind'] is String ? json['kind']! as String : 'CUSTOM',
+    historyPolicy: json['historyPolicy'] is String
+        ? json['historyPolicy']! as String
+        : 'ALL',
     id: chatUuid(json, 'id'),
     workspaceId: chatUuid(json, 'workspaceId'),
     name: name,

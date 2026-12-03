@@ -29,13 +29,13 @@ String apiErrorStatusMessage(int? status) => switch (status) {
   401 => 'Your session has expired. Please sign in again.',
   403 => 'You do not have permission to do that.',
   404 => 'The requested item could not be found.',
-  409 =>
-    'This information changed or conflicts with an existing record. Refresh its status before trying again.',
+  409 => 'This information changed or conflicts with an existing record. Refresh its status before trying again.',
   413 => 'The selected file is too large.',
   415 => 'This file type is not supported.',
   429 => 'Too many requests. Please wait and try again.',
-  500 || 502 || 503 || 504 =>
-    'The service is temporarily unavailable. Please retry.',
-  _ =>
-    'We could not complete this request. Refresh and check its status before trying again.',
+  500 ||
+  502 ||
+  503 ||
+  504 => 'The service is temporarily unavailable. Please retry.',
+  _ => 'We could not complete this request. Refresh and check its status before trying again.',
 };

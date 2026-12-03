@@ -92,7 +92,11 @@ class ShiftTemplateCard extends StatelessWidget {
                 runSpacing: 6,
                 children: [
                   if (template.workLocationName != null)
-                    _pill(context, Icons.place_outlined, template.workLocationName!),
+                    _pill(
+                      context,
+                      Icons.place_outlined,
+                      template.workLocationName!,
+                    ),
                   _pill(
                     context,
                     Icons.timer_outlined,

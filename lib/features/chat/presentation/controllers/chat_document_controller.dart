@@ -32,7 +32,8 @@ class ChatDocumentController {
     if (message.type != 'DOCUMENT' ||
         attachment == null ||
         attachment.category != 'DOCUMENT' ||
-        ChatDocumentValidation.mimeForName(attachment.fileName ?? '') != attachment.mimeType ||
+        ChatDocumentValidation.mimeForName(attachment.fileName ?? '') !=
+            attachment.mimeType ||
         attachment.sizeBytes > ChatDocumentValidation.maxBytes ||
         attachment.sizeBytes < 1) {
       throw const FormatException('Invalid document');

@@ -65,9 +65,7 @@ Widget buildWorkspaceMembershipList(
     ],
     const SizedBox(height: 12),
     Text(
-      context.tr(
-        'Switching loads the selected workspace and its permissions.',
-      ),
+      context.tr('Switching loads the selected workspace and its permissions.'),
     ),
     if (error != null)
       Text(

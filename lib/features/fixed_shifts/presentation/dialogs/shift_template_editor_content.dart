@@ -20,9 +20,8 @@ List<Widget> buildTemplateEditorBasicFields({
   required ValueChanged<String> onColorChanged,
   required ValueChanged<String?> onWorkLocationChanged,
 }) {
-  final labelStyle = Theme.of(
-    context,
-  ).textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w600);
+  final labelStyle = Theme.of(context).textTheme.labelLarge
+      ?.copyWith(fontWeight: FontWeight.w600);
   return [
     TextFormField(
       controller: name,

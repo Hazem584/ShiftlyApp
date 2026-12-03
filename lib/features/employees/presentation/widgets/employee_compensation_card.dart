@@ -73,7 +73,10 @@ class EmployeeCompensationCard extends StatelessWidget {
                     ),
                   ),
                 ),
-                icon: const Icon(Icons.account_balance_wallet_outlined, size: 18),
+                icon: const Icon(
+                  Icons.account_balance_wallet_outlined,
+                  size: 18,
+                ),
                 label: Text(context.tr('Advances, bonuses & penalties')),
               ),
               TextButton.icon(

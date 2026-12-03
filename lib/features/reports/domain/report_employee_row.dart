@@ -36,7 +36,8 @@ class ReportEmployeeRow {
     return (regularMinutes < 0 ? 0 : regularMinutes) / 60 * hourlyRate;
   }
 
-  double get absenceDeduction => fullMonth ? absentDays * employee.dailyRate : 0;
+  double get absenceDeduction =>
+      fullMonth ? absentDays * employee.dailyRate : 0;
 
   double get lateDeduction => policy.calculateLateDeduction(
     monthlySalary: employee.monthlySalary,
@@ -56,8 +57,10 @@ class ReportEmployeeRow {
   double get overtimePay =>
       (metrics.extraMinutes + metrics.excessMinutes) / 60 * hourlyRate;
 
-  double get netPay =>
-      (basePay + overtimePay + bonuses - deductions).clamp(0.0, double.infinity);
+  double get netPay => (basePay + overtimePay + bonuses - deductions).clamp(
+    0.0,
+    double.infinity,
+  );
 
   PayslipInput toPayslipInput({
     required String workspaceName,

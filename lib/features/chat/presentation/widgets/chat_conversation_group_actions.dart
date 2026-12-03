@@ -32,8 +32,7 @@ Future<void> archiveChatGroupFromConversation(
   final confirm = await ShiftlyChatDialog.confirm(
     context,
     title: 'Archive group?',
-    message:
-        'Messages remain readable, but no further changes or messages can be made.',
+    message: 'Messages remain readable, but no further changes or messages can be made.',
     confirmText: 'Archive',
     destructive: true,
   );

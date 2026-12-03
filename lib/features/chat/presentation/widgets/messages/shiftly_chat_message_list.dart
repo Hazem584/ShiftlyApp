@@ -31,7 +31,7 @@ class ShiftlyChatMessageList extends StatefulWidget {
   final Future<void> Function() onLoadOlder;
   final VoidCallback onRetry;
   final Widget Function(ChatMessage message, bool mine, bool showSender)
-      messageBuilder;
+  messageBuilder;
   final List<Widget> trailingMessages;
   final double bottomPadding;
 

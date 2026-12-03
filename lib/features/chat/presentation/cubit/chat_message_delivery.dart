@@ -42,7 +42,13 @@ class ChatMessageDelivery {
     try {
       if (!current()) return;
       final canonical = lightweight
-          ? await sendChatLightweightOperation(this, operation, current, phase, ack)
+          ? await sendChatLightweightOperation(
+              this,
+              operation,
+              current,
+              phase,
+              ack,
+            )
           : await sendChatMediaOperation(this, operation, current, phase, ack);
       if (canonical == null || !current()) return;
       await commitDeliveredChatMessage(

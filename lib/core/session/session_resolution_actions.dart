@@ -21,8 +21,7 @@ Future<void> resolveSessionCurrentUser(
     final user = await cubit.repository.loadCurrentUser();
     if (!cubit.resolutionIsCurrent(generation)) return;
     final memberships = activeWorkspaceMemberships(user.memberships);
-    final savedId =
-        preferredWorkspaceId ?? await cubit.workspaceStorage.read();
+    final savedId = preferredWorkspaceId ?? await cubit.workspaceStorage.read();
     if (!cubit.resolutionIsCurrent(generation)) return;
     if (memberships.isEmpty) {
       await cubit.workspaceStorage.clear();

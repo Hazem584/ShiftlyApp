@@ -19,10 +19,7 @@ int? findChatMessageChildIndex(ShiftlyChatMessageList widget, Key key) {
       messageIndex;
 }
 
-Widget buildChatMessageListItem(
-  ChatMessageListScrollMixin state,
-  int index,
-) {
+Widget buildChatMessageListItem(ChatMessageListScrollMixin state, int index) {
   final widget = state.widget;
   if (index < widget.trailingMessages.length) {
     return widget.trailingMessages[widget.trailingMessages.length - 1 - index];
@@ -39,12 +36,14 @@ Widget buildChatMessageListItem(
   }
   final message = widget.messages[messageIndex];
   final previous = messageIndex == 0 ? null : widget.messages[messageIndex - 1];
-  final showDate = previous == null ||
+  final showDate =
+      previous == null ||
       !DateUtils.isSameDay(
         previous.createdAt.toLocal(),
         message.createdAt.toLocal(),
       );
-  final showSender = previous == null ||
+  final showSender =
+      previous == null ||
       previous.sender.membershipId != message.sender.membershipId ||
       showDate;
   return KeyedSubtree(

@@ -58,11 +58,7 @@ mixin EmployeeShiftsClockMixin on EmployeeShiftsCubitBase {
     }
   }
 
-  bool _isValid(
-    AttendanceRecordApi res,
-    String workspaceId,
-    String shiftId,
-  ) =>
+  bool _isValid(AttendanceRecordApi res, String workspaceId, String shiftId) =>
       res.workspaceId == workspaceId &&
       res.shiftId == shiftId &&
       res.source == AttendanceSource.legacyShift &&

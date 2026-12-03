@@ -32,7 +32,8 @@ class ChatGroupInformationScreen extends StatelessWidget {
         final group = state.group;
         return EmployeePage(
           title: 'Group information',
-          footer: group != null && manager && !group.isArchived
+          footer:
+              group != null && (manager || group.canManage) && !group.isArchived
               ? Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -55,6 +56,15 @@ class ChatGroupInformationScreen extends StatelessWidget {
                 Text(
                   '${group.name} · ${group.memberCount} ${context.tr('members')}',
                   style: Theme.of(context).textTheme.bodyMedium,
+                ),
+                const SizedBox(height: 12),
+                Text(context.tr(group.kind)),
+                Text(
+                  context.tr(
+                    group.historyPolicy == 'SINCE_JOIN'
+                        ? 'New members only see messages from joining.'
+                        : 'Share earlier messages with new members',
+                  ),
                 ),
                 const SizedBox(height: 24),
                 EmployeeTile(

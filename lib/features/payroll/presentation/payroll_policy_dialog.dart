@@ -113,7 +113,9 @@ class _PayrollPolicyDialogState extends State<PayrollPolicyDialog> {
                     decimal: true,
                   ),
                   decoration: InputDecoration(
-                    labelText: context.tr('Lateness multiplier (e.g. 1.0 or 1.5)'),
+                    labelText: context.tr(
+                      'Lateness multiplier (e.g. 1.0 or 1.5)',
+                    ),
                   ),
                 ),
               ],

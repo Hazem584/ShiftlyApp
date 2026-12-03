@@ -41,11 +41,7 @@ Widget buildTemplateTimeButtons({
               context,
               icon: Icons.login_rounded,
               label: context.tr('Starts'),
-              value: ClockTime.format(
-                start.hour,
-                start.minute,
-                locale: locale,
-              ),
+              value: ClockTime.format(start.hour, start.minute, locale: locale),
               onTap: saving ? null : () => onPickTime(true),
             ),
           ),

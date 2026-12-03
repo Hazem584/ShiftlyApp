@@ -21,7 +21,11 @@ class WorkHubScreen extends StatelessWidget {
       'shifts',
     ),
     ('My personal tasks', 'Your personal tasks', 'personal'),
-    ('Team announcements', 'Stay updated with the latest team news and updates', 'announcements'),
+    (
+      'Team announcements',
+      'Stay updated with the latest team news and updates',
+      'announcements',
+    ),
     (
       'Reports & payroll',
       'Attendance analytics, payroll calculations & Excel/PDF export',

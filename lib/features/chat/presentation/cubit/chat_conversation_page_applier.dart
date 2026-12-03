@@ -15,7 +15,8 @@ void applyLoadedChatConversationPage(
   final host = pager.host;
   host.validateMessages(page.messages, scope, groupId);
   final currentMessages = host.state.messages;
-  final overlaps = currentMessages.isEmpty ||
+  final overlaps =
+      currentMessages.isEmpty ||
       page.messages.isEmpty ||
       page.messages.any((m) => currentMessages.any((old) => old.id == m.id));
   final merged = host.mergeMessages(page.messages, currentMessages);

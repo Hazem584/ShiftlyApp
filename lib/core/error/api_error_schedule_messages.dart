@@ -11,33 +11,26 @@ String? apiErrorScheduleMessage(String? code) =>
         'This shift template is archived and read only.',
       'SHIFT_ASSIGNMENT_REQUIRED' || 'ASSIGNMENT_EVIDENCE_UNAVAILABLE' =>
         'Ask your manager to assign a baseline fixed shift.',
-      'SHIFT_TEMPLATE_NOT_ASSIGNED' =>
-        'This template is not your assigned baseline. Ask your manager for an extra authorization.',
+      'SHIFT_TEMPLATE_NOT_ASSIGNED' => 'This template is not your assigned baseline. Ask your manager for an extra authorization.',
       'SHIFT_TEMPLATE_UNAVAILABLE' =>
         'This shift template is unavailable. Refresh or contact your manager.',
-      'ASSIGNMENT_OCCURRENCE_CAPTURED' =>
-        'Captured attendance protects this assignment. Choose a later effective date.',
-      'SCHEDULE_DAY_LOCKED' =>
-        'This day has started or its attendance is already saved. Choose an unused future day.',
+      'ASSIGNMENT_OCCURRENCE_CAPTURED' => 'Captured attendance protects this assignment. Choose a later effective date.',
+      'SCHEDULE_DAY_LOCKED' => 'This day has started or its attendance is already saved. Choose an unused future day.',
       'EXCHANGE_PENDING' =>
         'An active request already reserves one of these dates.',
       'EXCHANGE_LEAVE_CONFLICT' =>
         'The replacement shift overlaps approved leave.',
       'EXCHANGE_EXPIRED' =>
         'This request expired or a check-in window has already opened.',
-      'EXCHANGE_NOT_AVAILABLE' =>
-        'A swap needs two working occurrences. Coverage needs a colleague with no baseline shift that day.',
-      'EXCHANGE_SCHEDULE_CHANGED' =>
-        'The agreed schedule changed. Refresh its preview and submit a new request.',
+      'EXCHANGE_NOT_AVAILABLE' => 'A swap needs two working occurrences. Coverage needs a colleague with no baseline shift that day.',
+      'EXCHANGE_SCHEDULE_CHANGED' => 'The agreed schedule changed. Refresh its preview and submit a new request.',
       'SCHEDULE_EXCEPTION_EXISTS' =>
         'Cancel the existing day exception before changing this schedule.',
       'SCHEDULE_EXCEPTION_OVERLAP' =>
         'This change overlaps another assigned day or authorized extra shift.',
       'SCHEDULE_EXCEPTION_CONFLICT' ||
-      'SCHEDULE_EXCEPTION_IDEMPOTENCY_CONFLICT' =>
-        'The schedule changed. Refresh its exceptions and check your last submission before trying again.',
-      'ASSIGNMENT_EXTRA_OCCURRENCE_CONFLICT' =>
-        'This assignment overlaps an authorized extra. Review the employee schedule.',
+      'SCHEDULE_EXCEPTION_IDEMPOTENCY_CONFLICT' => 'The schedule changed. Refresh its exceptions and check your last submission before trying again.',
+      'ASSIGNMENT_EXTRA_OCCURRENCE_CONFLICT' => 'This assignment overlaps an authorized extra. Review the employee schedule.',
       'ATTENDANCE_OCCURRENCE_ALREADY_USED' =>
         'This occurrence has already been used and cannot be reopened.',
       'WORK_PATTERN_EFFECTIVE_DATE_IN_PAST' =>

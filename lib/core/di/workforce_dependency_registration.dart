@@ -33,19 +33,31 @@ void registerWorkforceProductionDependencies(GetIt t) {
     )
     ..registerLazySingleton<TaskRepository>(() => ApiTaskRepository(t()))
     ..registerLazySingleton<TaskReminders>(
-      () => DeviceTaskReminders(
-        t<SharedPreferences>(),
-        t<PushPreferenceStore>(),
-      ),
+      () =>
+          DeviceTaskReminders(t<SharedPreferences>(), t<PushPreferenceStore>()),
     )
-    ..registerLazySingleton<TeamWorkRepository>(() => ApiTeamWorkRepository(t()))
-    ..registerLazySingleton<ApiWorkforceRepository>(() => ApiWorkforceRepository(t()))
-    ..registerLazySingleton<EmployeeRepository>(() => t<ApiWorkforceRepository>())
-    ..registerLazySingleton<InvitationRepository>(() => t<ApiWorkforceRepository>())
-    ..registerLazySingleton<WorkspaceRepository>(() => t<ApiWorkforceRepository>())
+    ..registerLazySingleton<TeamWorkRepository>(
+      () => ApiTeamWorkRepository(t()),
+    )
+    ..registerLazySingleton<ApiWorkforceRepository>(
+      () => ApiWorkforceRepository(t()),
+    )
+    ..registerLazySingleton<EmployeeRepository>(
+      () => t<ApiWorkforceRepository>(),
+    )
+    ..registerLazySingleton<InvitationRepository>(
+      () => t<ApiWorkforceRepository>(),
+    )
+    ..registerLazySingleton<WorkspaceRepository>(
+      () => t<ApiWorkforceRepository>(),
+    )
     ..registerLazySingleton<ShiftRepository>(() => ApiShiftRepository(t()))
-    ..registerLazySingleton<AttendanceRepository>(() => ApiAttendanceRepository(t()))
-    ..registerLazySingleton<LeaveRequestRepository>(() => ApiLeaveRequestRepository(t()))
+    ..registerLazySingleton<AttendanceRepository>(
+      () => ApiAttendanceRepository(t()),
+    )
+    ..registerLazySingleton<LeaveRequestRepository>(
+      () => ApiLeaveRequestRepository(t()),
+    )
     ..registerLazySingleton<AttendanceCalendarRepository>(
       () => ApiAttendanceCalendarRepository(t(), t(), t(), dio: t<Dio>()),
     );

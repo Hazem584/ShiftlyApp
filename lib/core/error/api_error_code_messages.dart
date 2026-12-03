@@ -5,8 +5,7 @@ import 'package:shiftly/core/error/api_error_schedule_messages.dart';
 String? apiErrorCodeMessage(String? code) =>
     switch (code) {
       'PROFILE_NOT_INITIALIZED' => 'Complete your profile to continue.',
-      'PROFILE_EMAIL_CONFLICT' =>
-        'This email is linked to another account. Contact support to complete setup.',
+      'PROFILE_EMAIL_CONFLICT' => 'This email is linked to another account. Contact support to complete setup.',
       'INVALID_CREDENTIALS' => 'The email or password is incorrect.',
       'RATE_LIMIT_EXCEEDED' => 'Too many requests. Please wait and try again.',
       'EMPLOYEE_NOT_FOUND' => 'That employee could not be found.',

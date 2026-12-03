@@ -7,10 +7,17 @@ import 'package:shiftly/features/chat/presentation/cubit/chat_groups_cubit.dart'
 
 Future<ChatMutationResult> mutateChatGroup(
   ChatGroupsCubit cubit,
-  Future<Object?> Function(FeatureSessionScope scope) operation,
-) async {
+  Future<Object?> Function(FeatureSessionScope scope) operation, {
+  String? managedGroupId,
+}) async {
   final scope = cubit.scope;
-  if (scope == null || !scope.isManager) return ChatMutationResult.failure;
+  if (scope == null ||
+      (!scope.isManager &&
+          !cubit.state.groups.any(
+            (g) => g.id == managedGroupId && g.canManage,
+          ))) {
+    return ChatMutationResult.failure;
+  }
   if (cubit.state.mutating) return ChatMutationResult.busy;
   final generation = cubit.generation;
   cubit.emitState(cubit.state.copyWith(mutating: true, clearFailure: true));

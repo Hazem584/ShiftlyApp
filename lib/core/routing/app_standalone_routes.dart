@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:shiftly/core/di/service_locator.dart';
 import 'package:shiftly/core/session/session_coordinator.dart';
 import 'package:shiftly/features/device_sessions/presentation/device_sessions_screen.dart';
+import 'package:shiftly/features/organization/presentation/organization_boundary.dart';
 import 'package:shiftly/features/profile/domain/repositories/profile_image_picker.dart';
 import 'package:shiftly/features/support/domain/support_repository.dart';
 import 'package:shiftly/features/support/presentation/support_detail_screen.dart';
@@ -15,6 +16,10 @@ import 'package:shiftly/features/team_work/presentation/team_work_screen.dart';
 List<RouteBase> buildStandaloneAppRoutes(
   SessionCoordinator? sessionCoordinator,
 ) => [
+  GoRoute(
+    path: '/organization',
+    builder: (_, _) => const OrganizationBoundary(),
+  ),
   GoRoute(
     path: '/support',
     builder: (_, _) => SupportSessionBoundary(

@@ -9,9 +9,11 @@ Future<void> focusChatMessageInList(
   final scroll = state.scroll;
   state.programmaticScroll = true;
   try {
-    for (var step = 0;
-        step <= state.widget.messages.length && state.mounted;
-        step++) {
+    for (
+      var step = 0;
+      step <= state.widget.messages.length && state.mounted;
+      step++
+    ) {
       if (state.widget.focusMessageId != id || !scroll.hasClients) return;
       final target = state.messageKeys[id]?.currentContext;
       if (target != null && target.mounted) {
@@ -29,8 +31,10 @@ Future<void> focusChatMessageInList(
       );
       final dir = visible < 0 || targetIndex < visible ? 1 : -1;
       final next =
-          (scroll.offset + dir * scroll.position.viewportDimension * .75)
-              .clamp(0.0, scroll.position.maxScrollExtent);
+          (scroll.offset + dir * scroll.position.viewportDimension * .75).clamp(
+            0.0,
+            scroll.position.maxScrollExtent,
+          );
       if (next == scroll.offset) return;
       scroll.jumpTo(next);
       await WidgetsBinding.instance.endOfFrame;

@@ -39,7 +39,7 @@ class ChatGroupDetailsCubit extends ChatGroupDetailsSession
     final group = state.group;
     if (scope == null ||
         group == null ||
-        !scope.isManager ||
+        (!scope.isManager && !group.canManage) ||
         group.isArchived ||
         state.mutating) {
       return false;

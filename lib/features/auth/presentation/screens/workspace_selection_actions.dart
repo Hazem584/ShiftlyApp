@@ -50,8 +50,6 @@ Future<void> promptAcceptInvitationToken(BuildContext context) async {
 
 Future<void> promptJoinWorkspaceByCode(BuildContext context) async {
   await Navigator.of(context).push(
-    MaterialPageRoute<void>(
-      builder: (_) => const WorkspaceJoinByCodeScreen(),
-    ),
+    MaterialPageRoute<void>(builder: (_) => const WorkspaceJoinByCodeScreen()),
   );
 }

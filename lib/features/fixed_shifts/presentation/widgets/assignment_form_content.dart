@@ -74,9 +74,7 @@ Widget buildAssignmentFormContent({
         OutlinedButton.icon(
           onPressed: busy ? null : onPickDate,
           icon: const Icon(Icons.calendar_today_outlined, size: 18),
-          label: Text(
-            context.tr('Start date: {value1}', {'value1': dateText}),
-          ),
+          label: Text(context.tr('Start date: {value1}', {'value1': dateText})),
         ),
         if (error != null) ...[
           const SizedBox(height: 12),

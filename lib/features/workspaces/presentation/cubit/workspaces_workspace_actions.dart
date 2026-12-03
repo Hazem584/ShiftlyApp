@@ -114,7 +114,9 @@ Future<bool> joinWorkspaceByCodeAction(
     );
   } catch (e) {
     if (!isClosed() && t.userId == user) {
-      emit(getState().copyWith(accepting: false, failure: workspacesFailure(e)));
+      emit(
+        getState().copyWith(accepting: false, failure: workspacesFailure(e)),
+      );
     }
     return false;
   } finally {

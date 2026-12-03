@@ -17,8 +17,13 @@ class ChatGroup extends Equatable {
     this.archived = false,
     this.lastMessage,
     this.members = const [],
+    this.canManage = false,
+    this.kind = 'CUSTOM',
+    this.historyPolicy = 'ALL',
   });
 
+  final bool canManage;
+  final String kind, historyPolicy;
   final String id;
   final String workspaceId;
   final String name;
@@ -40,6 +45,9 @@ class ChatGroup extends Equatable {
   @override
   List<Object?> get props => [
     id,
+    canManage,
+    kind,
+    historyPolicy,
     workspaceId,
     name,
     description,

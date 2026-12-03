@@ -12,8 +12,11 @@ import 'package:shiftly/features/workspaces/presentation/widgets/workspace_qr_co
 import 'package:url_launcher/url_launcher.dart';
 
 Future<void> showWorkspaceQuickInviteSheet(BuildContext context) async {
-  final workspace =
-      context.read<SessionCoordinator>().state.activeMembership?.workspace;
+  final workspace = context
+      .read<SessionCoordinator>()
+      .state
+      .activeMembership
+      ?.workspace;
   if (workspace == null) {
     ToastService.error(context, message: 'No active workspace selected.');
     return;
@@ -85,9 +88,7 @@ class _WorkspaceQuickInviteSheetState extends State<WorkspaceQuickInviteSheet> {
   }
 
   Future<void> _shareGeneric() async {
-    await SharePlus.instance.share(
-      ShareParams(text: _shareMessage(context)),
-    );
+    await SharePlus.instance.share(ShareParams(text: _shareMessage(context)));
   }
 
   Future<void> _rotateCode() async {
