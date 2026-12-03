@@ -26,8 +26,7 @@ Future<void> loadOlderChatMessages(ChatConversationPager pager) async {
       cacheScope,
       cursor: previous.nextCursor,
     );
-    final page =
-        cached ??
+    final page = cached ??
         await host.repository.listMessages(
           scope.workspaceId,
           groupId,
@@ -36,16 +35,11 @@ Future<void> loadOlderChatMessages(ChatConversationPager pager) async {
     if (!pager.current(scope, groupId, generation, request)) return;
     host.validateMessages(page.messages, scope, groupId);
     try {
-      await host.messageCache?.write(
-        cacheScope,
-        page,
-        cursor: previous.nextCursor,
-      );
+      await host.messageCache?.write(cacheScope, page, cursor: previous.nextCursor);
     } catch (_) {}
     if (!pager.current(scope, groupId, generation, request)) return;
     final merged = host.mergeMessages(page.messages, host.state.messages);
-    final gapClosed =
-        host.state.historyGap &&
+    final gapClosed = host.state.historyGap &&
         (page.messages.any((m) => pager.gapBoundaryIds.contains(m.id)) ||
             page.nextCursor == null);
     final cursor = gapClosed ? pager.historyCursor : page.nextCursor;
@@ -66,10 +60,7 @@ Future<void> loadOlderChatMessages(ChatConversationPager pager) async {
     host.emitState(
       host.state.copyWith(
         loadingOlder: false,
-        failure: chatConversationFailure(
-          error,
-          'Unable to load older messages.',
-        ),
+        failure: chatConversationFailure(error, 'Unable to load older messages.'),
       ),
     );
   } finally {

@@ -8,7 +8,6 @@ import 'package:shiftly/features/invitations/domain/repositories/invitation_repo
 import 'package:shiftly/features/workspaces/domain/repositories/workspace_exit_repository.dart';
 import 'package:shiftly/features/workspaces/domain/repositories/workspace_repository.dart';
 import 'package:shiftly/features/workspaces/presentation/cubit/workspaces_cubit.dart';
-
 const _workspace = WorkspaceRecord(
   id: 'workspace-1',
   name: 'Shiftly Cairo',

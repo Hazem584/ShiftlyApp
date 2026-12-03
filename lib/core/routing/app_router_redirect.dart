@@ -31,7 +31,9 @@ String? resolveAppRedirect(
           ? null
           : '/profile-setup',
     SessionStatus.workspaceSelectionRequired =>
-      location == '/workspaces' || location == '/join' || location == '/devices'
+      location == '/workspaces' ||
+              location == '/join' ||
+              location == '/devices'
           ? null
           : '/workspaces',
     SessionStatus.offlineWithSession =>
@@ -44,8 +46,7 @@ String? resolveAppRedirect(
           : '/session-error',
     SessionStatus.authenticatedManager => _managerRedirect(location),
     SessionStatus.authenticatedEmployee =>
-      location == '/organization' ||
-              location == '/support' ||
+      location == '/support' ||
               location.startsWith('/support/') ||
               location == '/devices' ||
               location == '/tasks' ||

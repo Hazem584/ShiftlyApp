@@ -67,10 +67,7 @@ class _EmployeeMyPayrollSheet extends StatelessWidget {
         '- ${money(summary.absenceDeductionMonth > 0 ? summary.absenceDeductionMonth : (summary.deductionsMonth - summary.lateDeductionMonth - summary.penaltiesMonth - summary.advancesMonth).clamp(0, double.infinity))}',
       ),
       if (summary.lateDeductionMonth > 0)
-        (
-          context.tr('Lateness deduction'),
-          '- ${money(summary.lateDeductionMonth)}',
-        ),
+        (context.tr('Lateness deduction'), '- ${money(summary.lateDeductionMonth)}'),
       if (summary.penaltiesMonth > 0)
         (context.tr('Penalties'), '- ${money(summary.penaltiesMonth)}'),
       if (summary.advancesMonth > 0 || summary.pendingAdvancesCount > 0)

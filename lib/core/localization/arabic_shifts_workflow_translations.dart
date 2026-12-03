@@ -238,8 +238,7 @@ const arabicShiftsWorkflowTranslations = <String, String>{
   'Reset overtime': 'إلغاء الإضافي (نهاية الشفت)',
   'Set the actual clock-in, clock-out, and overtime directly.':
       'حدّد وقت الحضور الفعلي ووقت الانصراف والـ Overtime مباشرة.',
-  'Regular working days and assigned shift':
-      'أيام العمل الأسبوعية والشيفت المعيّن',
+  'Regular working days and assigned shift': 'أيام العمل الأسبوعية والشيفت المعيّن',
   'Assigned shift': 'الشيفت المعيّن',
   'Starts {value1}{value2}': 'يبدأ من {value1}{value2}',
   'No shift assigned yet. Schedule a shift below.':
@@ -266,17 +265,14 @@ const arabicShiftsWorkflowTranslations = <String, String>{
   'Advance request sent.': 'تم إرسال طلب السلفة بنجاح.',
   'Enter a valid amount and reason.': 'أدخل مبلغاً صحيحاً واكتب السبب.',
   'Advances, bonuses & penalties': 'السُلف والمكافآت والجزاءات',
-  'No payroll entries recorded yet.':
-      'لا توجد سُلف أو مكافآت أو جزاءات مسجّلة بعد.',
+  'No payroll entries recorded yet.': 'لا توجد سُلف أو مكافآت أو جزاءات مسجّلة بعد.',
   'Add payroll adjustment': 'إضافة سلفة / مكافأة / جزاء',
   'Lateness policy': 'لائحة خصم التأخير',
   'Lateness policy updated.': 'تم تحديث لائحة التأخير بنجاح.',
   'Offset from overtime only': 'يُخصم من الإضافي فقط (بدون خصم من الأساسي)',
   'Deduct late minutes at hourly rate': 'خصم دقائق التأخير بسعر الساعة',
-  'Deduct fraction of day after late count':
-      'خصم جزء من اليوم بعد عدد مرات تأخير',
-  'Lateness multiplier (e.g. 1.0 or 1.5)':
-      'مضاعف خصم الساعة (مثلاً 1.0 أو 1.5)',
+  'Deduct fraction of day after late count': 'خصم جزء من اليوم بعد عدد مرات تأخير',
+  'Lateness multiplier (e.g. 1.0 or 1.5)': 'مضاعف خصم الساعة (مثلاً 1.0 أو 1.5)',
   'Every N late arrivals in month': 'بعد كل كام مرة تأخير في الشهر؟',
   'Deduct from daily rate:': 'قيمة الخصم من أجر اليوم:',
   '0.25 day': 'ربع يوم',

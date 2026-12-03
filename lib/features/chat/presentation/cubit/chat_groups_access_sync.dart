@@ -37,5 +37,5 @@ void syncChatGroupsCacheAccess(
 
 Failure chatGroupsFailure(Object error, String fallback) =>
     error is ApiException
-    ? error.toFailure()
-    : Failure(message: fallback, kind: FailureKind.server);
+        ? error.toFailure()
+        : Failure(message: fallback, kind: FailureKind.server);

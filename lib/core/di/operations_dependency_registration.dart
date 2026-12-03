@@ -1,5 +1,4 @@
 import 'package:get_it/get_it.dart';
-import 'package:shiftly/core/network/api_client.dart';
 import 'package:shiftly/core/session/session_coordinator.dart';
 import 'package:shiftly/features/chat/data/cache/chat_cache_database.dart';
 import 'package:shiftly/features/chat/data/cache/chat_group_cache.dart';
@@ -21,11 +20,6 @@ import 'package:shiftly/features/fixed_shifts/domain/repositories/schedule_excep
 import 'package:shiftly/features/fixed_shifts/domain/repositories/work_location_repository.dart';
 import 'package:shiftly/features/fixed_shifts/presentation/cubit/fixed_shifts_cubit.dart';
 import 'package:shiftly/features/notifications/presentation/cubit/notifications_cubit.dart';
-import 'package:shiftly/features/organization/data/api_organization_repository.dart';
-import 'package:shiftly/features/organization/domain/organization_repository.dart';
-import 'package:shiftly/features/organization/domain/organization_use_cases.dart';
-import 'package:shiftly/features/organization/presentation/organization_cubit.dart';
-import 'package:shiftly/features/organization/presentation/organization_entries_cubit.dart';
 import 'package:shiftly/features/payroll/data/api_payroll_repository.dart';
 import 'package:shiftly/features/payroll/domain/payroll_repository.dart';
 import 'package:shiftly/features/profile/data/api_profile_repository.dart';
@@ -34,16 +28,6 @@ import 'package:shiftly/features/profile/domain/repositories/profile_repository.
 
 void registerOperationsAndFactoryDependencies(GetIt t) {
   t
-    ..registerLazySingleton<OrganizationRepository>(
-      () => ApiOrganizationRepository(t<ApiClient>().dio),
-    )
-    ..registerLazySingleton<OrganizationUseCases>(
-      () => OrganizationUseCases(t()),
-    )
-    ..registerFactory<OrganizationCubit>(() => OrganizationCubit(t()))
-    ..registerFactory<OrganizationEntriesCubit>(
-      () => OrganizationEntriesCubit(t()),
-    )
     ..registerLazySingleton<DashboardRepository>(
       () => ApiDashboardRepository(t()),
     )
@@ -59,7 +43,9 @@ void registerOperationsAndFactoryDependencies(GetIt t) {
     ..registerLazySingleton<WorkLocationRepository>(
       () => ApiWorkLocationRepository(t()),
     )
-    ..registerLazySingleton<PayrollRepository>(() => ApiPayrollRepository(t()))
+    ..registerLazySingleton<PayrollRepository>(
+      () => ApiPayrollRepository(t()),
+    )
     ..registerLazySingleton<ProfileRepository>(
       () => ApiProfileRepository(
         t(),

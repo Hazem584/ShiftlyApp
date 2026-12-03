@@ -1,7 +1,8 @@
 String? apiErrorChatMessage(String? code) => switch (code) {
   'CHAT_GROUP_ARCHIVED' => 'This chat group is archived and read only.',
   'CHAT_GROUP_NOT_FOUND' => 'That chat group could not be found.',
-  'CHAT_MEMBER_INVALID' => 'Choose active members from the current workspace.',
+  'CHAT_MEMBER_INVALID' =>
+    'Choose active members from the current workspace.',
   'CHAT_CURSOR_INVALID' => 'Messages changed. Refresh the conversation.',
   'CHAT_CLIENT_MESSAGE_ID_CONFLICT' =>
     'This message conflicts with an earlier send attempt.',
@@ -30,7 +31,8 @@ String? apiErrorChatMessage(String? code) => switch (code) {
     'The media changed after it was prepared. Please retry.',
   'CHAT_MEDIA_STORAGE_UPLOAD_FAILED' =>
     'The media upload failed. Please retry.',
-  'CHAT_MEDIA_UPLOAD_TIMEOUT' => 'The media upload timed out. Please retry.',
+  'CHAT_MEDIA_UPLOAD_TIMEOUT' =>
+    'The media upload timed out. Please retry.',
   'CHAT_MEDIA_UPLOAD_CANCELLED' => 'The media upload was cancelled.',
   'CHAT_UPLOAD_NOT_FOUND' => 'That upload is no longer available.',
   'CHAT_UPLOAD_TYPE_MISMATCH' => 'The upload does not match this message.',

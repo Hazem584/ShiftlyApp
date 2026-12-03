@@ -38,10 +38,7 @@ class DeviceSessionsList extends StatelessWidget {
               padding: const EdgeInsets.all(16),
               child: Column(
                 children: [
-                  Text(
-                    context.tr(state.error!),
-                    key: const Key('devices-error'),
-                  ),
+                  Text(context.tr(state.error!), key: const Key('devices-error')),
                   TextButton(
                     onPressed: blocked ? null : onRefresh,
                     child: Text(context.tr('Retry')),

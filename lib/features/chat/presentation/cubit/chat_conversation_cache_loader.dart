@@ -13,9 +13,8 @@ Future<bool> restoreChatConversationCache(
   final cache = host.messageCache;
   if (pager.cacheRestored || cacheScope == null || cache == null) return true;
   if (!cache.storage.authorized(cacheScope)) {
-    final group =
-        await (pager.loadGroup?.call() ??
-            host.repository.getGroup(scope.workspaceId, groupId));
+    final group = await (pager.loadGroup?.call() ??
+        host.repository.getGroup(scope.workspaceId, groupId));
     if (!pager.current(scope, groupId, generation, request)) return false;
     if (group.id != groupId || group.workspaceId != scope.workspaceId) {
       throw const FormatException('Invalid group');

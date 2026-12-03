@@ -59,7 +59,8 @@ class _AnnouncementDetailScreenState extends State<AnnouncementDetailScreen> {
       final confirmed = await confirmAction(
         context,
         title: 'Acknowledge this update?',
-        message: 'Confirm that you have read and understood this update. Your manager can see your acknowledgment.',
+        message:
+            'Confirm that you have read and understood this update. Your manager can see your acknowledgment.',
         action: 'Acknowledge',
         actionKey: 'confirm-announcement-acknowledgment',
       );

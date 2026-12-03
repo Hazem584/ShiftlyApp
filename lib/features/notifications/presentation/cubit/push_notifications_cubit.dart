@@ -58,12 +58,10 @@ class PushNotificationsCubit extends PushNotificationsCubitBase
     emit(PushNotificationsState(permission: state.permission));
     if (previous?.userId != null && previous?.userId != scope?.userId) {
       pendingNotice = null;
-      unawaited(
-        enqueue(() async {
-          await initialization;
-          await revoke();
-        }),
-      );
+      unawaited(enqueue(() async {
+        await initialization;
+        await revoke();
+      }));
     }
     if (scope != null) {
       unawaited(enqueue(() => restore(scope, gen)));

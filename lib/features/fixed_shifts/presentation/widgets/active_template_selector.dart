@@ -16,7 +16,9 @@ class ActiveTemplateSelector extends StatelessWidget {
   Widget build(BuildContext context) => DropdownButtonFormField<String>(
     initialValue: value,
     isExpanded: true,
-    decoration: InputDecoration(labelText: context.tr('Select shift')),
+    decoration: InputDecoration(
+      labelText: context.tr('Select shift'),
+    ),
     items: [
       for (final template in templates.where((v) => v.active))
         DropdownMenuItem(

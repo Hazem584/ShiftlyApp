@@ -3,8 +3,6 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:fluttertoast/fluttertoast.dart';
-import 'package:shiftly/core/di/service_locator.dart';
-import 'package:shiftly/core/error/api_result.dart';
 import 'package:shiftly/core/localization/app_localizations.dart';
 import 'package:shiftly/core/models/employee.dart';
 import 'package:shiftly/core/widgets/app_content_loading.dart';
@@ -15,7 +13,6 @@ import 'package:shiftly/features/chat/presentation/cubit/chat_groups_cubit.dart'
 import 'package:shiftly/features/chat/presentation/dialogs/shiftly_chat_dialog.dart';
 import 'package:shiftly/features/chat/presentation/widgets/chat_form_page.dart';
 import 'package:shiftly/features/employees/domain/repositories/employee_repository.dart';
-import 'package:shiftly/features/organization/domain/organization_use_cases.dart';
 
 class ChatMembersSheet extends StatelessWidget {
   const ChatMembersSheet({super.key, required this.canManage});
@@ -98,27 +95,10 @@ class ChatMembersSheet extends StatelessWidget {
     if (scope == null) return;
     List<Employee> employees;
     try {
-      if (!scope.isManager) {
-        final result = await getIt<OrganizationUseCases>().chatCandidates(
-          scope.workspaceId,
-          group.id,
-        );
-        if (result case ApiSuccess(:final value)) {
-          employees = value;
-        } else {
-          if (context.mounted) {
-            Fluttertoast.showToast(
-              msg: context.tr('Could not load active workspace members.'),
-            );
-          }
-          return;
-        }
-      } else {
-        employees = await loadActiveChatMembers(
-          context.read<EmployeeRepository>(),
-          scope,
-        );
-      }
+      employees = await loadActiveChatMembers(
+        context.read<EmployeeRepository>(),
+        scope,
+      );
     } catch (_) {
       if (!context.mounted) return;
       Fluttertoast.showToast(

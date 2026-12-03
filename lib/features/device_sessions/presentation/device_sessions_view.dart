@@ -19,29 +19,30 @@ class DeviceSessionsView extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) =>
-      BlocBuilder<DeviceSessionsCubit, DeviceSessionsState>(
-        builder: (context, state) {
-          final blocked = state.busy || state.loading;
-          final cubit = context.read<DeviceSessionsCubit>();
-          return CommunicationPage(
-            title: 'Devices and sessions',
-            footer: OutlinedButton.icon(
-              key: const Key('logout-all-devices'),
-              onPressed: blocked || state.items.isEmpty
-                  ? null
-                  : () => _revoke(context, null),
-              icon: const Icon(Icons.logout),
-              label: Text(context.tr('Sign out all devices')),
-            ),
-            child: DeviceSessionsList(
-              state: state,
-              blocked: blocked,
-              onRefresh: cubit.load,
-              onLoadMore: () => cubit.load(more: true),
-              onRevoke: (device) => _revoke(context, device),
-            ),
-          );
-        },
+  Widget build(
+    BuildContext context,
+  ) => BlocBuilder<DeviceSessionsCubit, DeviceSessionsState>(
+    builder: (context, state) {
+      final blocked = state.busy || state.loading;
+      final cubit = context.read<DeviceSessionsCubit>();
+      return CommunicationPage(
+        title: 'Devices and sessions',
+        footer: OutlinedButton.icon(
+          key: const Key('logout-all-devices'),
+          onPressed: blocked || state.items.isEmpty
+              ? null
+              : () => _revoke(context, null),
+          icon: const Icon(Icons.logout),
+          label: Text(context.tr('Sign out all devices')),
+        ),
+        child: DeviceSessionsList(
+          state: state,
+          blocked: blocked,
+          onRefresh: cubit.load,
+          onLoadMore: () => cubit.load(more: true),
+          onRevoke: (device) => _revoke(context, device),
+        ),
       );
+    },
+  );
 }

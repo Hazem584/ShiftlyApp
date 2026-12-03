@@ -37,7 +37,9 @@ class WorkPatternHistoryTile extends StatelessWidget {
           Row(
             children: [
               Icon(
-                isCurrent ? Icons.check_circle_outline : Icons.history_rounded,
+                isCurrent
+                    ? Icons.check_circle_outline
+                    : Icons.history_rounded,
                 size: 18,
               ),
               const SizedBox(width: 8),

@@ -59,7 +59,9 @@ Widget buildAppScopeProviders({
         BlocProvider.value(value: composition.employeeShiftsCubit),
         BlocProvider.value(value: composition.managerAttendanceCubit),
         BlocProvider.value(value: composition.attendanceCalendarCubit),
-        BlocProvider.value(value: composition.employeeAttendanceCalendarCubit),
+        BlocProvider.value(
+          value: composition.employeeAttendanceCalendarCubit,
+        ),
         BlocProvider.value(value: composition.attendanceReportsCubit),
         BlocProvider.value(value: composition.employeeAttendanceCubit),
         BlocProvider.value(value: composition.notificationsCubit),

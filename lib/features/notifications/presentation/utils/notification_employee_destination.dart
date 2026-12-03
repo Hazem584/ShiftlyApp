@@ -34,8 +34,8 @@ NotificationDestination? resolveEmployeeDestination(
       location: '/employee?tab=shifts',
       kind: NotificationDestinationKind.employeeShift,
     ),
-  NotificationType.leaveRequestApproved || NotificationType.leaveRequestRejected
-      when scope.isEmployee =>
+  NotificationType.leaveRequestApproved ||
+  NotificationType.leaveRequestRejected when scope.isEmployee =>
     NotificationDestination(
       id: readNotificationId(data, 'leaveRequestId'),
       location: '/employee?tab=leave',

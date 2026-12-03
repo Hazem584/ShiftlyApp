@@ -61,9 +61,7 @@ class OnboardingCubit extends Cubit<OnboardingState> {
       if (!isClosed && rev == _revision) emit(next);
     } catch (_) {
       if (!isClosed && rev == _revision) {
-        emit(
-          OnboardingState(loading: false, page: state.page, error: errorMsg),
-        );
+        emit(OnboardingState(loading: false, page: state.page, error: errorMsg));
       }
     } finally {
       if (rev == _revision) _busy = false;

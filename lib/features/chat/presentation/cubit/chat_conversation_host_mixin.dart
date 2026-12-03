@@ -39,8 +39,8 @@ mixin ChatConversationHostMixin on Cubit<ChatConversationState>
   @override
   ChatCacheScope? get cacheScope =>
       sessionScope == null || activeGroupId == null
-      ? null
-      : ChatCacheScope.fromSession(sessionScope!, activeGroupId!);
+          ? null
+          : ChatCacheScope.fromSession(sessionScope!, activeGroupId!);
   @override
   void emitState(ChatConversationState value) => emit(value);
   @override

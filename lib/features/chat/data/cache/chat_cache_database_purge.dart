@@ -7,7 +7,8 @@ import 'package:shiftly/features/chat/data/cache/chat_cache_database_access.dart
 import 'package:shiftly/features/chat/data/cache/chat_cache_database_base.dart';
 import 'package:shiftly/features/chat/domain/entities/chat_cache_scope.dart';
 
-mixin ChatCacheDatabasePurge on ChatCacheDatabaseBase, ChatCacheDatabaseAccess {
+mixin ChatCacheDatabasePurge
+    on ChatCacheDatabaseBase, ChatCacheDatabaseAccess {
   @override
   void bindSession(FeatureSessionScope? session) {
     final former = updateSessionState(session);

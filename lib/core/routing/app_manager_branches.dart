@@ -24,8 +24,9 @@ List<StatefulShellBranch> buildManagerTeamAndChatBranches(
           GoRoute(path: 'add', builder: (_, _) => const AddEmployeeScreen()),
           GoRoute(
             path: ':id',
-            builder: (_, state) =>
-                EmployeeDetailsScreen(employeeId: state.pathParameters['id']!),
+            builder: (_, state) => EmployeeDetailsScreen(
+              employeeId: state.pathParameters['id']!,
+            ),
           ),
         ],
       ),

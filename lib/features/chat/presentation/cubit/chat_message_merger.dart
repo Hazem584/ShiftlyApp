@@ -7,16 +7,18 @@ List<ChatMessage> mergeChatMessages(
   List<ChatMessage> incoming,
   List<ChatMessage> current,
 ) {
-  final byId = <String, ChatMessage>{for (final item in current) item.id: item};
+  final byId = <String, ChatMessage>{
+    for (final item in current) item.id: item,
+  };
   for (final item in incoming) {
     if ((byId[item.id]?.revision ?? -1) <= item.revision) {
       byId[item.id] = item;
     }
   }
   return [...byId.values]..sort((a, b) {
-    final byTime = a.createdAt.compareTo(b.createdAt);
-    return byTime == 0 ? a.id.compareTo(b.id) : byTime;
-  });
+      final byTime = a.createdAt.compareTo(b.createdAt);
+      return byTime == 0 ? a.id.compareTo(b.id) : byTime;
+    });
 }
 
 void validateChatMessages(
@@ -31,8 +33,8 @@ void validateChatMessages(
 
 Failure chatConversationFailure(Object error, String fallback) =>
     error is ApiException
-    ? error.toFailure()
-    : Failure(message: fallback, kind: FailureKind.server);
+        ? error.toFailure()
+        : Failure(message: fallback, kind: FailureKind.server);
 
 bool isChatAccessLost(Object error) =>
     error is ApiException &&

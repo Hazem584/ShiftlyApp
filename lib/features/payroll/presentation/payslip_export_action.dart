@@ -27,10 +27,7 @@ Future<void> exportPayslipPdf(BuildContext context, PayslipInput input) async {
     );
   } catch (_) {
     if (context.mounted) {
-      ToastService.error(
-        context,
-        message: 'Unable to export report. Try again.',
-      );
+      ToastService.error(context, message: 'Unable to export report. Try again.');
     }
   }
 }

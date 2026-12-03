@@ -28,14 +28,7 @@ extension ChatMediaCacheStoreExtension on ChatMediaCacheLookup {
     );
     try {
       check();
-      final tx = await fetchMediaWithRetry(
-        scope,
-        msg,
-        repo,
-        temp,
-        token,
-        check,
-      );
+      final tx = await fetchMediaWithRetry(scope, msg, repo, temp, token, check);
       check();
       final digest = await inspectMediaFile(temp, msg, transformedImage: tx);
       if (digest == null) throw const FormatException('Invalid chat media');

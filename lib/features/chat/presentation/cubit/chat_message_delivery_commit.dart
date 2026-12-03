@@ -14,8 +14,7 @@ Future<T> retryChatIdempotent<T>(
   try {
     return await submit();
   } on ApiException catch (error) {
-    final retryable =
-        error.kind == FailureKind.network ||
+    final retryable = error.kind == FailureKind.network ||
         error.kind == FailureKind.timeout ||
         (error.statusCode ?? 0) >= 500;
     if (!retryable || !current()) rethrow;

@@ -105,9 +105,7 @@ class _ManagerPayrollEntriesScreenState
       _invalidateReports();
       await _load();
     } catch (e) {
-      if (mounted) {
-        ToastService.error(context, message: ApiErrorParser.parse(e).message);
-      }
+      if (mounted) ToastService.error(context, message: ApiErrorParser.parse(e).message);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -121,9 +119,7 @@ class _ManagerPayrollEntriesScreenState
       _invalidateReports();
       await _load();
     } catch (e) {
-      if (mounted) {
-        ToastService.error(context, message: ApiErrorParser.parse(e).message);
-      }
+      if (mounted) ToastService.error(context, message: ApiErrorParser.parse(e).message);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -149,8 +145,10 @@ class _ManagerPayrollEntriesScreenState
     final policy = _bundle?.policy ?? const WorkspacePayrollPolicy();
     final saved = await showDialog<bool>(
       context: context,
-      builder: (_) =>
-          PayrollPolicyDialog(workspaceId: widget.workspaceId, initial: policy),
+      builder: (_) => PayrollPolicyDialog(
+        workspaceId: widget.workspaceId,
+        initial: policy,
+      ),
     );
     if (saved == true && mounted) await _load();
   }

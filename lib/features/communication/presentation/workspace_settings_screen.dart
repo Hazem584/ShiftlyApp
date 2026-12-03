@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:go_router/go_router.dart';
 import 'package:shiftly/core/localization/app_localizations.dart';
 import 'package:shiftly/core/session/session_coordinator.dart';
 import 'package:shiftly/features/auth/presentation/widgets/workspace_switcher.dart';
@@ -46,15 +45,6 @@ class WorkspaceSettingsScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 24),
-          Card(
-            child: ListTile(
-              leading: const Icon(Icons.account_tree_outlined),
-              title: Text(context.tr('Departments and authority')),
-              onTap: member == null
-                  ? null
-                  : () => context.push('/organization'),
-            ),
-          ),
           const DeviceNotificationToggle(),
           const SizedBox(height: 12),
           const WorkspaceExitTile(),

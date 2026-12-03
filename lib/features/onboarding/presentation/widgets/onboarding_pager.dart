@@ -45,8 +45,9 @@ class _OnboardingPagerState extends State<OnboardingPager> {
         builder: (context, state) => SizedBox(
           height: (MediaQuery.sizeOf(context).height - 300).clamp(360, 640),
           child: ScrollConfiguration(
-            behavior: ScrollConfiguration.of(context)
-                .copyWith(dragDevices: _devices),
+            behavior: ScrollConfiguration.of(
+              context,
+            ).copyWith(dragDevices: _devices),
             child: PageView.builder(
               key: const Key('onboarding-pager'),
               controller: _controller,

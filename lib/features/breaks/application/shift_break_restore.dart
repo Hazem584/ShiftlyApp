@@ -14,7 +14,9 @@ void restoreSavedBreakRecord(
   s.attendance = attendanceId;
   try {
     final raw = s.preferences?.getString(s.storageKey);
-    final record = raw == null ? null : jsonDecode(raw) as Map<String, dynamic>;
+    final record = raw == null
+        ? null
+        : jsonDecode(raw) as Map<String, dynamic>;
     if (record?['attendance'] == attendanceId) {
       if (record?['remoteConfirmed'] == true) {
         applyBreakPolicy(s, ShiftBreakState.fromJson(record!));

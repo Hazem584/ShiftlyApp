@@ -85,9 +85,7 @@ List<Widget> buildWorkPatternCurrentSection(
                 'value1': current.effectiveFrom,
                 'value2': current.effectiveTo == null
                     ? ''
-                    : context.tr(' → {date}', {
-                        'date': '${current.effectiveTo}',
-                      }),
+                    : context.tr(' → {date}', {'date': '${current.effectiveTo}'}),
               }),
               style: Theme.of(context).textTheme.bodySmall,
             ),

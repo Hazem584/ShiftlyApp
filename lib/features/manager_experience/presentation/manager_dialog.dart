@@ -72,7 +72,8 @@ class ManagerDialog extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(16, 12, 10, 10),
               child: Row(
                 children: [
-                  if (onBack != null) BackButton(onPressed: onBack),
+                  if (onBack != null)
+                    BackButton(onPressed: onBack),
                   if (title != null)
                     Expanded(
                       child: DefaultTextStyle(

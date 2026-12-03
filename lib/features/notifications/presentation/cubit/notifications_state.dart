@@ -60,17 +60,7 @@ class NotificationsState extends Equatable {
 
   @override
   List<Object?> get props => [
-    initialLoading,
-    notifications,
-    query,
-    page,
-    totalPages,
-    unreadCount,
-    refreshing,
-    loadingMore,
-    markingIds,
-    deletingIds,
-    markingAll,
-    failure,
+    initialLoading, notifications, query, page, totalPages, unreadCount,
+    refreshing, loadingMore, markingIds, deletingIds, markingAll, failure,
   ];
 }

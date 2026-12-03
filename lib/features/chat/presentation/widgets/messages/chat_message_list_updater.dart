@@ -37,12 +37,10 @@ void handleUpdatedChatMessageList(
   }
   final firstLoad =
       !state.initialPositioned && !widget.loading && widget.messages.isNotEmpty;
-  final appended =
-      widget.messages.isNotEmpty &&
+  final appended = widget.messages.isNotEmpty &&
       (oldWidget.messages.isEmpty ||
           widget.messages.last.id != oldWidget.messages.last.id);
-  final sentByMe =
-      appended &&
+  final sentByMe = appended &&
       widget.messages.last.sender.membershipId == widget.currentMembershipId;
   final pendingAdded =
       widget.trailingMessages.length > oldWidget.trailingMessages.length;
