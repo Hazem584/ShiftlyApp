@@ -84,6 +84,17 @@ def summarize(log):
         "does not exist in the keystore": "The signing key alias was not found in the keystore.",
         "PKIX path building failed": "A build dependency download failed TLS certificate validation.",
         "Read timed out": "A build dependency download timed out.",
+        "Could not install Gradle distribution": "The Gradle distribution could not be installed.",
+        "Could not download Gradle": "The Gradle distribution download failed.",
+        "Could not unzip": "The downloaded Gradle distribution could not be extracted.",
+        "Verification of Gradle distribution failed": "Gradle distribution checksum verification failed.",
+        "Unable to start the daemon process": "The Gradle JVM could not start.",
+        "Unrecognized VM option": "The configured Java runtime rejected a JVM option.",
+        "Could not create the Java Virtual Machine": "The configured Java virtual machine could not start.",
+        "Could not compile initialization script": "A Gradle initialization script failed to compile.",
+        "Could not read script": "A required Gradle script could not be read.",
+        "local.properties (No such file or directory)": "Android local.properties is missing before Gradle configuration.",
+        "flutter.sdk not set in local.properties": "Android local.properties does not specify the Flutter SDK.",
         "No matching variant": "A build dependency has no variant compatible with the requested platform or JDK.",
         "java.lang.NoSuchMethodError": "A Java library called an unavailable method (check build-tool versions).",
         "java.lang.NoClassDefFoundError": "A Java build-tool class could not be loaded.",
@@ -137,6 +148,10 @@ def summarize(log):
             output.append("Reported Gradle script location: " + script + ":" + number)
     exceptions = (
         "PathNotFoundException", "FileSystemException", "ProcessException",
+        "FileNotFoundException", "SocketTimeoutException", "UnknownHostException",
+        "SSLHandshakeException", "ConnectException", "ZipException",
+        "GradleException", "UnknownPluginException", "InvalidPluginException",
+        "SettingsScriptException", "ScriptCompilationException",
         "IconTreeShakerException", "ToolExit", "CompilationError", "FormatException",
     )
     for exception in exceptions:

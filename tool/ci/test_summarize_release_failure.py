@@ -12,6 +12,25 @@ class ReleaseFailureSummaryTest(unittest.TestCase):
         self.assertNotIn("fixture-secret", output)
         self.assertNotIn("/private", output)
 
+    def test_wrapper_download_failure_exposes_type_but_not_private_url(self):
+        output = summarize('Exception in thread "main" java.io.FileNotFoundException: '
+                           'https://private.invalid/fixture-secret/gradle.zip')
+        self.assertIn('Observed exception type: FileNotFoundException', output)
+        self.assertNotIn('fixture-secret', output)
+        self.assertNotIn('https://', output)
+
+    def test_missing_flutter_local_properties_has_a_safe_summary(self):
+        output = summarize('java.io.FileNotFoundException: '
+                           '/private/fixture-secret/android/local.properties (No such file or directory)')
+        self.assertIn('Android local.properties is missing', output)
+        self.assertNotIn('fixture-secret', output)
+
+    def test_jvm_startup_error_does_not_echo_the_rejected_option(self):
+        output = summarize('Unable to start the daemon process. '
+                           'Unrecognized VM option fixture-secret')
+        self.assertIn('The Gradle JVM could not start.', output)
+        self.assertNotIn('fixture-secret', output)
+
     def test_missing_wrapper_jar_is_identified(self):
         output = summarize("Error: Could not find or load main class org.gradle.wrapper.GradleWrapperMain")
         self.assertIn("The Gradle wrapper JAR is missing or invalid.", output)
