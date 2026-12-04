@@ -21,11 +21,13 @@ class DepartmentModel {
 
   factory DepartmentModel.fromJson(Map<String, Object?> json) {
     final leader = json['leader'];
-    String? leaderName;
-    if (leader is Map && leader['profile'] is Map) {
-      final profile = leader['profile'] as Map;
-      if (profile['fullName'] is String) {
-        leaderName = profile['fullName'] as String;
+    var leaderName = json['leaderName'] as String?;
+    if (leaderName == null && leader is Map) {
+      if (leader['fullName'] is String) {
+        leaderName = leader['fullName'] as String;
+      } else if (leader['profile'] is Map &&
+          (leader['profile'] as Map)['fullName'] is String) {
+        leaderName = (leader['profile'] as Map)['fullName'] as String;
       }
     }
     final count = json['_count'];

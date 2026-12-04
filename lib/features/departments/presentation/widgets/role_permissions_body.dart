@@ -58,6 +58,16 @@ class RolePermissionsBody extends StatelessWidget {
         ),
         const SizedBox(height: 14),
         SegmentedButton<String>(
+          style: ButtonStyle(
+            backgroundColor: WidgetStateProperty.resolveWith((s) =>
+              s.contains(WidgetState.selected)
+                  ? Theme.of(context).colorScheme.primaryContainer
+                  : Theme.of(context).colorScheme.surface),
+            foregroundColor: WidgetStateProperty.resolveWith((s) =>
+              s.contains(WidgetState.selected)
+                  ? Theme.of(context).colorScheme.onPrimaryContainer
+                  : Theme.of(context).colorScheme.onSurface),
+          ),
           segments: [
             for (final role in editableRoles)
               ButtonSegment<String>(

@@ -9,14 +9,11 @@ class DepartmentsApiRepository extends ApiWorkforceBase
   DepartmentsApiRepository(super.dio);
 
   @override
-  Future<List<DepartmentModel>> listDepartments(String workspaceId) => request(
-    () async {
-      final res = await dio.get<Object?>(ApiEndpoints.departments(workspaceId));
-      return asJsonList(res.data)
-          .map((item) => DepartmentModel.fromJson(asJsonMap(item)))
-          .toList(growable: false);
-    },
-  );
+  Future<List<DepartmentModel>> listDepartments(String workspaceId) => request(() async {
+    final res = await dio.get<Object?>(ApiEndpoints.departments(workspaceId));
+    final raw = res.data is Map ? asJsonMap(res.data)['data'] : res.data;
+    return asJsonList(raw).map((e) => DepartmentModel.fromJson(asJsonMap(e))).toList(growable: false);
+  });
 
   @override
   Future<DepartmentModel> createDepartment(

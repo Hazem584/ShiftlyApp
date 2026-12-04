@@ -9,9 +9,10 @@ List<(String, String, String)> buildWorkHubDestinations(
       member?.role == WorkspaceRole.hr ||
       member?.role == WorkspaceRole.teamLeader;
   final canViewPayroll =
+      member == null ||
       isOwnerManager ||
-      (member?.myPermissions['view_payroll'] ??
-          (member?.role == WorkspaceRole.hr));
+      (member.myPermissions['view_payroll'] ??
+          (member.role == WorkspaceRole.hr));
   final canManageDepartments =
       isOwnerManager ||
       (member?.myPermissions['manage_departments'] ??

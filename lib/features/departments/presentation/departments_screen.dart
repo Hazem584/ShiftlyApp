@@ -41,12 +41,11 @@ class _DepartmentsScreenState extends State<DepartmentsScreen> {
     }
     setState(() { _loading = true; _error = null; });
     try {
-      final results = await Future.wait([
-        repo.listDepartments(member.workspace.id),
-        context.read<EmployeeRepository>().listEmployees(workspaceId: member.workspace.id, status: EmployeeStatusFilter.active, limit: 100),
-      ]);
+      final empFuture = context.read<EmployeeRepository>().listEmployees(workspaceId: member.workspace.id, status: EmployeeStatusFilter.active, limit: 100).then<List<Employee>>((p) => p.data).catchError((_) => _employees);
+      final depts = await repo.listDepartments(member.workspace.id);
+      final emps = await empFuture;
       if (!mounted) return;
-      setState(() { _departments = results[0] as List<DepartmentModel>; _employees = (results[1] as EmployeePage).data; _loading = false; });
+      setState(() { _departments = depts; _employees = emps; _loading = false; });
     } catch (error) {
       if (!mounted) return;
       setState(() { _loading = false; _error = ApiErrorParser.parse(error).message; });
@@ -74,6 +73,7 @@ class _DepartmentsScreenState extends State<DepartmentsScreen> {
         IconButton(tooltip: context.tr('Refresh'), onPressed: _loading || _busy ? null : _load, icon: const Icon(Icons.refresh_rounded)),
       ]),
       floatingActionButton: canManage ? FloatingActionButton.extended(
+        backgroundColor: Theme.of(context).colorScheme.primary, foregroundColor: Theme.of(context).colorScheme.onPrimary,
         onPressed: _busy ? null : () => _run((wsId, repo) => runSaveDepartmentAction(context, repo: repo, workspaceId: wsId, employees: _employees)),
         icon: const Icon(Icons.add_business_outlined), label: Text(context.tr('New department')),
       ) : null,
