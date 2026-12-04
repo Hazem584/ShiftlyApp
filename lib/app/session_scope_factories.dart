@@ -24,10 +24,6 @@ FeatureSessionScope? featureScopeForSession(
     workspaceName: membership.workspace.name,
     membershipStatus: membership.status,
     generation: generation,
-    departmentId: membership.departmentId,
-    departmentName: membership.departmentName,
-    myScope: membership.myScope,
-    myPermissions: membership.myPermissions,
   );
 }
 

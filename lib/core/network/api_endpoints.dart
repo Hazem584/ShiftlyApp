@@ -14,14 +14,6 @@ abstract final class ApiEndpoints {
       '/workspaces/$workspaceId/employees/$membershipId';
   static String workspaceInvitations(String workspaceId) =>
       '/workspaces/$workspaceId/invitations';
-  static String departments(String workspaceId) =>
-      '/workspaces/$workspaceId/departments';
-  static String department(String workspaceId, String departmentId) =>
-      '/workspaces/$workspaceId/departments/$departmentId';
-  static String departmentMembers(String workspaceId, String departmentId) =>
-      '/workspaces/$workspaceId/departments/$departmentId/members';
-  static String workspaceRolePermissions(String workspaceId) =>
-      '/workspaces/$workspaceId/role-permissions';
   static const myInvitations = '/invitations/me';
   static const acceptInvitation = '/invitations/accept';
 }

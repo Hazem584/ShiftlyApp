@@ -2,7 +2,6 @@ import 'package:shiftly/core/models/employee.dart';
 import 'package:shiftly/core/models/shift.dart';
 import 'package:shiftly/core/models/work_location.dart';
 import 'package:shiftly/core/network/api_endpoints.dart';
-import 'package:shiftly/features/employees/data/api_employee_mutations_mixin.dart';
 import 'package:shiftly/features/employees/data/api_invitation_mixin.dart';
 import 'package:shiftly/features/employees/data/api_workforce_base.dart';
 import 'package:shiftly/features/employees/data/workforce_entity_mapper.dart';
@@ -10,7 +9,7 @@ import 'package:shiftly/features/employees/data/workforce_json_parser.dart';
 import 'package:shiftly/features/employees/domain/repositories/employee_repository.dart';
 
 class ApiWorkforceRepository extends ApiWorkforceBase
-    with ApiInvitationMixin, ApiEmployeeMutationsMixin
+    with ApiInvitationMixin
     implements EmployeeRepository {
   ApiWorkforceRepository(super.dio);
 
@@ -61,6 +60,25 @@ class ApiWorkforceRepository extends ApiWorkforceBase
   }) => request(() async {
     final url = ApiEndpoints.employee(workspaceId, membershipId);
     final data = <String, Object?>{'status': employeeStatusValue(status)};
+    return parseEmployee(
+      asJsonMap((await dio.patch<Object?>(url, data: data)).data),
+    );
+  });
+
+  @override
+  Future<Employee> updateCompensation({
+    required String workspaceId,
+    required String membershipId,
+    double? monthlySalary,
+    double? hourlyRate,
+    int? payrollWorkDays,
+  }) => request(() async {
+    final url = ApiEndpoints.employee(workspaceId, membershipId);
+    final data = <String, Object?>{
+      'monthlySalary': monthlySalary,
+      'hourlyRate': hourlyRate,
+      'payrollWorkDays': ?payrollWorkDays,
+    };
     return parseEmployee(
       asJsonMap((await dio.patch<Object?>(url, data: data)).data),
     );

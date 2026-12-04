@@ -18,7 +18,7 @@ abstract class EmployeeLeaveRequestsLoadCubit
   var requestId = 0;
 
   void bindSession(FeatureSessionScope? nextScope) {
-    final authorized = nextScope?.canClockInSelf == true ? nextScope : null;
+    final authorized = nextScope?.isEmployee == true ? nextScope : null;
     if (scope == authorized) return;
     scope = authorized;
     generation += 1;

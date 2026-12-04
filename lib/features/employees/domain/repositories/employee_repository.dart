@@ -35,16 +35,6 @@ abstract interface class EmployeeRepository {
     workspaceId: workspaceId,
     membershipId: membershipId,
   );
-  Future<Employee> updateEmployeeRoleAndDepartment({
-    required String workspaceId,
-    required String membershipId,
-    String? role,
-    String? departmentId,
-    bool updateDepartment = false,
-  }) => getWorkspaceEmployee(
-    workspaceId: workspaceId,
-    membershipId: membershipId,
-  );
   List<Shift> get availableShifts;
   List<WorkLocation> get availableLocations;
 }

@@ -24,16 +24,6 @@ class EmployeeWorkSection extends StatelessWidget {
         value: employee.displayJobTitle,
       ),
       EmployeeDetail(
-        icon: Icons.admin_panel_settings_outlined,
-        title: context.tr('Role'),
-        value: context.tr(employee.role.labelKey),
-      ),
-      EmployeeDetail(
-        icon: Icons.account_tree_outlined,
-        title: context.tr('Department'),
-        value: employee.departmentName ?? context.tr('Unassigned'),
-      ),
-      EmployeeDetail(
         icon: Icons.calendar_today_outlined,
         title: context.tr('Joined'),
         value: employee.startDate == null

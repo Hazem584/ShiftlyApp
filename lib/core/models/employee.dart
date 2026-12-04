@@ -24,8 +24,6 @@ class Employee extends Equatable {
     this.profileId = '',
     this.avatarUrl,
     this.role = EmployeeRole.employee,
-    this.departmentId,
-    this.departmentName,
     this.monthlySalary,
     this.hourlyRate,
     this.payrollWorkDays = 26,
@@ -46,8 +44,6 @@ class Employee extends Equatable {
   final String profileId;
   final String? avatarUrl;
   final EmployeeRole role;
-  final String? departmentId;
-  final String? departmentName;
   final double? monthlySalary;
   final double? hourlyRate;
   final int payrollWorkDays;
@@ -87,8 +83,6 @@ class Employee extends Equatable {
     profileId,
     avatarUrl,
     role,
-    departmentId,
-    departmentName,
     monthlySalary,
     hourlyRate,
     payrollWorkDays,

@@ -45,7 +45,7 @@ class AppTheme {
       chipTheme: buildChipTheme(colors),
       navigationBarTheme: buildNavigationBarTheme(colors),
       floatingActionButtonTheme: FloatingActionButtonThemeData(
-        backgroundColor: colorScheme.primary,
+        backgroundColor: colors.primaryColor,
         foregroundColor: colorScheme.onPrimary,
         elevation: 2,
       ),
