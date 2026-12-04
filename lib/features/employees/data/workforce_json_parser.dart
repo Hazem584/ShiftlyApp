@@ -25,6 +25,8 @@ InvitationStatus parseInvitationStatus(Object? value) => switch (value) {
 
 WorkspaceAccessRole parseWorkspaceRole(Object? value) => switch (value) {
   'MANAGER' => WorkspaceAccessRole.manager,
+  'HR' => WorkspaceAccessRole.hr,
+  'TEAM_LEADER' => WorkspaceAccessRole.teamLeader,
   'EMPLOYEE' => WorkspaceAccessRole.employee,
   _ => WorkspaceAccessRole.unknown,
 };

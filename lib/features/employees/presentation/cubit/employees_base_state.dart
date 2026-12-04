@@ -10,7 +10,7 @@ final class EmployeeSessionScope extends Equatable {
   final String userId;
   final String workspaceId;
   final WorkspaceRole role;
-  bool get canManage => role == WorkspaceRole.manager;
+  bool get canManage => role.isLeadership;
   @override
   List<Object?> get props => [userId, workspaceId, role];
 }

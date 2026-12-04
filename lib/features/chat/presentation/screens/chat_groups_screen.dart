@@ -23,7 +23,7 @@ class _ChatGroupsScreenState extends State<ChatGroupsScreen> {
       BlocBuilder<ChatGroupsCubit, ChatGroupsState>(
         builder: (context, state) {
           final cubit = context.read<ChatGroupsCubit>();
-          final manager = cubit.scope?.isManager == true;
+          final canCreate = cubit.scope?.canCreateChatGroups == true;
           final content = ChatGroupsBody(
             state: state,
             archived: _archived,
@@ -52,7 +52,7 @@ class _ChatGroupsScreenState extends State<ChatGroupsScreen> {
                 ),
               ],
             ),
-            bottomNavigationBar: manager
+            bottomNavigationBar: canCreate
                 ? SafeArea(
                     top: false,
                     child: Padding(

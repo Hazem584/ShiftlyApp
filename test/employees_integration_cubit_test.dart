@@ -122,6 +122,14 @@ class _Repository implements EmployeeRepository, InvitationRepository {
     int? payrollWorkDays,
   }) async => _employee(membershipId);
   @override
+  Future<Employee> updateEmployeeRoleAndDepartment({
+    required String workspaceId,
+    required String membershipId,
+    String? role,
+    String? departmentId,
+    bool updateDepartment = false,
+  }) async => _employee(membershipId);
+  @override
   Future<List<Employee>> getEmployees({String query = ''}) async => const [];
   @override
   Future<Employee?> getEmployee(String id) async => null;

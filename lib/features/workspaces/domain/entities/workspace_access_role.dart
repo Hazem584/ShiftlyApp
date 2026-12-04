@@ -1,1 +1,1 @@
-enum WorkspaceAccessRole { manager, employee, unknown }
+enum WorkspaceAccessRole { manager, hr, teamLeader, employee, unknown }

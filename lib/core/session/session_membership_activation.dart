@@ -59,7 +59,7 @@ Future<void> activateSessionMembership(
   }
   cubit.updateState(
     SessionState(
-      status: membership.role == WorkspaceRole.manager
+      status: membership.role.isLeadership
           ? SessionStatus.authenticatedManager
           : SessionStatus.authenticatedEmployee,
       currentUser: user,

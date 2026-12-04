@@ -9,6 +9,8 @@ import 'package:shiftly/features/attendance/domain/repositories/attendance_calen
 import 'package:shiftly/features/attendance/domain/repositories/attendance_controls_repository.dart';
 import 'package:shiftly/features/attendance/domain/repositories/attendance_repository.dart';
 import 'package:shiftly/features/attendance/domain/repositories/leave_request_repository.dart';
+import 'package:shiftly/features/departments/data/departments_api_repository.dart';
+import 'package:shiftly/features/departments/domain/departments_repository.dart';
 import 'package:shiftly/features/employees/data/api_workforce_repository.dart';
 import 'package:shiftly/features/employees/domain/repositories/employee_repository.dart';
 import 'package:shiftly/features/invitations/domain/repositories/invitation_repository.dart';
@@ -39,6 +41,9 @@ void registerWorkforceProductionDependencies(GetIt t) {
       ),
     )
     ..registerLazySingleton<TeamWorkRepository>(() => ApiTeamWorkRepository(t()))
+    ..registerLazySingleton<DepartmentsRepository>(
+      () => DepartmentsApiRepository(t()),
+    )
     ..registerLazySingleton<ApiWorkforceRepository>(() => ApiWorkforceRepository(t()))
     ..registerLazySingleton<EmployeeRepository>(() => t<ApiWorkforceRepository>())
     ..registerLazySingleton<InvitationRepository>(() => t<ApiWorkforceRepository>())

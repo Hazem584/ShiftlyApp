@@ -18,7 +18,7 @@ class EmployeeShiftsCubit extends EmployeeShiftsCubitBase
   });
 
   void bindSession(FeatureSessionScope? nextScope) {
-    final authorized = nextScope?.isEmployee == true ? nextScope : null;
+    final authorized = nextScope?.canClockInSelf == true ? nextScope : null;
     if (scope == authorized) return;
     scope = authorized;
     generation += 1;

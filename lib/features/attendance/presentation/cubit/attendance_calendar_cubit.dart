@@ -13,7 +13,7 @@ class AttendanceCalendarCubit extends AttendanceCalendarLoadCubit {
   void bindSession(FeatureSessionScope? nextScope) {
     final authorized =
         (employee
-            ? nextScope?.isEmployee == true
+            ? nextScope?.canClockInSelf == true
             : nextScope?.isManager == true)
         ? nextScope
         : null;

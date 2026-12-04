@@ -44,8 +44,15 @@ Employee parseEmployee(Map<String, Object?> json) => Employee(
   },
   role: switch (json['role']) {
     'EMPLOYEE' => EmployeeRole.employee,
+    'TEAM_LEADER' => EmployeeRole.teamLeader,
+    'HR' => EmployeeRole.hr,
     'MANAGER' => EmployeeRole.manager,
     _ => EmployeeRole.unknown,
+  },
+  departmentId: optionalString(json['departmentId']),
+  departmentName: switch (json['department']) {
+    final Map dept => optionalString(dept['name']),
+    _ => null,
   },
   avatarUrl: optionalString(json['avatarUrl']),
   monthlySalary: (json['monthlySalary'] as num?)?.toDouble(),
