@@ -13,13 +13,14 @@ class PlatformGateView extends StatelessWidget {
     required this.checking,
     required this.onRefresh,
     required this.onSignOut,
+    this.hasSession = false,
     super.key,
   });
 
   final Widget child;
   final Map<String, dynamic>? status;
   final String? suspension;
-  final bool failed, checking;
+  final bool failed, checking, hasSession;
   final Future<void> Function() onRefresh, onSignOut;
 
   @override
@@ -28,10 +29,13 @@ class PlatformGateView extends StatelessWidget {
       return const BrandSessionLoading();
     }
     final arabic = Localizations.localeOf(context).languageCode == 'ar';
+    final offlineBypass =
+        failed && status == null && suspension == null && hasSession;
     final blocked =
-        status == null ||
-        status?['mode'] != 'OPERATIONAL' ||
-        suspension != null;
+        !offlineBypass &&
+        (status == null ||
+            status?['mode'] != 'OPERATIONAL' ||
+            suspension != null);
     final announcement = status?['announcement']?.toString().trim() ?? '';
     return Stack(
       fit: StackFit.expand,

@@ -1,4 +1,5 @@
 import 'package:shiftly/core/models/manager_profile.dart';
+import 'package:shiftly/core/session/offline_session_cache.dart';
 import 'package:shiftly/core/session/profile_session_update.dart';
 import 'package:shiftly/core/session/session_coordinator_cubit.dart';
 import 'package:shiftly/core/session/session_registration_actions.dart';
@@ -149,6 +150,7 @@ class SessionCoordinator extends SessionCoordinatorCubit {
     try {
       await authentication.signOut();
       await workspaceStorage.clear();
+      await clearOfflineSessionUser();
     } finally {
       loggingOut = false;
     }

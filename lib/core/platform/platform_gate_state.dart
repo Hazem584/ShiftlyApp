@@ -97,6 +97,7 @@ class PlatformGateState extends State<PlatformGate>
     suspension: _suspension,
     failed: _failed,
     checking: _checking,
+    hasSession: widget.authentication.currentSession != null,
     onRefresh: _refresh,
     onSignOut: widget.authentication.signOut,
     child: widget.child,
