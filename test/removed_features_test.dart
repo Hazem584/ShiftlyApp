@@ -11,6 +11,7 @@ void main() {
       'personal',
       'announcements',
       'reports',
+      'holidays',
     ]);
   });
   test('cache size uses megabytes', () {
