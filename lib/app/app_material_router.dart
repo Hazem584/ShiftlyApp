@@ -11,6 +11,8 @@ import 'package:shiftly/core/localization/language_cubit.dart';
 import 'package:shiftly/core/localization/language_settings.dart';
 import 'package:shiftly/core/monitoring/monitoring_gate.dart';
 import 'package:shiftly/core/platform/platform_gate.dart';
+import 'package:shiftly/core/security/biometric_lock_gate.dart';
+import 'package:shiftly/core/security/biometric_lock_service.dart';
 import 'package:shiftly/core/theme/app_theme.dart';
 import 'package:shiftly/core/theme/employee_appearance.dart';
 import 'package:shiftly/core/theme/theme_cubit.dart';
@@ -59,7 +61,10 @@ Widget buildShiftlyMaterialApp({
                 statusClient: platformStatusClient(locator<AppConfig>()),
                 apiClient: locator<Dio>(),
                 authentication: locator<AuthenticationService>(),
-                child: content,
+                child: BiometricLockGate(
+                  service: locator<BiometricLockService>(),
+                  child: content,
+                ),
               ),
             ),
           );

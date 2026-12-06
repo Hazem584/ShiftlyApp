@@ -51,6 +51,7 @@ dependencies:
   shimmer: 3.0.0
   stream_chat_flutter: 10.7.0
   stream_chat_persistence: 10.7.0
+  local_auth: ^3.0.2
 
 dev_dependencies:
   image: 4.3.0

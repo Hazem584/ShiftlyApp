@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:get_it/get_it.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:shiftly/core/security/biometric_lock_service.dart';
 import 'package:shiftly/features/attendance/data/api_attendance_calendar_repository.dart';
 import 'package:shiftly/features/attendance/data/api_attendance_controls_repository.dart';
 import 'package:shiftly/features/attendance/data/api_attendance_repository.dart';
@@ -29,6 +30,8 @@ import 'package:shiftly/features/tasks/domain/task_reminders.dart';
 import 'package:shiftly/features/tasks/domain/task_repository.dart';
 import 'package:shiftly/features/team_work/data/api_team_work_repository.dart';
 import 'package:shiftly/features/team_work/domain/team_work_repository.dart';
+import 'package:shiftly/features/workspaces/data/api_workspace_activity_repository.dart';
+import 'package:shiftly/features/workspaces/domain/repositories/workspace_activity_repository.dart';
 import 'package:shiftly/features/workspaces/domain/repositories/workspace_repository.dart';
 
 void registerWorkforceProductionDependencies(GetIt t) {
@@ -51,6 +54,12 @@ void registerWorkforceProductionDependencies(GetIt t) {
     )
     ..registerLazySingleton<OfflinePunchStore>(
       () => OfflinePunchQueue(t<SharedPreferences>()),
+    )
+    ..registerLazySingleton<BiometricLockService>(
+      () => BiometricLockService(t<SharedPreferences>()),
+    )
+    ..registerLazySingleton<WorkspaceActivityRepository>(
+      () => ApiWorkspaceActivityRepository(t()),
     )
     ..registerLazySingleton<ApiWorkforceRepository>(() => ApiWorkforceRepository(t()))
     ..registerLazySingleton<EmployeeRepository>(() => t<ApiWorkforceRepository>())

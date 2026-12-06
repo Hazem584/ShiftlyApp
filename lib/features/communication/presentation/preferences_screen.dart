@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:shiftly/core/localization/app_localizations.dart';
 
+import 'biometric_lock_tile.dart';
 import 'communication_actions.dart';
 import 'communication_page.dart';
 import 'preference_editor_screen.dart';
@@ -36,6 +37,7 @@ class PreferencesScreen extends StatelessWidget {
                 openCommunicationPage(context, const PreferenceEditorScreen()),
           ),
         ),
+        const BiometricLockTile(),
       ],
     ),
   );
