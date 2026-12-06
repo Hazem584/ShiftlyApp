@@ -6,8 +6,10 @@ import 'package:shiftly/features/fixed_shifts/data/api_fixed_shift_parsers.dart'
 import 'package:shiftly/features/fixed_shifts/data/api_template_eligibility_parser.dart';
 import 'package:shiftly/features/fixed_shifts/data/fixed_shift_intent_store.dart';
 import 'package:shiftly/features/fixed_shifts/domain/repositories/fixed_shift_repository.dart';
+import 'package:shiftly/features/fixed_shifts/domain/repositories/offline_capable_fixed_shift_repository.dart';
 
-class ApiFixedShiftRepository extends ApiFixedShiftExtraAndIntentClient {
+class ApiFixedShiftRepository extends ApiFixedShiftExtraAndIntentClient
+    implements OfflineCapableFixedShiftRepository {
   ApiFixedShiftRepository(this.dio, this._preferences);
   @override
   final Dio dio;
@@ -106,6 +108,49 @@ class ApiFixedShiftRepository extends ApiFixedShiftExtraAndIntentClient {
     () => dio.post<Object?>(
       '/attendance/$attendanceId/clock-out',
       data: location == null ? null : {'location': location.toJson()},
+    ),
+  );
+
+  @override
+  Future<FlexibleAttendance> flexibleClockInOffline({
+    required String workspaceId,
+    required String shiftTemplateId,
+    required String clientAttendanceId,
+    required DateTime offlineRecordedAt,
+    String? assignmentId,
+    String? extraAuthorizationId,
+    AttendanceLocationPoint? location,
+    String? selfieBase64,
+  }) => _attendance(
+    () => dio.post<Object?>(
+      '/attendance/flexible/clock-in',
+      data: {
+        'workspaceId': workspaceId,
+        'shiftTemplateId': shiftTemplateId,
+        'clientAttendanceId': clientAttendanceId,
+        'assignmentId': ?assignmentId,
+        'extraAuthorizationId': ?extraAuthorizationId,
+        if (location != null) 'location': location.toJson(),
+        'selfieBase64': ?selfieBase64,
+        'syncedOffline': true,
+        'offlineRecordedAt': offlineRecordedAt.toUtc().toIso8601String(),
+      },
+    ),
+  );
+
+  @override
+  Future<FlexibleAttendance> flexibleClockOutOffline(
+    String attendanceId, {
+    required DateTime offlineRecordedAt,
+    AttendanceLocationPoint? location,
+  }) => _attendance(
+    () => dio.post<Object?>(
+      '/attendance/$attendanceId/clock-out',
+      data: {
+        if (location != null) 'location': location.toJson(),
+        'syncedOffline': true,
+        'offlineRecordedAt': offlineRecordedAt.toUtc().toIso8601String(),
+      },
     ),
   );
 

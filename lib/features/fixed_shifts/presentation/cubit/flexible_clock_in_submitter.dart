@@ -3,9 +3,11 @@ import 'dart:async';
 import 'package:shiftly/core/location/geofence_precheck.dart';
 import 'package:shiftly/core/session/feature_scope.dart';
 import 'package:shiftly/features/fixed_shifts/domain/repositories/fixed_shift_repository.dart';
+import 'package:shiftly/features/fixed_shifts/domain/repositories/offline_capable_fixed_shift_repository.dart';
 import 'package:shiftly/features/fixed_shifts/presentation/cubit/fixed_shifts_cubit.dart';
 import 'package:shiftly/features/fixed_shifts/presentation/cubit/flexible_attendance_host.dart';
 import 'package:shiftly/features/fixed_shifts/presentation/cubit/flexible_clock_in_helpers.dart';
+import 'package:shiftly/features/fixed_shifts/presentation/cubit/offline_punch_enqueue_helper.dart';
 
 Future<FixedShiftMutationResult> submitPendingClockIn(
   FlexibleAttendanceHost host,
@@ -15,10 +17,12 @@ Future<FixedShiftMutationResult> submitPendingClockIn(
   PendingClockIn pending, {
   FlexibleAttendance? recovered,
 }) async {
+  AttendanceLocationPoint? capturedLocation;
   try {
     final location = recovered == null
         ? await host.readLocation(requiredForPunch: true)
         : null;
+    capturedLocation = location;
     if (!host.current(scope, generation, revision)) {
       return FixedShiftMutationResult.stale;
     }
@@ -90,6 +94,19 @@ Future<FixedShiftMutationResult> submitPendingClockIn(
     }
     return FixedShiftMutationResult.success;
   } catch (error) {
+    if (recovered == null &&
+        host.repository is OfflineCapableFixedShiftRepository &&
+        host.current(scope, generation, revision)) {
+      try {
+        await enqueueOfflineClockInIfNetworkError(
+          error: error,
+          scope: scope,
+          pending: pending,
+          recordedAt: host.now(),
+          location: capturedLocation,
+        );
+      } catch (_) {}
+    }
     return handlePendingClockInSubmissionError(
       host,
       scope,

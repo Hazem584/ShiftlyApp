@@ -4,6 +4,7 @@ import 'package:shiftly/core/theme/app_palette.dart';
 import 'package:shiftly/core/utils/work_duration.dart';
 import 'package:shiftly/core/utils/workspace_time.dart';
 import 'package:shiftly/features/attendance/domain/repositories/attendance_repository.dart';
+import 'package:shiftly/features/attendance/presentation/widgets/synced_offline_badge.dart';
 import 'package:shiftly/features/fixed_shifts/domain/repositories/fixed_shift_repository.dart';
 import 'package:shiftly/features/shifts/domain/repositories/shift_repository.dart';
 
@@ -69,6 +70,10 @@ Widget buildAttendanceRecordDetailsColumn(
         overflow: TextOverflow.ellipsis,
         style: const TextStyle(fontWeight: FontWeight.w700),
       ),
+      if (record.syncedOffline) ...[
+        const SizedBox(height: 4),
+        const SyncedOfflineBadge(),
+      ],
       if (record.source == AttendanceSource.template) ...[
         Text(
           record.occurrenceKind == 'EXTRA'

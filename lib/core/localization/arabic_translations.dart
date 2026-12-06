@@ -1,4 +1,5 @@
 import 'arabic_phase1_ux_translations.dart';
+import 'arabic_phase2_offline_translations.dart';
 import 'arabic_translations_section_1.dart';
 import 'arabic_translations_section_2.dart';
 import 'arabic_translations_section_3.dart';
@@ -14,4 +15,5 @@ const arabicTranslations = <String, String>{
   ...arabicTranslationSection5,
   ...arabicTranslationSection6,
   ...arabicPhase1UxTranslations,
+  ...arabicPhase2OfflineTranslations,
 };

@@ -4,6 +4,7 @@ import 'package:shiftly/features/employee_experience/presentation/employee_activ
 import 'package:shiftly/features/employee_experience/presentation/employee_attendance_gate.dart';
 import 'package:shiftly/features/employee_experience/presentation/employee_attendance_hero.dart';
 import 'package:shiftly/features/fixed_shifts/presentation/cubit/fixed_shifts_cubit.dart';
+import 'package:shiftly/features/fixed_shifts/presentation/widgets/offline_punch_queue_banner.dart';
 
 class EmployeeDashboardAttendanceSection extends StatelessWidget {
   const EmployeeDashboardAttendanceSection({
@@ -26,20 +27,32 @@ class EmployeeDashboardAttendanceSection extends StatelessWidget {
               att.recovery == null &&
               !att.recoveryBlocked;
           if (!showHero) {
-            return EmployeeAttendanceGate(state: att, timezone: timezone);
+            return Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const OfflinePunchQueueBanner(),
+                EmployeeAttendanceGate(state: att, timezone: timezone),
+              ],
+            );
           }
-          return EmployeeAttendanceHero(
-            attendance: active,
-            now: now,
-            timezone: timezone,
-            overview: true,
-            onOpen: () => Navigator.push(
-              context,
-              MaterialPageRoute<void>(
-                builder: (_) =>
-                    EmployeeActiveAttendanceScreen(timezone: timezone),
+          return Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const OfflinePunchQueueBanner(),
+              EmployeeAttendanceHero(
+                attendance: active,
+                now: now,
+                timezone: timezone,
+                overview: true,
+                onOpen: () => Navigator.push(
+                  context,
+                  MaterialPageRoute<void>(
+                    builder: (_) =>
+                        EmployeeActiveAttendanceScreen(timezone: timezone),
+                  ),
+                ),
               ),
-            ),
+            ],
           );
         },
       );

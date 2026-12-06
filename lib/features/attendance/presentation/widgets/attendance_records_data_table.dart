@@ -4,6 +4,7 @@ import 'package:shiftly/core/utils/work_duration.dart';
 import 'package:shiftly/core/utils/workspace_time.dart';
 import 'package:shiftly/features/attendance/domain/repositories/attendance_repository.dart';
 import 'package:shiftly/features/attendance/presentation/widgets/attendance_record_card_details.dart';
+import 'package:shiftly/features/attendance/presentation/widgets/synced_offline_badge.dart';
 import 'package:shiftly/features/shifts/domain/repositories/shift_repository.dart';
 
 class AttendanceRecordsDataTable extends StatelessWidget {
@@ -41,7 +42,13 @@ class AttendanceRecordsDataTable extends StatelessWidget {
               DataRow(
                 onSelectChanged: onTap == null ? null : (_) => onTap!(r),
                 cells: [
-                  DataCell(Text(r.employee.displayName, style: const TextStyle(fontWeight: FontWeight.w600))),
+                  DataCell(Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(r.employee.displayName, style: const TextStyle(fontWeight: FontWeight.w600)),
+                      if (r.syncedOffline) ...[const SizedBox(width: 8), const SyncedOfflineBadge()],
+                    ],
+                  )),
                   DataCell(Text(WorkspaceTime.time(r.clockInAt, r.workspaceTimezone ?? timezone, locale: locale))),
                   DataCell(Text(r.clockOutAt == null ? '—' : WorkspaceTime.time(r.clockOutAt, r.workspaceTimezone ?? timezone, locale: locale))),
                   DataCell(Text(r.workedMinutes != null ? workDuration(r.workedMinutes!, arabic: locale.startsWith('ar')) : '—')),

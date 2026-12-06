@@ -55,6 +55,8 @@ AttendanceRecordApi parseAttendanceRecordApi(
     json['clockOutDistanceMeters'],
   ),
   hasClockInSelfie: json['hasClockInSelfie'] == true,
+  syncedOffline: json['syncedOffline'] == true,
+  offlineRecordedAt: ApiModelParser.optionalDate(json['offlineRecordedAt']),
   employeeMembershipId: ApiModelParser.string(json, 'employeeMembershipId'),
   clockInAt: ApiModelParser.date(json, 'clockInAt'),
   clockOutAt: ApiModelParser.optionalDate(json['clockOutAt']),

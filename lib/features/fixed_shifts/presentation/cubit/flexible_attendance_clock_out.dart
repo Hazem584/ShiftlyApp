@@ -2,9 +2,12 @@ import 'dart:async';
 
 import 'package:shiftly/core/error/failure.dart';
 import 'package:shiftly/core/session/feature_scope.dart';
+import 'package:shiftly/features/fixed_shifts/domain/repositories/fixed_shift_repository.dart';
+import 'package:shiftly/features/fixed_shifts/domain/repositories/offline_capable_fixed_shift_repository.dart';
 import 'package:shiftly/features/fixed_shifts/presentation/cubit/fixed_shift_cubit_helpers.dart';
 import 'package:shiftly/features/fixed_shifts/presentation/cubit/fixed_shifts_cubit.dart';
 import 'package:shiftly/features/fixed_shifts/presentation/cubit/flexible_attendance_host.dart';
+import 'package:shiftly/features/fixed_shifts/presentation/cubit/offline_punch_enqueue_helper.dart';
 
 Future<FixedShiftMutationResult> performFlexibleClockOut(
   FlexibleAttendanceHost host,
@@ -28,8 +31,10 @@ Future<FixedShiftMutationResult> performFlexibleClockOut(
       clearFailure: true,
     ),
   );
+  AttendanceLocationPoint? capturedLocation;
   try {
     final location = await host.readLocation(requiredForPunch: false);
+    capturedLocation = location;
     if (!host.current(scope, generation, revision)) {
       return FixedShiftMutationResult.stale;
     }
@@ -59,10 +64,24 @@ Future<FixedShiftMutationResult> performFlexibleClockOut(
     return FixedShiftMutationResult.success;
   } catch (error) {
     if (host.current(scope, generation, revision)) {
+      var queued = false;
+      if (host.repository is OfflineCapableFixedShiftRepository) {
+        try {
+          queued = await enqueueOfflineClockOutIfNetworkError(
+            error: error,
+            scope: scope,
+            attendanceId: active.id,
+            recordedAt: host.now(),
+            location: capturedLocation,
+          );
+        } catch (_) {}
+      }
       host.emitState(
         host.state.copyWith(
           clockingOut: false,
-          failure: fixedShiftFailure(error, 'Unable to clock out.'),
+          failure: queued
+              ? const Failure(message: 'Saved offline — will sync automatically when online.')
+              : fixedShiftFailure(error, 'Unable to clock out.'),
         ),
       );
     }

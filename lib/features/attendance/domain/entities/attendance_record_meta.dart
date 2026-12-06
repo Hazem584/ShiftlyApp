@@ -29,6 +29,8 @@ abstract class AttendanceRecordMeta extends Equatable {
     this.clockOutGeoStatus,
     this.clockOutDistanceMeters,
     this.hasClockInSelfie = false,
+    this.syncedOffline = false,
+    this.offlineRecordedAt,
   });
 
   final String? dayStatus,
@@ -48,10 +50,10 @@ abstract class AttendanceRecordMeta extends Equatable {
       clockInLocationName,
       clockOutGeoStatus;
   final int? clockInDistanceMeters, clockOutDistanceMeters;
-  final bool hasClockInSelfie;
+  final bool hasClockInSelfie, syncedOffline;
   final Map<String, Object?>? calculation;
   final AttendanceSource source;
-  final DateTime? scheduledStartAt, scheduledEndAt;
+  final DateTime? scheduledStartAt, scheduledEndAt, offlineRecordedAt;
   final int? graceMinutesUsed, minimumWorkMinutesUsed;
   final AttendanceClassification? clockInClassification;
 
@@ -83,5 +85,7 @@ abstract class AttendanceRecordMeta extends Equatable {
     clockOutGeoStatus,
     clockOutDistanceMeters,
     hasClockInSelfie,
+    syncedOffline,
+    offlineRecordedAt,
   ];
 }

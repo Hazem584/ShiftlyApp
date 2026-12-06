@@ -52,6 +52,8 @@ class AttendanceRecordApi extends AttendanceRecordMeta {
     super.clockOutGeoStatus,
     super.clockOutDistanceMeters,
     super.hasClockInSelfie,
+    super.syncedOffline,
+    super.offlineRecordedAt,
   });
 
   final String id, workspaceId, employeeMembershipId;
