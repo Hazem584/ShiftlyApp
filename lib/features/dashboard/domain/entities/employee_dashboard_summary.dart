@@ -26,6 +26,9 @@ class EmployeeDashboardSummary extends Equatable {
     this.deductionsMonth = 0,
     this.overtimePayMonth = 0,
     this.netPayMonth = 0,
+    this.punctualityRateMonth = 0,
+    this.onTimeCountMonth = 0,
+    this.totalCheckInsMonth = 0,
   });
 
   final int pendingLeaveRequests;
@@ -51,6 +54,9 @@ class EmployeeDashboardSummary extends Equatable {
   final double deductionsMonth;
   final double overtimePayMonth;
   final double netPayMonth;
+  final int punctualityRateMonth;
+  final int onTimeCountMonth;
+  final int totalCheckInsMonth;
 
   factory EmployeeDashboardSummary.fromJson(
     Map<String, Object?> json,
@@ -90,6 +96,12 @@ class EmployeeDashboardSummary extends Equatable {
     deductionsMonth: (json['deductionsMonth'] as num?)?.toDouble() ?? 0,
     overtimePayMonth: (json['overtimePayMonth'] as num?)?.toDouble() ?? 0,
     netPayMonth: (json['netPayMonth'] as num?)?.toDouble() ?? 0,
+    punctualityRateMonth:
+        ApiModelParser.optionalInteger(json['punctualityRateMonth']) ?? 0,
+    onTimeCountMonth:
+        ApiModelParser.optionalInteger(json['onTimeCountMonth']) ?? 0,
+    totalCheckInsMonth:
+        ApiModelParser.optionalInteger(json['totalCheckInsMonth']) ?? 0,
   );
 
   @override
@@ -117,5 +129,8 @@ class EmployeeDashboardSummary extends Equatable {
     deductionsMonth,
     overtimePayMonth,
     netPayMonth,
+    punctualityRateMonth,
+    onTimeCountMonth,
+    totalCheckInsMonth,
   ];
 }

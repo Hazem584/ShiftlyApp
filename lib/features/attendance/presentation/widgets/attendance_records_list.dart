@@ -3,6 +3,7 @@ import 'package:shiftly/core/localization/app_localizations.dart';
 import 'package:shiftly/core/theme/app_theme.dart';
 import 'package:shiftly/features/attendance/domain/repositories/attendance_repository.dart';
 import 'package:shiftly/features/attendance/presentation/widgets/attendance_record_card.dart';
+import 'package:shiftly/features/attendance/presentation/widgets/attendance_records_data_table.dart';
 
 class AttendanceRecordsList extends StatelessWidget {
   const AttendanceRecordsList({
@@ -26,15 +27,23 @@ class AttendanceRecordsList extends StatelessWidget {
     children: [
       Text(context.tr(title), style: Theme.of(context).textTheme.titleLarge),
       const SizedBox(height: AppSpacing.s),
-      for (final record in records) ...[
-        AttendanceRecordCard(
-          record: record,
+      if (MediaQuery.sizeOf(context).width >= 900)
+        AttendanceRecordsDataTable(
+          records: records,
           timezone: timezone,
-          onTap: onTap == null ? null : () => onTap!(record),
-          trailing: trailing?.call(record),
-        ),
-        const SizedBox(height: 10),
-      ],
+          onTap: onTap,
+          trailing: trailing,
+        )
+      else
+        for (final record in records) ...[
+          AttendanceRecordCard(
+            record: record,
+            timezone: timezone,
+            onTap: onTap == null ? null : () => onTap!(record),
+            trailing: trailing?.call(record),
+          ),
+          const SizedBox(height: 10),
+        ],
     ],
   );
 }

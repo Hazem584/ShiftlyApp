@@ -5,6 +5,7 @@ import 'package:shiftly/features/dashboard/domain/repositories/dashboard_reposit
 import 'package:shiftly/features/dashboard/presentation/cubit/dashboard_cubit.dart';
 import 'package:shiftly/features/dashboard/presentation/widgets/manager_dashboard_header.dart';
 import 'package:shiftly/features/manager_experience/presentation/manager_attendance_overview.dart';
+import 'package:shiftly/features/manager_experience/presentation/manager_punctuality_card.dart';
 import 'package:shiftly/features/manager_experience/presentation/manager_review_summary.dart';
 import 'package:shiftly/features/manager_experience/presentation/manager_setup_wizard_card.dart';
 import 'package:shiftly/features/manager_experience/presentation/manager_team_update.dart';
@@ -47,6 +48,10 @@ class ManagerDashboardContent extends StatelessWidget {
               ),
             ),
           ManagerAttendanceOverview(summary: data.summary),
+          if (data.summary.totalCheckInsMonth > 0) ...[
+            const SizedBox(height: 16),
+            ManagerPunctualityCard(summary: data.summary),
+          ],
           const SizedBox(height: 28),
           ManagerReviewSummary(
             key: ValueKey(('reviews', scope)),

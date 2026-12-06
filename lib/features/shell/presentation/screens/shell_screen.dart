@@ -4,6 +4,7 @@ import 'package:shiftly/core/routing/route_back_boundary.dart';
 import 'package:shiftly/core/widgets/workspace_content_frame.dart';
 import 'package:shiftly/features/manager_experience/presentation/manager_appearance.dart';
 import 'package:shiftly/features/shell/presentation/widgets/app_bottom_navigation.dart';
+import 'package:shiftly/features/shell/presentation/widgets/shell_keyboard_shortcuts.dart';
 import 'package:shiftly/features/shell/presentation/widgets/workspace_navigation_rail.dart';
 
 class ShellScreen extends StatelessWidget {
@@ -31,7 +32,9 @@ class ShellScreen extends StatelessWidget {
       };
       return RouteBackBoundary(
         fallback: fallback,
-        child: Scaffold(
+        child: ShellKeyboardShortcuts(
+          onSelectBranch: select,
+          child: Scaffold(
           body: Row(
             children: [
               if (wide) ...[
@@ -56,6 +59,7 @@ class ShellScreen extends StatelessWidget {
                   selectedIndex: navigationShell.currentIndex,
                   onDestinationSelected: select,
                 ),
+          ),
         ),
       );
     },

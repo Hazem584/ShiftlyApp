@@ -3,6 +3,7 @@ import 'package:shiftly/core/localization/app_localizations.dart';
 import 'package:shiftly/core/models/employee.dart';
 import 'package:shiftly/core/theme/app_palette.dart';
 import 'package:shiftly/features/employees/presentation/widgets/employee_list_row.dart';
+import 'package:shiftly/features/employees/presentation/widgets/employees_data_table.dart';
 
 class EmployeeList extends StatelessWidget {
   const EmployeeList({
@@ -25,6 +26,26 @@ class EmployeeList extends StatelessWidget {
     onRefresh: onRefresh,
     child: LayoutBuilder(
       builder: (context, constraints) {
+        if (constraints.maxWidth >= 900) {
+          return ListView(
+            key: const Key('employee-list'),
+            padding: const EdgeInsets.only(bottom: 30),
+            children: [
+              EmployeesDataTable(employees: employees),
+              if (hasMore || loadingMore)
+                Center(
+                  child: loadingMore
+                      ? const Padding(padding: EdgeInsets.all(12), child: CircularProgressIndicator())
+                      : TextButton.icon(
+                          key: const Key('load-more-employees'),
+                          onPressed: onLoadMore,
+                          icon: const Icon(Icons.expand_more_rounded),
+                          label: Text(context.tr('Load more')),
+                        ),
+                ),
+            ],
+          );
+        }
         final columns =
             constraints.maxWidth >= 1000 &&
                 MediaQuery.textScalerOf(context).scale(14) < 22

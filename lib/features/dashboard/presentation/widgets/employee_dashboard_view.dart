@@ -7,6 +7,7 @@ import 'package:shiftly/features/dashboard/presentation/cubit/dashboard_cubit.da
 import 'package:shiftly/features/dashboard/presentation/widgets/employee_dashboard_attendance_section.dart';
 import 'package:shiftly/features/dashboard/presentation/widgets/employee_dashboard_header.dart';
 import 'package:shiftly/features/employee_experience/presentation/employee_my_payroll_sheet.dart';
+import 'package:shiftly/features/employee_experience/presentation/employee_punctuality_card.dart';
 import 'package:shiftly/features/employee_experience/presentation/employee_tasks_preview.dart';
 import 'package:shiftly/features/employee_experience/presentation/employee_tile.dart';
 import 'package:shiftly/features/fixed_shifts/presentation/cubit/fixed_shifts_cubit.dart';
@@ -37,6 +38,10 @@ class EmployeeDashboardView extends StatelessWidget {
         EmployeeDashboardHeader(data: data, state: state),
         const SizedBox(height: 32),
         EmployeeDashboardAttendanceSection(timezone: data.timezone, now: now),
+        if (data.summary.totalCheckInsMonth > 0) ...[
+          const SizedBox(height: 16),
+          EmployeePunctualityCard(summary: data.summary),
+        ],
         const SizedBox(height: 24),
         EmployeeTasksPreview(timezone: data.timezone),
         const SizedBox(height: 14),

@@ -10,6 +10,7 @@ import 'package:shiftly/features/dashboard/presentation/cubit/dashboard_cubit.da
 import 'package:shiftly/features/employees/domain/repositories/employee_repository.dart';
 import 'package:shiftly/features/payroll/domain/payroll_repository.dart';
 import 'package:shiftly/features/payroll/presentation/create_payroll_entry_dialog.dart';
+import 'package:shiftly/features/payroll/presentation/payroll_entries_data_table.dart';
 import 'package:shiftly/features/payroll/presentation/payroll_entry_tile.dart';
 import 'package:shiftly/features/payroll/presentation/payroll_policy_dialog.dart';
 import 'package:shiftly/features/reports/presentation/attendance_reports_cubit.dart';
@@ -218,17 +219,27 @@ class _ManagerPayrollEntriesScreenState
                   child: Text(context.tr('No payroll entries recorded yet.')),
                 ),
               ),
-            for (final entry in visible) ...[
-              PayrollEntryTile(
-                entry: entry,
+            if (!_loading && visible.isNotEmpty && MediaQuery.sizeOf(context).width >= 900)
+              PayrollEntriesDataTable(
+                entries: visible,
                 currency: currency,
                 busy: _busy,
-                onApprove: () => _review(entry.id, 'APPROVED'),
-                onReject: () => _review(entry.id, 'REJECTED'),
-                onCancel: () => _cancel(entry.id),
-              ),
-              const SizedBox(height: 10),
-            ],
+                onApprove: (id) => _review(id, 'APPROVED'),
+                onReject: (id) => _review(id, 'REJECTED'),
+                onCancel: _cancel,
+              )
+            else
+              for (final entry in visible) ...[
+                PayrollEntryTile(
+                  entry: entry,
+                  currency: currency,
+                  busy: _busy,
+                  onApprove: () => _review(entry.id, 'APPROVED'),
+                  onReject: () => _review(entry.id, 'REJECTED'),
+                  onCancel: () => _cancel(entry.id),
+                ),
+                const SizedBox(height: 10),
+              ],
           ],
         ),
       ),
