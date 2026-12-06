@@ -4,6 +4,7 @@ import 'package:shiftly/core/models/employee.dart';
 import 'package:shiftly/core/theme/app_theme.dart';
 import 'package:shiftly/features/employees/presentation/widgets/employee_compensation_card.dart';
 import 'package:shiftly/features/employees/presentation/widgets/employee_details_header.dart';
+import 'package:shiftly/features/employees/presentation/widgets/employee_documents_section.dart';
 import 'package:shiftly/features/employees/presentation/widgets/employee_information_sections.dart';
 import 'package:shiftly/features/employees/presentation/widgets/employee_schedule_cards.dart';
 import 'package:shiftly/features/employees/presentation/widgets/employee_status_action.dart';
@@ -36,6 +37,11 @@ class EmployeeDetailsLoadedBody extends StatelessWidget {
         EmployeeContactSection(employee: employee),
         const SizedBox(height: AppSpacing.l),
         EmployeeWorkSection(employee: employee),
+        const SizedBox(height: AppSpacing.l),
+        EmployeeDocumentsSection(
+          workspaceId: workspaceId,
+          membershipId: membershipId,
+        ),
         const SizedBox(height: AppSpacing.l),
         EmployeeCompensationCard(
           employee: employee,

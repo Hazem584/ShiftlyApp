@@ -1,30 +1,29 @@
 import 'package:shiftly/core/error/api_exception.dart';
 import 'package:shiftly/core/error/failure.dart';
 import 'package:shiftly/core/session/feature_scope.dart';
-import 'package:shiftly/features/fixed_shifts/data/offline_punch_queue.dart';
 import 'package:shiftly/features/fixed_shifts/domain/entities/offline_punch_item.dart';
 import 'package:shiftly/features/fixed_shifts/domain/repositories/fixed_shift_repository.dart';
 import 'package:shiftly/features/fixed_shifts/domain/repositories/offline_capable_fixed_shift_repository.dart';
+import 'package:shiftly/features/fixed_shifts/domain/repositories/offline_punch_store.dart';
 
 Future<int> syncOfflinePunches({
   required FixedShiftRepository repository,
   required FeatureSessionScope scope,
-  OfflinePunchQueue? queue,
+  required OfflinePunchStore queue,
 }) async {
-  final store = queue ?? OfflinePunchQueue();
-  final items = await store.listForScope(scope.userId, scope.workspaceId);
+  final items = await queue.listForScope(scope.userId, scope.workspaceId);
   if (items.isEmpty) return 0;
 
   var synced = 0;
   for (final item in items) {
     try {
       await _dispatchPunch(repository, item);
-      await store.removeById(item.id);
+      await queue.removeById(item.id);
       synced += 1;
     } catch (error) {
       if (_isConnectivityError(error)) break;
       if (_isPermanentClientError(error)) {
-        await store.removeById(item.id);
+        await queue.removeById(item.id);
         continue;
       }
       break;

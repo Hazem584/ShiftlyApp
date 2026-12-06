@@ -3,11 +3,11 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shiftly/core/session/feature_scope.dart';
 import 'package:shiftly/features/auth/domain/entities/workspace_role.dart';
 import 'package:shiftly/features/fixed_shifts/data/offline_punch_queue.dart';
-import 'package:shiftly/features/fixed_shifts/data/offline_punch_sync_service.dart';
 import 'package:shiftly/features/fixed_shifts/data/preview_fixed_shift_repository.dart';
 import 'package:shiftly/features/fixed_shifts/domain/entities/offline_punch_item.dart';
 import 'package:shiftly/features/fixed_shifts/domain/repositories/fixed_shift_repository.dart';
 import 'package:shiftly/features/fixed_shifts/domain/repositories/offline_capable_fixed_shift_repository.dart';
+import 'package:shiftly/features/fixed_shifts/domain/services/offline_punch_sync_service.dart';
 
 class _FakeOfflineRepo extends PreviewFixedShiftRepository
     implements OfflineCapableFixedShiftRepository {

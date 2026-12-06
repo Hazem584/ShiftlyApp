@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:shiftly/core/di/service_locator.dart';
 import 'package:shiftly/core/localization/app_localizations.dart';
 import 'package:shiftly/core/session/session_coordinator.dart';
-import 'package:shiftly/features/fixed_shifts/data/offline_punch_queue.dart';
+import 'package:shiftly/features/fixed_shifts/domain/repositories/offline_punch_store.dart';
 import 'package:shiftly/features/fixed_shifts/presentation/cubit/fixed_shifts_cubit.dart';
 
 class OfflinePunchQueueBanner extends StatefulWidget {
@@ -26,8 +27,8 @@ class _OfflinePunchQueueBannerState extends State<OfflinePunchQueueBanner> {
     final session = context.read<SessionCoordinator?>()?.state;
     final userId = session?.currentUser?.id;
     final wsId = session?.activeMembership?.workspace.id;
-    if (userId == null || wsId == null) return;
-    final items = await OfflinePunchQueue().listForScope(userId, wsId);
+    if (userId == null || wsId == null || !getIt.isRegistered<OfflinePunchStore>()) return;
+    final items = await getIt<OfflinePunchStore>().listForScope(userId, wsId);
     if (mounted) setState(() => _pendingCount = items.length);
   }
 

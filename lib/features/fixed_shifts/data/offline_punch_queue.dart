@@ -2,8 +2,9 @@ import 'dart:convert';
 
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shiftly/features/fixed_shifts/domain/entities/offline_punch_item.dart';
+import 'package:shiftly/features/fixed_shifts/domain/repositories/offline_punch_store.dart';
 
-class OfflinePunchQueue {
+class OfflinePunchQueue implements OfflinePunchStore {
   OfflinePunchQueue([SharedPreferences? prefs]) : _prefs = prefs;
   static const _storageKey = 'shiftly_offline_punch_queue_v1';
   final SharedPreferences? _prefs;
@@ -11,6 +12,7 @@ class OfflinePunchQueue {
   Future<SharedPreferences> _store() async =>
       _prefs ?? await SharedPreferences.getInstance();
 
+  @override
   Future<List<OfflinePunchItem>> listAll() async {
     final prefs = await _store();
     final raw = prefs.getString(_storageKey);
@@ -23,6 +25,7 @@ class OfflinePunchQueue {
         .toList(growable: false);
   }
 
+  @override
   Future<List<OfflinePunchItem>> listForScope(
     String userId,
     String workspaceId,
@@ -33,6 +36,7 @@ class OfflinePunchQueue {
         .toList(growable: false);
   }
 
+  @override
   Future<void> enqueue(OfflinePunchItem item) async {
     final prefs = await _store();
     final current = List<OfflinePunchItem>.of(await listAll());
@@ -44,6 +48,7 @@ class OfflinePunchQueue {
     );
   }
 
+  @override
   Future<void> removeById(String id) async {
     final prefs = await _store();
     final current = List<OfflinePunchItem>.of(await listAll())

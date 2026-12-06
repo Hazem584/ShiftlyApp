@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:shiftly/features/attendance/presentation/screens/attendance_screen.dart';
 import 'package:shiftly/features/auth/domain/entities/current_user.dart';
 import 'package:shiftly/features/fixed_shifts/presentation/screens/shift_templates_screen.dart';
+import 'package:shiftly/features/holidays/presentation/holidays_screen.dart';
 import 'package:shiftly/features/reports/presentation/attendance_reports_screen.dart';
 import 'package:shiftly/features/tasks/presentation/tasks_screen.dart';
 import 'package:shiftly/features/team_work/presentation/team_work_screen.dart';
@@ -21,6 +22,7 @@ Widget? resolveWorkHubSection(String section, WorkspaceMembership? member) {
     'announcements' => TeamWorkScreen(initialTab: section),
     'personal' => const TasksScreen(),
     'reports' => const AttendanceReportsScreen(),
+    'holidays' => const HolidaysScreen(),
     _ => null,
   };
 }

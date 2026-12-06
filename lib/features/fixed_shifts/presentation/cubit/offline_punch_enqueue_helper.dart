@@ -1,9 +1,10 @@
+import 'package:shiftly/core/di/service_locator.dart';
 import 'package:shiftly/core/error/api_exception.dart';
 import 'package:shiftly/core/error/failure.dart';
 import 'package:shiftly/core/session/feature_scope.dart';
-import 'package:shiftly/features/fixed_shifts/data/offline_punch_queue.dart';
 import 'package:shiftly/features/fixed_shifts/domain/entities/offline_punch_item.dart';
 import 'package:shiftly/features/fixed_shifts/domain/repositories/fixed_shift_repository.dart';
+import 'package:shiftly/features/fixed_shifts/domain/repositories/offline_punch_store.dart';
 
 bool isOfflineRetryableError(Object error) =>
     error is ApiException &&
@@ -15,10 +16,13 @@ Future<bool> enqueueOfflineClockInIfNetworkError({
   required PendingClockIn pending,
   required DateTime recordedAt,
   AttendanceLocationPoint? location,
-  OfflinePunchQueue? queue,
+  OfflinePunchStore? queue,
 }) async {
-  if (!isOfflineRetryableError(error)) return false;
-  await (queue ?? OfflinePunchQueue()).enqueue(
+  final store =
+      queue ??
+      (getIt.isRegistered<OfflinePunchStore>() ? getIt<OfflinePunchStore>() : null);
+  if (!isOfflineRetryableError(error) || store == null) return false;
+  await store.enqueue(
     OfflinePunchItem(
       id: 'in_${pending.clientAttendanceId}',
       kind: 'clock_in',
@@ -45,10 +49,13 @@ Future<bool> enqueueOfflineClockOutIfNetworkError({
   required String attendanceId,
   required DateTime recordedAt,
   AttendanceLocationPoint? location,
-  OfflinePunchQueue? queue,
+  OfflinePunchStore? queue,
 }) async {
-  if (!isOfflineRetryableError(error)) return false;
-  await (queue ?? OfflinePunchQueue()).enqueue(
+  final store =
+      queue ??
+      (getIt.isRegistered<OfflinePunchStore>() ? getIt<OfflinePunchStore>() : null);
+  if (!isOfflineRetryableError(error) || store == null) return false;
+  await store.enqueue(
     OfflinePunchItem(
       id: 'out_$attendanceId',
       kind: 'clock_out',

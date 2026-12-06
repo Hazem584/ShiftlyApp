@@ -27,6 +27,11 @@ class WorkHubScreen extends StatelessWidget {
       'Attendance analytics, payroll calculations & Excel/PDF export',
       'reports',
     ),
+    (
+      'Public holidays',
+      'Regional official holidays & holiday pay policy',
+      'holidays',
+    ),
   ];
 
   @override

@@ -1,6 +1,8 @@
-import 'package:shiftly/features/fixed_shifts/data/offline_punch_sync_service.dart';
+import 'package:shiftly/core/di/service_locator.dart';
 import 'package:shiftly/features/fixed_shifts/domain/repositories/fixed_shift_repository.dart';
 import 'package:shiftly/features/fixed_shifts/domain/repositories/offline_capable_fixed_shift_repository.dart';
+import 'package:shiftly/features/fixed_shifts/domain/repositories/offline_punch_store.dart';
+import 'package:shiftly/features/fixed_shifts/domain/services/offline_punch_sync_service.dart';
 import 'package:shiftly/features/fixed_shifts/presentation/cubit/fixed_shift_cubit_helpers.dart';
 import 'package:shiftly/features/fixed_shifts/presentation/cubit/fixed_shifts_cubit.dart';
 import 'package:shiftly/features/fixed_shifts/presentation/cubit/flexible_attendance_host.dart';
@@ -24,9 +26,14 @@ Future<void> loadFlexibleAttendance(
     ),
   );
   try {
-    if (host.repository is OfflineCapableFixedShiftRepository) {
+    if (host.repository is OfflineCapableFixedShiftRepository &&
+        getIt.isRegistered<OfflinePunchStore>()) {
       try {
-        await syncOfflinePunches(repository: host.repository, scope: scope);
+        await syncOfflinePunches(
+          repository: host.repository,
+          scope: scope,
+          queue: getIt<OfflinePunchStore>(),
+        );
       } catch (_) {}
     }
     final values = await Future.wait<Object?>([

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:shiftly/core/localization/app_localizations.dart';
+import 'package:shiftly/core/utils/device_timezone_detector.dart';
 import 'package:shiftly/core/widgets/access_screen.dart';
+import 'package:shiftly/features/auth/presentation/widgets/workspace_timezone_field.dart';
 
 class WorkspaceEntryScreen extends StatefulWidget {
   const WorkspaceEntryScreen({this.join = false, super.key});
@@ -12,12 +14,11 @@ class WorkspaceEntryScreen extends StatefulWidget {
 class _WorkspaceEntryScreenState extends State<WorkspaceEntryScreen> {
   final _form = GlobalKey<FormState>();
   final _value = TextEditingController();
-  final _timezone = TextEditingController(text: 'Africa/Cairo');
+  late String _timezone = detectDeviceWorkspaceTimezone();
 
   @override
   void dispose() {
     _value.dispose();
-    _timezone.dispose();
     super.dispose();
   }
 
@@ -33,7 +34,7 @@ class _WorkspaceEntryScreenState extends State<WorkspaceEntryScreen> {
             if (_form.currentState?.validate() != true) return;
             Navigator.of(
               context,
-            ).pop((value: _value.text.trim(), timezone: _timezone.text.trim()));
+            ).pop((value: _value.text.trim(), timezone: _timezone));
           },
           child: Text(
             context.tr(join ? 'Accept invitation' : 'Create workspace'),
@@ -67,12 +68,9 @@ class _WorkspaceEntryScreenState extends State<WorkspaceEntryScreen> {
               ),
               if (!join) ...[
                 const SizedBox(height: 16),
-                TextFormField(
-                  key: const Key('workspace-timezone'),
-                  controller: _timezone,
-                  decoration: InputDecoration(
-                    labelText: context.tr('Timezone'),
-                  ),
+                WorkspaceTimezoneField(
+                  value: _timezone,
+                  onChanged: (value) => setState(() => _timezone = value),
                 ),
               ],
             ],

@@ -10,7 +10,13 @@ import 'package:shiftly/features/attendance/domain/repositories/attendance_contr
 import 'package:shiftly/features/attendance/domain/repositories/attendance_repository.dart';
 import 'package:shiftly/features/attendance/domain/repositories/leave_request_repository.dart';
 import 'package:shiftly/features/employees/data/api_workforce_repository.dart';
+import 'package:shiftly/features/employees/data/employee_documents_api_repository.dart';
+import 'package:shiftly/features/employees/domain/repositories/employee_documents_repository.dart';
 import 'package:shiftly/features/employees/domain/repositories/employee_repository.dart';
+import 'package:shiftly/features/fixed_shifts/data/offline_punch_queue.dart';
+import 'package:shiftly/features/fixed_shifts/domain/repositories/offline_punch_store.dart';
+import 'package:shiftly/features/holidays/data/holidays_api_repository.dart';
+import 'package:shiftly/features/holidays/domain/holidays_repository.dart';
 import 'package:shiftly/features/invitations/domain/repositories/invitation_repository.dart';
 import 'package:shiftly/features/notifications/domain/repositories/push_preference_store.dart';
 import 'package:shiftly/features/shifts/data/api_shift_repository.dart';
@@ -39,6 +45,13 @@ void registerWorkforceProductionDependencies(GetIt t) {
       ),
     )
     ..registerLazySingleton<TeamWorkRepository>(() => ApiTeamWorkRepository(t()))
+    ..registerLazySingleton<HolidaysRepository>(() => HolidaysApiRepository(t()))
+    ..registerLazySingleton<EmployeeDocumentsRepository>(
+      () => EmployeeDocumentsApiRepository(t()),
+    )
+    ..registerLazySingleton<OfflinePunchStore>(
+      () => OfflinePunchQueue(t<SharedPreferences>()),
+    )
     ..registerLazySingleton<ApiWorkforceRepository>(() => ApiWorkforceRepository(t()))
     ..registerLazySingleton<EmployeeRepository>(() => t<ApiWorkforceRepository>())
     ..registerLazySingleton<InvitationRepository>(() => t<ApiWorkforceRepository>())
