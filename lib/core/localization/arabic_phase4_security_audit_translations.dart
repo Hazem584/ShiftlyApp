@@ -10,6 +10,10 @@ const arabicPhase4SecurityAuditTranslations = <String, String>{
       'طلب بصمة الإصبع أو الوجه عند فتح التطبيق',
   'Confirm biometric lock change': 'تأكيد تغيير قفل البصمة',
   'Biometric verification cancelled': 'تم إلغاء التحقق بالبصمة',
+  'Set up a screen lock or fingerprint in device settings first':
+      'قم بتفعيل قفل الشاشة أو البصمة من إعدادات الجهاز أولاً',
+  'Biometrics temporarily locked. Unlock your device and retry':
+      'تم إيقاف البصمة مؤقتاً. افتح قفل الجهاز وحاول مجدداً',
   'Verify your identity to open Shiftly': 'تحقق من هويتك لفتح Shiftly',
   'Shiftly is locked': 'التطبيق مقفل',
   'Use biometrics or device PIN to continue':

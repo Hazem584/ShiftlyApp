@@ -42,14 +42,14 @@ class _BiometricLockTileState extends State<BiometricLockTile> {
   Future<void> _toggle(bool next) async {
     final service = _service;
     if (service == null) return;
-    final ok = await service.authenticate(
+    final res = await service.authenticateWithResult(
       context.tr('Confirm biometric lock change'),
     );
-    if (!ok || !mounted) {
+    if (!res.ok || !mounted) {
       if (mounted) {
         ToastService.info(
           context,
-          message: context.tr('Biometric verification cancelled'),
+          message: context.tr(res.errorKey ?? 'Biometric verification cancelled'),
         );
       }
       return;

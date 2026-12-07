@@ -23,15 +23,38 @@ class BiometricLockService {
 
   Future<void> setEnabled(bool value) => _prefs.setBool(_enabledKey, value);
 
-  Future<bool> authenticate(String reason) async {
-    if (kIsWeb) return false;
+  Future<bool> authenticate(String reason) async =>
+      (await authenticateWithResult(reason)).ok;
+
+  Future<({bool ok, String? errorKey})> authenticateWithResult(
+    String reason,
+  ) async {
+    if (kIsWeb) return (ok: false, errorKey: null);
     try {
-      return await _auth.authenticate(
+      final ok = await _auth.authenticate(
         localizedReason: reason,
         persistAcrossBackgrounding: true,
       );
+      return (ok: ok, errorKey: ok ? null : 'Biometric verification cancelled');
+    } on LocalAuthException catch (e) {
+      if (e.code == LocalAuthExceptionCode.noCredentialsSet ||
+          e.code == LocalAuthExceptionCode.noBiometricsEnrolled ||
+          e.code == LocalAuthExceptionCode.noBiometricHardware) {
+        return (
+          ok: false,
+          errorKey: 'Set up a screen lock or fingerprint in device settings first',
+        );
+      }
+      if (e.code == LocalAuthExceptionCode.temporaryLockout ||
+          e.code == LocalAuthExceptionCode.biometricLockout) {
+        return (
+          ok: false,
+          errorKey: 'Biometrics temporarily locked. Unlock your device and retry',
+        );
+      }
+      return (ok: false, errorKey: 'Biometric verification cancelled');
     } catch (_) {
-      return false;
+      return (ok: false, errorKey: 'Biometric verification cancelled');
     }
   }
 }

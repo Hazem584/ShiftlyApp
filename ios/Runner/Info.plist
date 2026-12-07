@@ -47,6 +47,8 @@
 	<string>Shiftly uses your front camera when your workspace requires a live selfie at clock-in.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Shiftly uses your location to verify workplace attendance and when you share a location in chat.</string>
+	<key>NSFaceIDUsageDescription</key>
+	<string>Shiftly uses Face ID to unlock the app when biometric lock is enabled.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>
