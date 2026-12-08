@@ -11,6 +11,7 @@ import 'package:shiftly/features/fixed_shifts/presentation/widgets/flexible_atte
 import 'package:shiftly/features/fixed_shifts/presentation/widgets/flexible_attendance_eligibility_card.dart';
 import 'package:shiftly/features/fixed_shifts/presentation/widgets/flexible_attendance_open_cards.dart';
 import 'package:shiftly/features/fixed_shifts/presentation/widgets/legacy_clock_in_review_card.dart';
+import 'package:shiftly/features/fixed_shifts/presentation/widgets/offline_punch_queue_banner.dart';
 import 'package:shiftly/features/fixed_shifts/presentation/widgets/saved_schedule_list.dart';
 
 class FlexibleAttendancePanel extends StatelessWidget {
@@ -23,6 +24,7 @@ class FlexibleAttendancePanel extends StatelessWidget {
         builder: (context, state) => Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            OfflinePunchQueueBanner(state: state),
             if (state.eligibility != null)
               DayExceptionNotices(notices: state.eligibility!.dayExceptions),
             if (!state.loading) ...[
@@ -60,7 +62,9 @@ class FlexibleAttendancePanel extends StatelessWidget {
       );
     }
     if (state.recovery != null) {
-      return buildFlexibleRecoveryCard(context, state);
+      return state.offlinePending > 0
+          ? const SizedBox.shrink()
+          : buildFlexibleRecoveryCard(context, state);
     }
     final current = state.current;
     final legacyReview = LegacyClockInReviewCard(

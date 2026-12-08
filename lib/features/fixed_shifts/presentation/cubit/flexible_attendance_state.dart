@@ -16,6 +16,8 @@ class FlexibleAttendanceState extends Equatable {
     this.submittingTemplateId,
     this.clockingOut = false,
     this.failure,
+    this.offlinePending = 0,
+    this.offlineRejected = 0,
   });
   final List<LegacyClockInReview> legacyReviews;
   bool get legacyReviewRequired => legacyReviews.any((v) => v.requiresReview);
@@ -29,6 +31,7 @@ class FlexibleAttendanceState extends Equatable {
   final String? submittingTemplateId;
   final bool clockingOut;
   final Failure? failure;
+  final int offlinePending, offlineRejected;
 
   FlexibleAttendanceState copyWith({
     List<LegacyClockInReview>? legacyReviews,
@@ -46,7 +49,11 @@ class FlexibleAttendanceState extends Equatable {
     bool? clockingOut,
     Failure? failure,
     bool clearFailure = false,
+    int? offlinePending,
+    int? offlineRejected,
   }) => FlexibleAttendanceState(
+    offlinePending: offlinePending ?? this.offlinePending,
+    offlineRejected: offlineRejected ?? this.offlineRejected,
     legacyReviews: legacyReviews ?? this.legacyReviews,
     recovery: clearRecovery ? null : recovery ?? this.recovery,
     recoveryBlocked: recoveryBlocked ?? this.recoveryBlocked,
@@ -69,6 +76,9 @@ class FlexibleAttendanceState extends Equatable {
     recoveryBlocked,
     loading,
     refreshing,
+    offlinePending,
+    offlineRejected,
+    eligibility?.cached,
     eligibility?.evaluatedAt,
     eligibility?.eligibleTemplates,
     eligibility?.authorizedOccurrences,

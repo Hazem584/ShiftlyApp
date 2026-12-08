@@ -86,5 +86,10 @@ Future<void> confirmFlexibleClockIn(
   final result = await context.read<FlexibleAttendanceCubit>().clockIn(entry);
   if (context.mounted && result == FixedShiftMutationResult.success) {
     ToastService.success(context, message: 'Clock-in confirmed.');
+  } else if (context.mounted && result == FixedShiftMutationResult.queued) {
+    ToastService.success(
+      context,
+      message: 'Saved offline — will sync automatically when online.',
+    );
   }
 }

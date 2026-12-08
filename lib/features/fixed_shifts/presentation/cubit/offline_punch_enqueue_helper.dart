@@ -16,16 +16,20 @@ Future<bool> enqueueOfflineClockInIfNetworkError({
   required PendingClockIn pending,
   required DateTime recordedAt,
   AttendanceLocationPoint? location,
+  String? selfieBase64,
   OfflinePunchStore? queue,
 }) async {
   final store =
       queue ??
-      (getIt.isRegistered<OfflinePunchStore>() ? getIt<OfflinePunchStore>() : null);
+      (getIt.isRegistered<OfflinePunchStore>()
+          ? getIt<OfflinePunchStore>()
+          : null);
   if (!isOfflineRetryableError(error) || store == null) return false;
   await store.enqueue(
     OfflinePunchItem(
       id: 'in_${pending.clientAttendanceId}',
       kind: 'clock_in',
+      hasSelfie: selfieBase64 != null,
       userId: scope.userId,
       workspaceId: scope.workspaceId,
       membershipId: scope.membershipId,
@@ -39,6 +43,7 @@ Future<bool> enqueueOfflineClockInIfNetworkError({
       accuracyMeters: location?.accuracyMeters,
       isMocked: location?.isMocked,
     ),
+    selfieBase64: selfieBase64,
   );
   return true;
 }
@@ -53,7 +58,9 @@ Future<bool> enqueueOfflineClockOutIfNetworkError({
 }) async {
   final store =
       queue ??
-      (getIt.isRegistered<OfflinePunchStore>() ? getIt<OfflinePunchStore>() : null);
+      (getIt.isRegistered<OfflinePunchStore>()
+          ? getIt<OfflinePunchStore>()
+          : null);
   if (!isOfflineRetryableError(error) || store == null) return false;
   await store.enqueue(
     OfflinePunchItem(

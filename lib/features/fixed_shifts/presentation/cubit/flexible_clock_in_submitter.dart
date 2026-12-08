@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:shiftly/core/error/api_exception.dart';
+import 'package:shiftly/core/error/failure.dart';
 import 'package:shiftly/core/location/geofence_precheck.dart';
 import 'package:shiftly/core/session/feature_scope.dart';
 import 'package:shiftly/features/fixed_shifts/domain/repositories/fixed_shift_repository.dart';
@@ -18,6 +20,8 @@ Future<FixedShiftMutationResult> submitPendingClockIn(
   FlexibleAttendance? recovered,
 }) async {
   AttendanceLocationPoint? capturedLocation;
+  String? selfieBase64;
+  DateTime? recordedAt;
   try {
     final location = recovered == null
         ? await host.readLocation(requiredForPunch: true)
@@ -38,9 +42,15 @@ Future<FixedShiftMutationResult> submitPendingClockIn(
         requiredWorkLocationId: occ?.template.workLocationId,
       );
     }
-    final selfieBase64 = recovered == null ? await host.readSelfie() : null;
+    selfieBase64 = recovered == null ? await host.readSelfie() : null;
     if (!host.current(scope, generation, revision)) {
       return FixedShiftMutationResult.stale;
+    }
+    if (recovered == null) {
+      recordedAt = host.now();
+      if (host.state.eligibility?.cached == true) {
+        throw const ApiException(message: 'Offline', kind: FailureKind.network);
+      }
     }
     final canonical =
         recovered ??
@@ -94,17 +104,31 @@ Future<FixedShiftMutationResult> submitPendingClockIn(
     }
     return FixedShiftMutationResult.success;
   } catch (error) {
-    if (recovered == null &&
+    if (recordedAt != null &&
         host.repository is OfflineCapableFixedShiftRepository &&
         host.current(scope, generation, revision)) {
       try {
-        await enqueueOfflineClockInIfNetworkError(
+        final queued = await enqueueOfflineClockInIfNetworkError(
           error: error,
           scope: scope,
           pending: pending,
-          recordedAt: host.now(),
+          recordedAt: recordedAt,
           location: capturedLocation,
+          selfieBase64: selfieBase64,
         );
+        if (!host.current(scope, generation, revision)) {
+          return FixedShiftMutationResult.stale;
+        }
+        if (queued) {
+          host.emitState(
+            host.state.copyWith(
+              clearSubmitting: true,
+              clearFailure: true,
+              offlinePending: host.state.offlinePending + 1,
+            ),
+          );
+          return FixedShiftMutationResult.queued;
+        }
       } catch (_) {}
     }
     return handlePendingClockInSubmissionError(

@@ -17,6 +17,8 @@ class OfflinePunchItem {
     this.longitude,
     this.accuracyMeters,
     this.isMocked,
+    this.hasSelfie = false,
+    this.rejected = false,
   });
 
   final String id;
@@ -34,6 +36,7 @@ class OfflinePunchItem {
   final double? longitude;
   final double? accuracyMeters;
   final bool? isMocked;
+  final bool hasSelfie, rejected;
 
   AttendanceLocationPoint? get toLocation =>
       latitude != null && longitude != null
@@ -61,6 +64,8 @@ class OfflinePunchItem {
     'longitude': ?longitude,
     'accuracyMeters': ?accuracyMeters,
     'isMocked': ?isMocked,
+    'hasSelfie': hasSelfie,
+    'rejected': rejected,
   };
 
   factory OfflinePunchItem.fromJson(Map<String, Object?> json) =>
@@ -80,5 +85,7 @@ class OfflinePunchItem {
         longitude: (json['longitude'] as num?)?.toDouble(),
         accuracyMeters: (json['accuracyMeters'] as num?)?.toDouble(),
         isMocked: json['isMocked'] as bool?,
+        hasSelfie: json['hasSelfie'] == true,
+        rejected: json['rejected'] == true,
       );
 }

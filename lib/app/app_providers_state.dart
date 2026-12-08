@@ -16,6 +16,7 @@ class AppProvidersState extends State<AppProviders> {
   Dio? _platformStatusClient;
   WorkspaceAccessMonitor? _workspaceAccess;
   late final AppComposition _composition;
+  Timer? _offlineAttendanceSync;
   final _messengerKey = GlobalKey<ScaffoldMessengerState>();
 
   @override
@@ -35,6 +36,14 @@ class AppProvidersState extends State<AppProviders> {
     final locator = widget.locator;
     final session = _composition.sessionCoordinator;
     if (locator != null && locator.isRegistered<Dio>() && session != null) {
+      _offlineAttendanceSync = Timer.periodic(const Duration(seconds: 30), (_) {
+        final attendance = _composition.flexibleAttendanceCubit;
+        if (WidgetsBinding.instance.lifecycleState ==
+                AppLifecycleState.resumed &&
+            attendance.state.offlinePending > 0) {
+          unawaited(attendance.load(refresh: true));
+        }
+      });
       _workspaceAccess = WorkspaceAccessMonitor(
         locator<Dio>(),
         session,
@@ -46,6 +55,7 @@ class AppProvidersState extends State<AppProviders> {
 
   @override
   void dispose() {
+    _offlineAttendanceSync?.cancel();
     _workspaceAccess?.dispose();
     _composition.dispose();
     super.dispose();

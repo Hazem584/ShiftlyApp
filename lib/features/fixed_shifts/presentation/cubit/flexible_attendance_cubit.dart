@@ -84,8 +84,13 @@ class FlexibleAttendanceCubit extends Cubit<FlexibleAttendanceState>
   Future<FixedShiftMutationResult> clockOut() => performFlexibleClockOut(this);
   Future<FixedShiftMutationResult> clockIn(EligibleShiftOccurrence entry) =>
       _clockIn.clockIn(entry);
-  Future<FixedShiftMutationResult> recoverClockIn() =>
-      _clockIn.recoverClockIn();
+  Future<FixedShiftMutationResult> recoverClockIn() async {
+    if (state.offlinePending == 0) return _clockIn.recoverClockIn();
+    await load(refresh: true);
+    return state.offlinePending == 0 && state.current?.isOpen == true
+        ? FixedShiftMutationResult.success
+        : FixedShiftMutationResult.queued;
+  }
 
   @override
   FeatureSessionScope? get scope => _scope;

@@ -1,11 +1,17 @@
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:shiftly/core/di/service_locator.dart';
 import 'package:shiftly/core/error/api_exception.dart';
 import 'package:shiftly/core/error/failure.dart';
 import 'package:shiftly/core/models/workspace_work_location.dart';
 import 'package:shiftly/core/serialization/api_model_parser.dart';
 import 'package:shiftly/core/session/feature_scope.dart';
 import 'package:shiftly/features/auth/domain/entities/workspace_role.dart';
+import 'package:shiftly/features/fixed_shifts/data/offline_punch_queue.dart';
 import 'package:shiftly/features/fixed_shifts/domain/repositories/fixed_shift_repository.dart';
+import 'package:shiftly/features/fixed_shifts/domain/repositories/offline_capable_fixed_shift_repository.dart';
+import 'package:shiftly/features/fixed_shifts/domain/repositories/offline_punch_store.dart';
 import 'package:shiftly/features/fixed_shifts/presentation/cubit/fixed_shifts_cubit.dart';
 
 const _scope = FeatureSessionScope(
@@ -188,6 +194,38 @@ class _GeofenceRepo implements FixedShiftRepository {
 }
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  test('clock-in without internet queues the selfie instead of confirming attendance', () async {
+    SharedPreferences.setMockInitialValues({});
+    FlutterSecureStorage.setMockInitialValues({});
+    final queue = OfflinePunchQueue();
+    getIt.registerSingleton<OfflinePunchStore>(queue);
+    addTearDown(() => getIt.unregister<OfflinePunchStore>());
+    final repository = _UnavailableClockInRepository();
+    final now = DateTime.utc(2026, 10, 6, 8);
+    final cubit = FlexibleAttendanceCubit(
+      repository,
+      now: () => now,
+      uuid: () => 'device-clock-in',
+      selfieReader: ({required requiredForPunch}) async => 'fake-photo',
+    );
+    addTearDown(cubit.close);
+    cubit.bindSession(_scope);
+    await cubit.load();
+
+    expect(await cubit.clockIn(_occurrence()), FixedShiftMutationResult.queued);
+    expect(cubit.state.current, isNull);
+    expect(cubit.state.offlinePending, 1);
+    final item = (await queue.listForScope(
+      _scope.userId,
+      _scope.workspaceId,
+    )).single;
+    expect(item.recordedAt, now);
+    expect(item.assignmentId, 'assignment-1');
+    expect(await queue.readSelfie(item.id), 'fake-photo');
+  });
+
   test('skips location reader when workspace geofenceMode is OFF', () async {
     var readerCalls = 0;
     final repo = _GeofenceRepo('OFF');
@@ -348,4 +386,41 @@ void main() {
     expect(repo.savedPending, isNull);
     await cubit.close();
   });
+}
+
+class _UnavailableClockInRepository extends _GeofenceRepo
+    implements OfflineCapableFixedShiftRepository {
+  _UnavailableClockInRepository() : super('OFF', selfieMode: 'REQUIRED');
+
+  @override
+  Future<FlexibleAttendance> flexibleClockIn({
+    required String workspaceId,
+    required String shiftTemplateId,
+    required String clientAttendanceId,
+    String? assignmentId,
+    String? extraAuthorizationId,
+    AttendanceLocationPoint? location,
+    String? selfieBase64,
+  }) async =>
+      throw const ApiException(message: 'Offline', kind: FailureKind.network);
+
+  @override
+  Future<FlexibleAttendance> flexibleClockInOffline({
+    required String workspaceId,
+    required String shiftTemplateId,
+    required String clientAttendanceId,
+    required DateTime offlineRecordedAt,
+    String? assignmentId,
+    String? extraAuthorizationId,
+    AttendanceLocationPoint? location,
+    String? selfieBase64,
+  }) async =>
+      throw const ApiException(message: 'Offline', kind: FailureKind.network);
+
+  @override
+  Future<FlexibleAttendance> flexibleClockOutOffline(
+    String attendanceId, {
+    required DateTime offlineRecordedAt,
+    AttendanceLocationPoint? location,
+  }) async => throw UnimplementedError();
 }

@@ -32,7 +32,21 @@ void registerOperationsAndFactoryDependencies(GetIt t) {
       () => ApiDashboardRepository(t()),
     )
     ..registerLazySingleton<FixedShiftRepository>(
-      () => ApiFixedShiftRepository(t(), t()),
+      () => ApiFixedShiftRepository(
+        t(),
+        t(),
+        memberKey: (workspaceId) {
+          final state = t<SessionCoordinator>().state;
+          final member = state.activeMembership;
+          final user = state.currentUser;
+          if (member == null ||
+              member.workspace.id != workspaceId ||
+              user == null) {
+            return null;
+          }
+          return '${user.id}_${member.workspace.id}_${member.id}';
+        },
+      ),
     )
     ..registerLazySingleton<ExtraShiftRepository>(
       () => t<FixedShiftRepository>() as ExtraShiftRepository,
@@ -43,9 +57,7 @@ void registerOperationsAndFactoryDependencies(GetIt t) {
     ..registerLazySingleton<WorkLocationRepository>(
       () => ApiWorkLocationRepository(t()),
     )
-    ..registerLazySingleton<PayrollRepository>(
-      () => ApiPayrollRepository(t()),
-    )
+    ..registerLazySingleton<PayrollRepository>(() => ApiPayrollRepository(t()))
     ..registerLazySingleton<ProfileRepository>(
       () => ApiProfileRepository(
         t(),

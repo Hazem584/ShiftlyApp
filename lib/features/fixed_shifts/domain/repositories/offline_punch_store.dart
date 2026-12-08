@@ -8,7 +8,8 @@ abstract interface class OfflinePunchStore {
     String workspaceId,
   );
 
-  Future<void> enqueue(OfflinePunchItem item);
+  Future<void> enqueue(OfflinePunchItem item, {String? selfieBase64});
+  Future<String?> readSelfie(String id);
 
   Future<void> removeById(String id);
 }

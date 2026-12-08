@@ -4,6 +4,7 @@ import 'package:shiftly/core/theme/employee_design.dart';
 import 'package:shiftly/core/widgets/dashboard_card_loading.dart';
 import 'package:shiftly/features/fixed_shifts/presentation/cubit/fixed_shifts_cubit.dart';
 import 'package:shiftly/features/fixed_shifts/presentation/models/attendance_status_summary.dart';
+import 'package:shiftly/features/fixed_shifts/presentation/widgets/offline_punch_queue_banner.dart';
 
 import 'employee_attendance_gate_actions.dart';
 import 'employee_attendance_recovery_section.dart';
@@ -30,7 +31,9 @@ class EmployeeAttendanceGate extends StatelessWidget {
     final exceptions = state.eligibility?.dayExceptions ?? const [];
     final closed = exceptions.any((n) => n.kind == 'HOLIDAY');
     final dayOff = exceptions.any((n) => n.kind == 'DAY_OFF');
-    final title = recovery != null
+    final title = state.offlinePending > 0
+        ? 'Attendance saved offline'
+        : recovery != null
         ? 'Still confirming your check-in.'
         : closed
         ? 'Your workspace is closed today'
@@ -88,7 +91,8 @@ class EmployeeAttendanceGate extends StatelessWidget {
                 style: const TextStyle(color: EmployeeDesign.heroText),
               ),
             ],
-            if (recovery != null)
+            OfflinePunchQueueBanner(state: state),
+            if (recovery != null && state.offlinePending == 0)
               EmployeeAttendanceRecoverySection(
                 clientAttendanceId: recovery.clientAttendanceId,
                 busy: busy,

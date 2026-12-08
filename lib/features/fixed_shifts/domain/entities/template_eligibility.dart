@@ -5,6 +5,7 @@ import 'package:shiftly/features/fixed_shifts/domain/entities/schedule_exception
 class TemplateEligibility {
   const TemplateEligibility({
     this.status = 'UNKNOWN',
+    this.cached = false,
     this.geofenceMode = 'OFF',
     this.selfieMode = 'OFF',
     this.workLocations = const [],
@@ -18,6 +19,7 @@ class TemplateEligibility {
     required this.eligibleTemplates,
   });
   final String status;
+  final bool cached;
   final String geofenceMode;
   final String selfieMode;
   final List<WorkspaceWorkLocation> workLocations;

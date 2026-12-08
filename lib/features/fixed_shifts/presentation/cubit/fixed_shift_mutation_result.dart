@@ -1,1 +1,1 @@
-enum FixedShiftMutationResult { success, failure, busy, stale }
+enum FixedShiftMutationResult { success, queued, failure, busy, stale }

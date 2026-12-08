@@ -33,8 +33,34 @@ Future<void> loadFlexibleAttendance(
           repository: host.repository,
           scope: scope,
           queue: getIt<OfflinePunchStore>(),
+          isCurrent: () => host.current(scope, generation, revision),
         );
-      } catch (_) {}
+      } catch (error) {
+        if (host.current(scope, generation, revision)) {
+          host.emitState(
+            host.state.copyWith(
+              failure: fixedShiftFailure(
+                error,
+                'Unable to sync offline attendance.',
+              ),
+            ),
+          );
+        }
+      }
+      final items = await getIt<OfflinePunchStore>().listForScope(
+        scope.userId,
+        scope.workspaceId,
+      );
+      if (!host.current(scope, generation, revision)) return;
+      final matching = items.where(
+        (item) => item.membershipId == scope.membershipId,
+      );
+      host.emitState(
+        host.state.copyWith(
+          offlinePending: matching.where((item) => !item.rejected).length,
+          offlineRejected: matching.where((item) => item.rejected).length,
+        ),
+      );
     }
     final values = await Future.wait<Object?>([
       restoreFlexibleAttendance(host, scope, generation, revision),
@@ -58,6 +84,9 @@ Future<void> loadFlexibleAttendance(
     host.emitState(
       FlexibleAttendanceState(
         loading: false,
+        failure: host.state.failure,
+        offlinePending: host.state.offlinePending,
+        offlineRejected: host.state.offlineRejected,
         recovery: host.state.recovery,
         legacyReviews: host.state.legacyReviews,
         recoveryBlocked: host.state.recoveryBlocked,

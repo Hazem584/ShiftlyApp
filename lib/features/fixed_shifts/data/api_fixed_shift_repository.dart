@@ -3,15 +3,19 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shiftly/core/serialization/api_model_parser.dart';
 import 'package:shiftly/features/fixed_shifts/data/api_fixed_shift_extra_client.dart';
 import 'package:shiftly/features/fixed_shifts/data/api_fixed_shift_parsers.dart';
-import 'package:shiftly/features/fixed_shifts/data/api_template_eligibility_parser.dart';
 import 'package:shiftly/features/fixed_shifts/data/fixed_shift_intent_store.dart';
-import 'package:shiftly/features/fixed_shifts/data/offline_fixed_shift_cache.dart';
+import 'package:shiftly/features/fixed_shifts/data/fixed_shift_offline_reads.dart';
 import 'package:shiftly/features/fixed_shifts/domain/repositories/fixed_shift_repository.dart';
 import 'package:shiftly/features/fixed_shifts/domain/repositories/offline_capable_fixed_shift_repository.dart';
 
 class ApiFixedShiftRepository extends ApiFixedShiftExtraAndIntentClient
     implements OfflineCapableFixedShiftRepository {
-  ApiFixedShiftRepository(this.dio, this._preferences);
+  ApiFixedShiftRepository(
+    this.dio,
+    this._preferences, {
+    String? Function(String)? memberKey,
+  }) : _reads = FixedShiftOfflineReads(dio, _preferences, memberKey);
+  final FixedShiftOfflineReads _reads;
   @override
   final Dio dio;
   final SharedPreferences _preferences;
@@ -57,70 +61,18 @@ class ApiFixedShiftRepository extends ApiFixedShiftExtraAndIntentClient
 
   @override
   Future<TemplateEligibility> getEligibility(String workspaceId) =>
-      requestFixedShift(() async {
-        final cacheKey = 'shiftly_eligibility_$workspaceId';
-        try {
-          final res = await dio.get<Object?>(
-            '/shift-templates/eligibility',
-            queryParameters: {'workspaceId': workspaceId},
-          );
-          await writeOfflineJsonCache(_preferences, cacheKey, res.data);
-          return parseTemplateEligibility(res.data);
-        } catch (error) {
-          if (isOfflineNetworkError(error)) {
-            final cached = readOfflineJsonCache(_preferences, cacheKey);
-            if (cached != null) return parseTemplateEligibility(cached);
-          }
-          rethrow;
-        }
-      });
+      _reads.eligibility(workspaceId);
 
   @override
   Future<ShiftTemplatePage> listMyTemplates(
     String workspaceId, {
     int page = 1,
     int limit = 100,
-  }) => requestFixedShift(() async {
-    final cacheKey = 'shiftly_my_templates_${workspaceId}_$page';
-    try {
-      final res = await dio.get<Object?>(
-        '/shift-templates/me',
-        queryParameters: {'workspaceId': workspaceId, 'page': page, 'limit': limit},
-      );
-      await writeOfflineJsonCache(_preferences, cacheKey, res.data);
-      return parseShiftTemplatePage(res.data);
-    } catch (error) {
-      if (isOfflineNetworkError(error)) {
-        final cached = readOfflineJsonCache(_preferences, cacheKey);
-        if (cached != null) return parseShiftTemplatePage(cached);
-      }
-      rethrow;
-    }
-  });
+  }) => _reads.templates(workspaceId, page, limit);
 
   @override
   Future<FlexibleAttendance?> getCurrentAttendance(String workspaceId) =>
-      requestFixedShift(() async {
-        final cacheKey = 'shiftly_current_att_$workspaceId';
-        try {
-          final res = await dio.get<Object?>(
-            '/attendance/me/current',
-            queryParameters: {'workspaceId': workspaceId},
-          );
-          await writeOfflineJsonCache(_preferences, cacheKey, res.data);
-          return res.data == null
-              ? null
-              : FlexibleAttendance.fromJson(ApiModelParser.map(res.data));
-        } catch (error) {
-          if (isOfflineNetworkError(error)) {
-            final cached = readOfflineJsonCache(_preferences, cacheKey);
-            return cached == null
-                ? null
-                : FlexibleAttendance.fromJson(ApiModelParser.map(cached));
-          }
-          rethrow;
-        }
-      });
+      _reads.current(workspaceId);
 
   @override
   Future<FlexibleAttendance> flexibleClockIn({

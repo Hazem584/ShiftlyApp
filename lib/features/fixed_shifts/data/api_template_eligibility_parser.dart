@@ -3,7 +3,10 @@ import 'package:shiftly/core/serialization/api_model_parser.dart';
 import 'package:shiftly/features/fixed_shifts/domain/entities/schedule_exception.dart';
 import 'package:shiftly/features/fixed_shifts/domain/repositories/fixed_shift_repository.dart';
 
-TemplateEligibility parseTemplateEligibility(Object? data) {
+TemplateEligibility parseTemplateEligibility(
+  Object? data, {
+  bool cached = false,
+}) {
   final json = ApiModelParser.map(data);
   final workspaceId = ApiModelParser.string(json, 'workspaceId');
   final recommendedJson = ApiModelParser.optionalMap(
@@ -11,6 +14,7 @@ TemplateEligibility parseTemplateEligibility(Object? data) {
     'recommended',
   );
   return TemplateEligibility(
+    cached: cached,
     dayExceptions:
         (json['dayExceptions'] == null
                 ? <Object?>[]

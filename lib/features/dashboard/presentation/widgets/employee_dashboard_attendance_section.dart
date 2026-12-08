@@ -27,18 +27,12 @@ class EmployeeDashboardAttendanceSection extends StatelessWidget {
               att.recovery == null &&
               !att.recoveryBlocked;
           if (!showHero) {
-            return Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const OfflinePunchQueueBanner(),
-                EmployeeAttendanceGate(state: att, timezone: timezone),
-              ],
-            );
+            return EmployeeAttendanceGate(state: att, timezone: timezone);
           }
           return Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const OfflinePunchQueueBanner(),
+              OfflinePunchQueueBanner(state: att),
               EmployeeAttendanceHero(
                 attendance: active,
                 now: now,

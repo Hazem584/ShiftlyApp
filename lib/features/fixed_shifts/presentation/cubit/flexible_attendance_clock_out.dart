@@ -79,8 +79,12 @@ Future<FixedShiftMutationResult> performFlexibleClockOut(
       host.emitState(
         host.state.copyWith(
           clockingOut: false,
+          offlinePending: queued ? host.state.offlinePending + 1 : null,
           failure: queued
-              ? const Failure(message: 'Saved offline — will sync automatically when online.')
+              ? const Failure(
+                  message:
+                      'Saved offline — will sync automatically when online.',
+                )
               : fixedShiftFailure(error, 'Unable to clock out.'),
         ),
       );
