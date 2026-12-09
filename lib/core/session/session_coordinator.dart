@@ -149,9 +149,13 @@ class SessionCoordinator extends SessionCoordinatorCubit {
     updateState(const SessionState(status: SessionStatus.unauthenticated));
     try {
       await authentication.signOut();
-      await workspaceStorage.clear();
-      await clearOfflineSessionUser();
     } finally {
+      try {
+        await workspaceStorage.clear();
+      } catch (_) {}
+      try {
+        await clearOfflineSessionUser();
+      } catch (_) {}
       loggingOut = false;
     }
   }

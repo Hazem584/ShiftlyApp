@@ -1,5 +1,6 @@
 import 'package:shiftly/core/error/api_exception.dart';
 import 'package:shiftly/core/error/failure.dart';
+import 'package:shiftly/core/session/offline_session_cache.dart';
 import 'package:shiftly/core/session/session_coordinator_cubit.dart';
 import 'package:shiftly/core/session/session_state.dart';
 import 'package:shiftly/features/auth/domain/entities/current_user.dart';
@@ -28,8 +29,13 @@ Future<void> handleSessionResolutionError(
       if (cubit.authentication.currentSession != null) {
         await cubit.authentication.signOut();
       }
-      await cubit.workspaceStorage.clear();
     } finally {
+      try {
+        await cubit.workspaceStorage.clear();
+      } catch (_) {}
+      try {
+        await clearOfflineSessionUser();
+      } catch (_) {}
       cubit.loggingOut = false;
     }
     cubit.updateState(const SessionState(status: SessionStatus.sessionExpired));

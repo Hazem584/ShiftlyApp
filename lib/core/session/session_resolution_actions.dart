@@ -78,7 +78,11 @@ Future<void> resolveSessionCurrentUser(
         error.kind == FailureKind.network || error.kind == FailureKind.timeout;
     if (isOffline) {
       final cached = await readOfflineSessionUser();
-      if (cached != null && cubit.resolutionIsCurrent(generation)) {
+      final sessionUserId = cubit.authentication.currentSession?.userId;
+      if (cached != null &&
+          sessionUserId != null &&
+          cached.id == sessionUserId &&
+          cubit.resolutionIsCurrent(generation)) {
         await _applyResolvedUser(
           cubit,
           cached,
