@@ -5,6 +5,8 @@ const arabicPhase5PayrollDocsTranslations = <String, String>{
   'Payroll locked': 'تم قفل شهر الرواتب وإرسال الإشعارات',
   'Payroll period unlocked': 'تم فتح شهر الرواتب',
   'Attach file': 'إرفاق صورة / PDF',
+  'Attach image or PDF (optional)': 'إرفاق صورة أو PDF (اختياري)',
+  'No file selected': 'لم يتم اختيار ملف',
   'Document file uploaded': 'تم رفع ملف المستند بنجاح',
   'Import employees from Excel': 'استيراد موظفين من شيت Excel',
   'Upload an .xlsx sheet with Email, Job title, and Salary columns.':

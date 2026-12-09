@@ -42,10 +42,11 @@ class _EmployeeDocumentsSectionState extends State<EmployeeDocumentsSection> {
     final res = await showAddEmployeeDocumentDialog(context);
     if (res == null || !mounted) return;
     try {
-      await repo.create(
-        widget.workspaceId, widget.membershipId,
-        type: res.type, title: res.title, documentNumber: res.documentNumber, expiresAt: res.expiresAt,
-      );
+      final created = await repo.create(widget.workspaceId, widget.membershipId, type: res.type, title: res.title, documentNumber: res.documentNumber, expiresAt: res.expiresAt);
+      if (res.file != null) {
+        final f = res.file!;
+        await repo.uploadFile(widget.workspaceId, widget.membershipId, created.id, bytes: f.bytes, fileName: f.name, mimeType: f.mimeType);
+      }
       if (mounted) ToastService.success(context, message: 'Document added.');
       await _load();
     } catch (e) {
