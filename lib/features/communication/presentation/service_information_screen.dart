@@ -45,25 +45,6 @@ class ServiceInformationScreen extends StatelessWidget {
           context.tr('Rules for using Shiftly'),
           'https://shiftlyapp-ecru.vercel.app/terms',
         ),
-        const SizedBox(height: 14),
-        Card(
-          child: ListTile(
-            key: const Key('app-information'),
-            title: const Text('Shiftly'),
-            subtitle: Text(context.tr('App information and licenses')),
-            onTap: () => showAboutDialog(
-              context: context,
-              applicationName: 'Shiftly',
-              children: [
-                Text(
-                  context.tr(
-                    'Your team, shifts, attendance and tasks in one place.',
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
       ],
     ),
   );

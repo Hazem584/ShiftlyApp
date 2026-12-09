@@ -66,7 +66,7 @@ Widget buildProfileMenuContent(
     (
       'profile-support-service',
       'Support and service',
-      'Help · App information',
+      'Help, privacy and terms',
       Icons.support_agent_outlined,
       const ServiceInformationScreen(),
     ),

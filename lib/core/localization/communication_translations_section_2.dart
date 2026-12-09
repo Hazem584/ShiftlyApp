@@ -1,9 +1,6 @@
 const communicationTranslationSection2 = <String, String>{
   'Include your saved request reference.':
       'ابعث مع البلاغ رقم مرجع الطلب المحفوظ.',
-  'App information and licenses': 'معلومات التطبيق والتراخيص',
-  'Your team, shifts, attendance and tasks in one place.':
-      'فريقك وشيفتاتك وحضورك ومهامك في مكان واحد.',
   'Inbox': 'صندوق الإشعارات',
   'Your workspace activity': 'تحديثات مساحة العمل',
   'Unread {count}': 'غير المقروء {count}',

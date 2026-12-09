@@ -1,13 +1,14 @@
 import 'dart:async';
 
 import 'package:shiftly/core/error/failure.dart';
-import 'package:shiftly/core/session/feature_scope.dart';
 import 'package:shiftly/features/fixed_shifts/domain/repositories/fixed_shift_repository.dart';
 import 'package:shiftly/features/fixed_shifts/domain/repositories/offline_capable_fixed_shift_repository.dart';
 import 'package:shiftly/features/fixed_shifts/presentation/cubit/fixed_shift_cubit_helpers.dart';
 import 'package:shiftly/features/fixed_shifts/presentation/cubit/fixed_shifts_cubit.dart';
 import 'package:shiftly/features/fixed_shifts/presentation/cubit/flexible_attendance_host.dart';
 import 'package:shiftly/features/fixed_shifts/presentation/cubit/offline_punch_enqueue_helper.dart';
+
+export 'refresh_after_attendance_mutation.dart';
 
 Future<FixedShiftMutationResult> performFlexibleClockOut(
   FlexibleAttendanceHost host,
@@ -31,6 +32,7 @@ Future<FixedShiftMutationResult> performFlexibleClockOut(
       clearFailure: true,
     ),
   );
+  final recordedAt = host.now();
   AttendanceLocationPoint? capturedLocation;
   try {
     final location = await host.readLocation(requiredForPunch: false);
@@ -71,7 +73,7 @@ Future<FixedShiftMutationResult> performFlexibleClockOut(
             error: error,
             scope: scope,
             attendanceId: active.id,
-            recordedAt: host.now(),
+            recordedAt: recordedAt,
             location: capturedLocation,
           );
         } catch (_) {}
@@ -92,43 +94,5 @@ Future<FixedShiftMutationResult> performFlexibleClockOut(
     return FixedShiftMutationResult.failure;
   } finally {
     host.release(scope, generation, revision);
-  }
-}
-
-Future<void> refreshAfterAttendanceMutation(
-  FlexibleAttendanceHost host,
-  FeatureSessionScope scope,
-  int generation,
-  int revision,
-  FutureOr<void> Function()? onAttendanceChanged,
-) async {
-  try {
-    await onAttendanceChanged?.call();
-  } catch (_) {}
-  if (!host.current(scope, generation, revision)) return;
-  try {
-    final eligibility = await host.repository.getEligibility(scope.workspaceId);
-    if (!host.current(scope, generation, revision)) return;
-    if (eligibility.workspaceId != scope.workspaceId) {
-      throw const FormatException('Cross-scope eligibility');
-    }
-    host.emitState(
-      host.state.copyWith(
-        eligibility: eligibility,
-        recoveryBlocked:
-            host.state.recovery != null || host.state.legacyReviewRequired,
-      ),
-    );
-  } catch (_) {
-    if (host.current(scope, generation, revision)) {
-      host.emitState(
-        host.state.copyWith(
-          recoveryBlocked: true,
-          failure: const Failure(
-            message: 'Attendance saved. Schedule refresh failed; retry refresh before another clock-in.',
-          ),
-        ),
-      );
-    }
   }
 }

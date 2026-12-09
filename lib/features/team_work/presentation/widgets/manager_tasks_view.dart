@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:shiftly/core/di/service_locator.dart';
+import 'package:shiftly/core/localization/app_localizations.dart';
 import 'package:shiftly/features/attendance/domain/repositories/attendance_repository.dart';
 import 'package:shiftly/features/attendance/domain/repositories/leave_request_repository.dart';
 import 'package:shiftly/features/attendance/presentation/refresh_attendance_views.dart';
@@ -56,13 +57,22 @@ class ManagerTasksView extends StatelessWidget {
   Widget build(BuildContext context) => WorkFeedView(
     cubit: cubit,
     header: Column(
+      spacing: 16,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const ManagerActionLinks(),
         AssignedTeamTasksSection(workspaceId: workspaceId, isManager: true),
+        Padding(
+          padding: const EdgeInsets.only(bottom: 12),
+          child: Text(
+            context.tr('Attendance follow-up'),
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+        ),
       ],
     ),
     itemBuilder: (context, task, busy) => ManagerTaskCard(
+      key: ValueKey('manager-inbox-follow-up-${task.id}'),
       task: task,
       workspaceId: workspaceId,
       timezone: timezone,

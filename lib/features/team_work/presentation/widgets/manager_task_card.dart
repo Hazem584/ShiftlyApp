@@ -1,13 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
-import 'package:shiftly/core/di/service_locator.dart';
 import 'package:shiftly/core/localization/app_localizations.dart';
-import 'package:shiftly/core/routing/app_routes.dart';
-import 'package:shiftly/core/routing/open_app_route.dart';
 import 'package:shiftly/core/utils/workspace_time.dart';
+import 'package:shiftly/core/widgets/surface_card.dart';
 import 'package:shiftly/features/team_work/domain/team_work_models.dart';
-import 'package:shiftly/features/team_work/domain/team_work_repository.dart';
-import 'package:shiftly/features/team_work/presentation/dialogs/correction_review_dialog.dart';
+import 'package:shiftly/features/team_work/presentation/widgets/manager_task_actions.dart';
 
 (String, IconData) managerTaskMeta(String kind) => switch (kind) {
   'CORRECTION' => ('Attendance correction', Icons.edit_calendar_outlined),
@@ -29,6 +25,7 @@ class ManagerTaskCard extends StatelessWidget {
     required this.onDecision,
     required this.onCorrectionReviewed,
   });
+
   final WorkTask task;
   final String workspaceId, timezone;
   final bool busy;
@@ -38,82 +35,65 @@ class ManagerTaskCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (label, icon) = managerTaskMeta(task.kind);
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
     final locale = Localizations.localeOf(context).toString();
-    String fmt(DateTime d) =>
-        WorkspaceTime.dateTime(d, timezone, locale: locale);
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Icon(icon),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Text(
-                    '${task.name} · ${context.tr(label)}',
-                    style: Theme.of(context).textTheme.titleMedium,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            if (task.startsAt != null)
-              Text('${fmt(task.startsAt!)}\n${fmt(task.endsAt!)}'),
-            Text(fmt(task.createdAt)),
-            if (task.detail?.isNotEmpty == true) Text(task.detail!),
-            if (task.minutesLate != null)
-              Text(
-                context.tr('Late by {minutes} minutes', {
-                  'minutes': '${task.minutesLate}',
-                }),
+    String format(DateTime date) =>
+        WorkspaceTime.dateTime(date, timezone, locale: locale);
+    return SurfaceCard(
+      child: Column(
+        spacing: 8,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              CircleAvatar(
+                radius: 20,
+                backgroundColor: colors.tertiaryContainer,
+                foregroundColor: colors.onTertiaryContainer,
+                child: Icon(icon, size: 20),
               ),
-            const SizedBox(height: 12),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                if (task.kind == 'CORRECTION')
-                  FilledButton(
-                    onPressed: () async {
-                      final saved = await showDialog<bool>(
-                        context: context,
-                        builder: (_) => CorrectionReviewDialog(
-                          repository: getIt<TeamWorkRepository>(),
-                          workspaceId: workspaceId,
-                          requestId: task.id,
-                          timezone: timezone,
-                        ),
-                      );
-                      if (saved == true) await onCorrectionReviewed();
-                    },
-                    child: Text(context.tr('Review correction')),
-                  )
-                else if (task.needsDecision) ...[
-                  FilledButton(
-                    onPressed: busy ? null : () => onDecision(true),
-                    child: Text(context.tr('Approve')),
-                  ),
-                  OutlinedButton(
-                    onPressed: busy ? null : () => onDecision(false),
-                    child: Text(context.tr('Decline')),
-                  ),
-                ] else
-                  OutlinedButton(
-                    onPressed: () => openAppRoute(
-                      GoRouter.of(context),
-                      task.kind == 'SHIFT'
-                          ? AppRoutes.managerShifts
-                          : AppRoutes.attendance,
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      context.tr(label),
+                      style: theme.textTheme.labelLarge?.copyWith(
+                        color: colors.primary,
+                      ),
                     ),
-                    child: Text(context.tr('View attendance and shifts')),
-                  ),
-              ],
+                    Text(task.name, style: theme.textTheme.titleMedium),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          Text(format(task.createdAt), style: theme.textTheme.bodySmall),
+          if (task.startsAt case final start?)
+            Text(
+              [
+                format(start),
+                if (task.endsAt case final end?) format(end),
+              ].join(' – '),
             ),
-          ],
-        ),
+          if (task.detail?.isNotEmpty == true) Text(task.detail!),
+          if (task.minutesLate case final minutes?)
+            Text(
+              context.tr('Late by {minutes} minutes', {'minutes': '$minutes'}),
+            ),
+          buildManagerTaskActions(
+            context,
+            task: task,
+            workspaceId: workspaceId,
+            timezone: timezone,
+            busy: busy,
+            onDecision: onDecision,
+            onCorrectionReviewed: onCorrectionReviewed,
+          ),
+        ],
       ),
     );
   }
