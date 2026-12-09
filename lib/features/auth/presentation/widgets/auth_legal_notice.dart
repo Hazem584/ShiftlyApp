@@ -1,12 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:shiftly/core/localization/app_localizations.dart';
-import 'package:url_launcher/url_launcher.dart';
+import 'package:url_launcher/link.dart';
 
 class AuthLegalNotice extends StatelessWidget {
   const AuthLegalNotice({super.key});
-
-  Future<void> _open(String url) =>
-      launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
 
   @override
   Widget build(BuildContext context) {
@@ -14,7 +11,7 @@ class AuthLegalNotice extends StatelessWidget {
     final muted = theme.textTheme.bodySmall?.copyWith(
       color: theme.colorScheme.onSurfaceVariant,
     );
-    final link = muted?.copyWith(
+    final linkStyle = muted?.copyWith(
       color: theme.colorScheme.primary,
       fontWeight: FontWeight.w600,
       decoration: TextDecoration.underline,
@@ -26,18 +23,34 @@ class AuthLegalNotice extends StatelessWidget {
       runSpacing: 2,
       children: [
         Text(context.tr('By continuing, you agree to our'), style: muted),
-        InkWell(
-          key: const Key('auth-terms-link'),
-          onTap: () => _open('https://shiftlyapp-ecru.vercel.app/terms'),
-          child: Text(context.tr('Terms of service'), style: link),
+        _buildLink(
+          const Key('auth-terms-link'),
+          'https://shiftlyapp-ecru.vercel.app/terms',
+          context.tr('Terms of service'),
+          linkStyle,
         ),
         Text(context.tr('and'), style: muted),
-        InkWell(
-          key: const Key('auth-privacy-link'),
-          onTap: () => _open('https://shiftlyapp-ecru.vercel.app/privacy'),
-          child: Text(context.tr('Privacy policy'), style: link),
+        _buildLink(
+          const Key('auth-privacy-link'),
+          'https://shiftlyapp-ecru.vercel.app/privacy',
+          context.tr('Privacy policy'),
+          linkStyle,
         ),
       ],
     );
   }
+
+  Widget _buildLink(Key key, String url, String label, TextStyle? style) =>
+      Link(
+        uri: Uri.parse(url),
+        target: LinkTarget.blank,
+        builder: (context, followLink) => MouseRegion(
+          cursor: SystemMouseCursors.click,
+          child: GestureDetector(
+            key: key,
+            onTap: followLink,
+            child: Text(label, style: style),
+          ),
+        ),
+      );
 }

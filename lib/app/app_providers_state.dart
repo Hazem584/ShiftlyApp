@@ -92,9 +92,7 @@ class AppProvidersState extends State<AppProviders> {
 
   void _onResumed() {
     unawaited(_workspaceAccess?.check());
-    unawaited(
-      _composition.tasksCubit.refresh().then((_) => _composition.openTaskTap()),
-    );
+    unawaited(_composition.openTaskTap());
     unawaited(_composition.pushNotifications?.refresh());
     unawaited(_composition.flexibleAttendanceCubit.load(refresh: true));
     unawaited(_composition.chatGroupsCubit.refreshUnread());

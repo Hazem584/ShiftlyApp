@@ -7,6 +7,7 @@ import 'package:shiftly/features/notifications/domain/entities/push_notice.dart'
 import 'package:shiftly/features/tasks/application/tasks_cubit.dart';
 import 'package:shiftly/features/tasks/data/device_task_reminders.dart';
 import 'package:shiftly/features/tasks/data/native_task_home_widget.dart';
+import 'package:shiftly/features/tasks/domain/task_reminders.dart';
 
 class AppTaskCoordinator with WidgetsBindingObserver {
   AppTaskCoordinator(
@@ -33,7 +34,9 @@ class AppTaskCoordinator with WidgetsBindingObserver {
     }
     _refresh = Timer.periodic(const Duration(minutes: 1), (_) {
       if (WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed &&
-          cubit.scope != null) {
+          cubit.scope != null &&
+          (cubit.reminders.runtimeType != NoTaskReminders ||
+              cubit.widgetSync != null)) {
         unawaited(cubit.syncReminders());
         unawaited(cubit.widgetSync?.refresh());
       }
@@ -53,7 +56,6 @@ class AppTaskCoordinator with WidgetsBindingObserver {
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
-      unawaited(cubit.refresh());
       unawaited(openPending());
     }
   }
@@ -70,7 +72,7 @@ class AppTaskCoordinator with WidgetsBindingObserver {
     if (reminders is DeviceTaskReminders) {
       await reminders.bindNotificationOwner(scope?.userId);
     }
-    await cubit.bindSession(scope);
+    await cubit.bindSession(scope, eager: false);
     await openPending();
   }
 

@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:shiftly/core/network/short_ttl_cache.dart';
 import 'package:shiftly/features/employees/data/api_workforce_base.dart';
 import 'package:shiftly/features/employees/data/workforce_json_parser.dart';
 import 'package:shiftly/features/employees/domain/entities/employee_document.dart';
@@ -7,6 +8,7 @@ import 'package:shiftly/features/employees/domain/repositories/employee_document
 class EmployeeDocumentsApiRepository extends ApiWorkforceBase
     implements EmployeeDocumentsRepository {
   EmployeeDocumentsApiRepository(super.dio);
+  final _expiringCache = ShortTtlCache<List<EmployeeDocument>>();
 
   @override
   Future<List<EmployeeDocument>> listForEmployee(String workspaceId, String membershipId) =>
@@ -25,19 +27,27 @@ class EmployeeDocumentsApiRepository extends ApiWorkforceBase
       '/workspaces/$workspaceId/employees/$membershipId/documents',
       data: {'type': type, 'title': title.trim(), 'documentNumber': ?documentNumber, 'expiresAt': ?expiresAt, 'notes': ?notes},
     );
+    _expiringCache.clear();
     return EmployeeDocument.fromJson(asJsonMap(res.data));
   });
 
   @override
   Future<void> remove(String workspaceId, String membershipId, String documentId) =>
-      request(() => dio.delete<Object?>('/workspaces/$workspaceId/employees/$membershipId/documents/$documentId'));
+      request(() async {
+        await dio.delete<Object?>('/workspaces/$workspaceId/employees/$membershipId/documents/$documentId');
+        _expiringCache.clear();
+      });
 
   @override
-  Future<List<EmployeeDocument>> listExpiring(String workspaceId, {int days = 30}) => request(() async {
-    final res = await dio.get<Object?>('/workspaces/$workspaceId/documents/expiring', queryParameters: {'days': days});
-    final body = asJsonMap(res.data);
-    return asJsonList(body['data']).map((e) => EmployeeDocument.fromJson(asJsonMap(e))).toList(growable: false);
-  });
+  Future<List<EmployeeDocument>> listExpiring(String workspaceId, {int days = 30}) =>
+      _expiringCache.getOrFetch(
+        '$workspaceId:$days',
+        () => request(() async {
+          final res = await dio.get<Object?>('/workspaces/$workspaceId/documents/expiring', queryParameters: {'days': days});
+          final body = asJsonMap(res.data);
+          return asJsonList(body['data']).map((e) => EmployeeDocument.fromJson(asJsonMap(e))).toList(growable: false);
+        }),
+      );
 
   @override
   Future<void> uploadFile(

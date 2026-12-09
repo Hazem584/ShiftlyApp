@@ -45,7 +45,7 @@ class TasksCubit extends Cubit<TasksState> {
   String? _lastReminderSignature;
   bool _valid(int g) => !isClosed && g == _generation;
 
-  Future<void> bindSession(FeatureSessionScope? value) async {
+  Future<void> bindSession(FeatureSessionScope? value, {bool eager = true}) async {
     if (scope == value) return;
     final oldUser = scope?.userId;
     scope = value;
@@ -62,12 +62,12 @@ class TasksCubit extends Cubit<TasksState> {
           }
         })
         .catchError((Object _) {});
-    await (value != null ? refresh() : _reminderQueue);
+    await (value != null && eager ? refresh() : _reminderQueue);
   }
 
   Future<void> refresh() => Future.wait([
     load(),
-    syncReminders(),
+    if (reminders.runtimeType != NoTaskReminders) syncReminders(),
     if (widgetSync != null) widgetSync!.refresh(),
   ]);
 

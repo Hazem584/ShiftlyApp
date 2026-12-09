@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:shiftly/core/network/short_ttl_cache.dart';
 import 'package:shiftly/features/team_work/domain/team_work_models.dart';
 import 'package:shiftly/features/team_work/domain/team_work_repository.dart';
 
@@ -11,14 +12,19 @@ class ApiTeamWorkRepository
     implements TeamWorkRepository {
   ApiTeamWorkRepository(this._dio);
   final Dio _dio;
+  final _tasksCache = ShortTtlCache<WorkPage<WorkTask>>();
+  final _announcementsCache = ShortTtlCache<WorkPage<TeamAnnouncement>>();
   String _base(String id) => teamWorkBasePath(id);
   @override
-  Future<void> postWorkRequest(String path, [Map<String, Object?>? data]) =>
-      runTeamWorkRequest(() => _dio.post<Object?>(path, data: data));
+  Future<void> postWorkRequest(String path, [Map<String, Object?>? data]) async {
+    await runTeamWorkRequest(() => _dio.post<Object?>(path, data: data));
+    _tasksCache.clear();
+    _announcementsCache.clear();
+  }
 
   @override
   Future<WorkPage<WorkTask>> tasks(String workspaceId) =>
-      fetchWorkTasks(_dio, workspaceId);
+      _tasksCache.getOrFetch(workspaceId, () => fetchWorkTasks(_dio, workspaceId));
   @override
   Future<CorrectionRequest> correction(String workspaceId, String id) =>
       fetchCorrectionById(_dio, workspaceId, id);
@@ -33,11 +39,14 @@ class ApiTeamWorkRepository
     String workspaceId, {
     int page = 1,
     bool pendingOnly = false,
-  }) => fetchAnnouncementsPage(
-    _dio,
-    workspaceId,
-    page: page,
-    pendingOnly: pendingOnly,
+  }) => _announcementsCache.getOrFetch(
+    '$workspaceId:$page:$pendingOnly',
+    () => fetchAnnouncementsPage(
+      _dio,
+      workspaceId,
+      page: page,
+      pendingOnly: pendingOnly,
+    ),
   );
   @override
   Future<void> publish(
