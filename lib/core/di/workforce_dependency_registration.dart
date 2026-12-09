@@ -20,6 +20,8 @@ import 'package:shiftly/features/holidays/data/holidays_api_repository.dart';
 import 'package:shiftly/features/holidays/domain/holidays_repository.dart';
 import 'package:shiftly/features/invitations/domain/repositories/invitation_repository.dart';
 import 'package:shiftly/features/notifications/domain/repositories/push_preference_store.dart';
+import 'package:shiftly/features/profile/data/api_self_account_deletion_repository.dart';
+import 'package:shiftly/features/profile/domain/repositories/self_account_deletion_repository.dart';
 import 'package:shiftly/features/shifts/data/api_shift_repository.dart';
 import 'package:shiftly/features/shifts/domain/repositories/shift_repository.dart';
 import 'package:shiftly/features/support/data/api_support_repository.dart';
@@ -60,6 +62,9 @@ void registerWorkforceProductionDependencies(GetIt t) {
     )
     ..registerLazySingleton<WorkspaceActivityRepository>(
       () => ApiWorkspaceActivityRepository(t()),
+    )
+    ..registerLazySingleton<SelfAccountDeletionRepository>(
+      () => ApiSelfAccountDeletionRepository(t()),
     )
     ..registerLazySingleton<ApiWorkforceRepository>(() => ApiWorkforceRepository(t()))
     ..registerLazySingleton<EmployeeRepository>(() => t<ApiWorkforceRepository>())

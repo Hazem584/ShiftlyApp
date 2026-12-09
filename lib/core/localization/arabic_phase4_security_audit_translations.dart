@@ -19,4 +19,16 @@ const arabicPhase4SecurityAuditTranslations = <String, String>{
   'Use biometrics or device PIN to continue':
       'استخدم البصمة أو رمز الجهاز للمتابعة',
   'Unlock': 'فتح القفل',
+  'Delete my account': 'حذف حسابي',
+  'Permanently delete your account and data': 'حذف حسابك وجميع بياناتك نهائياً',
+  'Delete account permanently?': 'حذف الحساب نهائياً؟',
+  'This permanently removes your account, owned workspaces, and stored files.':
+      'سيتم حذف حسابك ومساحات العمل المملوكة لك وكل الملفات المحفوظة نهائياً.',
+  'Type your email to confirm': 'اكتب بريدك الإلكتروني للتأكيد',
+  'Delete permanently': 'حذف نهائي',
+  'Account deletion started': 'تم بدء حذف الحساب',
+  'Privacy policy': 'سياسة الخصوصية',
+  'How Shiftly handles your data': 'كيف يتعامل Shiftly مع بياناتك',
+  'Terms of service': 'شروط الاستخدام',
+  'Rules for using Shiftly': 'قواعد وضوابط استخدام Shiftly',
 };
