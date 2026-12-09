@@ -25,10 +25,8 @@ header {
   padding: 20px 0; border-bottom: 1px solid var(--border); gap: 16px; flex-wrap: wrap;
 }
 .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.35rem; color: #fff; }
-.brand-badge {
-  width: 34px; height: 34px; border-radius: 10px; background: var(--primary);
-  display: inline-flex; align-items: center; justify-content: center; font-weight: 900;
-}
+.brand:hover { text-decoration: none; }
+.brand-logo { width: 34px; height: 34px; object-fit: contain; display: block; }
 nav { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; font-size: 0.95rem; }
 nav a.active { color: #fff; font-weight: 700; }
 .lang-btn {
