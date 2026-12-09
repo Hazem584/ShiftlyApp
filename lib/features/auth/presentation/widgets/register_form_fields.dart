@@ -4,6 +4,7 @@ import 'package:shiftly/core/localization/app_localizations.dart';
 import 'package:shiftly/core/theme/app_theme.dart';
 import 'package:shiftly/core/widgets/auth_brand_header.dart';
 import 'package:shiftly/core/widgets/auth_submit_button.dart';
+import 'package:shiftly/features/auth/presentation/widgets/auth_legal_notice.dart';
 import 'package:shiftly/features/auth/presentation/widgets/register_field_helpers.dart';
 
 List<Widget> buildRegisterFormChildren(
@@ -93,4 +94,6 @@ List<Widget> buildRegisterFormChildren(
     onPressed: loading ? null : () => context.go('/login'),
     child: Text(context.tr('Already have an account? Sign in')),
   ),
+  const SizedBox(height: AppSpacing.m),
+  const AuthLegalNotice(),
 ];

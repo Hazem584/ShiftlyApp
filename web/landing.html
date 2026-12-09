@@ -1,103 +1,125 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl"
+  data-title-ar="Shiftly — إدارة الحضور والانصراف والشفتات والرواتب"
+  data-title-en="Shiftly — Attendance, Shifts &amp; Payroll Management">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Shiftly — إدارة الحضور والانصراف والشفتات والرواتب</title>
   <link rel="icon" type="image/png" href="/favicon.png">
   <link rel="stylesheet" href="/site.css">
+  <script src="/site-i18n.js" defer></script>
 </head>
-<body>
+<body data-lang="ar">
   <div class="container">
     <header>
       <a class="brand" href="/welcome"><span class="brand-badge">S</span>Shiftly</a>
       <nav>
-        <a href="#features">المميزات</a>
-        <a href="#pricing">الأسعار</a>
-        <a href="/privacy">الخصوصية</a>
-        <a href="/terms">الشروط</a>
-        <a class="btn" href="/">افتح التطبيق</a>
+        <a class="active" href="/welcome"><span class="lang-ar">الرئيسية</span><span class="lang-en">Home</span></a>
+        <a href="/welcome#features"><span class="lang-ar">المميزات</span><span class="lang-en">Features</span></a>
+        <a href="/privacy"><span class="lang-ar">سياسة الخصوصية</span><span class="lang-en">Privacy Policy</span></a>
+        <a href="/terms"><span class="lang-ar">شروط الاستخدام</span><span class="lang-en">Terms of Service</span></a>
+        <a href="/delete-account"><span class="lang-ar">حذف الحساب</span><span class="lang-en">Delete Account</span></a>
+        <button id="lang-toggle" type="button" class="lang-btn">English</button>
+        <a class="btn" href="/"><span class="lang-ar">افتح التطبيق</span><span class="lang-en">Open App</span></a>
       </nav>
     </header>
 
     <section class="hero">
-      <h1>أدِر حضور فريقك وشفتاتهم ومرتباتهم من مكان واحد — حتى لو الإنترنت فصل</h1>
-      <p>
-        منصة متكاملة للشركات والفرق في مصر والخليج: تسجيل حضور بالـ GPS والسيلفي (مع وضع Offline)،
-        جدولة الشفتات، الإجازات الرسمية، ملفات الموظفين، وتصدير كشوف المرتبات PDF وExcel.
-      </p>
-      <div class="hero-actions">
-        <a class="btn" href="/">ابدأ مجاناً على الويب</a>
-        <a class="btn btn-outline" href="#pricing">باقات الأسعار</a>
+      <div class="lang-ar">
+        <h1>أدِر حضور فريقك وشفتاتهم ومرتباتهم من مكان واحد — حتى لو الإنترنت فصل</h1>
+        <p>
+          منصة متكاملة للشركات والفرق في مصر والخليج: تسجيل حضور بالـ GPS والسيلفي (مع وضع Offline)،
+          جدولة الشفتات، الإجازات الرسمية، ملفات الموظفين، وتصدير كشوف المرتبات PDF وExcel.
+        </p>
+        <div class="hero-actions">
+          <a class="btn" href="/">ابدأ الآن على الويب</a>
+          <a class="btn btn-outline" href="#features">استكشف المميزات</a>
+        </div>
       </div>
-      <img class="showcase" src="/showcase.png" alt="لقطات شاشة تطبيق Shiftly">
+      <div class="lang-en">
+        <h1>Manage team attendance, shifts &amp; payroll in one place — even offline</h1>
+        <p>
+          Built for teams in Egypt &amp; the Gulf: GPS &amp; selfie clock-in with an Offline Punch Queue,
+          shift scheduling, public holidays, employee documents, and PDF/Excel payroll exports.
+        </p>
+        <div class="hero-actions">
+          <a class="btn" href="/">Open Web App</a>
+          <a class="btn btn-outline" href="#features">Explore Features</a>
+        </div>
+      </div>
+      <img class="showcase" src="/showcase.png" alt="Shiftly App Showcase">
     </section>
 
     <section id="features">
-      <h2 class="section-title">كل ما تحتاجه لإدارة فريقك يومياً</h2>
-      <p class="section-sub">مصمم ليعمل بسلاسة على الموبايل (Android / iOS) والويب مع دعم كامل للعربية والإنجليزية.</p>
-      <div class="grid">
-        <article class="card">
-          <h3>📍 حضور بالـ GPS + وضع Offline</h3>
-          <p>تحقق من موقع العمل (Geofencing) وسيلفي مباشر، مع حفظ البصمات محلياً لو انقطع الإنترنت ومزامنتها تلقائياً عند عودته.</p>
-        </article>
-        <article class="card">
-          <h3>💰 رواتب وتصدير PDF / Excel</h3>
-          <p>حساب تلقائي لساعات العمل، الإضافي، التأخير، السلف، المكافآت، والخصومات مع كشوف مرتبات جاهزة للتصدير.</p>
-        </article>
-        <article class="card">
-          <h3>🗓️ إجازات رسمية لمصر والخليج</h3>
-          <p>استيراد فوري لإجازات مصر والسعودية والإمارات والكويت وقطر والبحرين وعُمان مع سياسات أجر مرنة (1x / 2x / 3x).</p>
-        </article>
-        <article class="card">
-          <h3>📄 مستندات الموظفين والتنبيهات</h3>
-          <p>متابعة البطاقة والعقود والشهادات الصحية والرخص مع تنبيه تلقائي للمدير قبل انتهاء الصلاحية بـ 30 يوماً.</p>
-        </article>
-        <article class="card">
-          <h3>💬 شات فريق العمل وسجل النشاط</h3>
-          <p>تواصل لحظي مع رسائل صوتية وصور، وسجل تدقيق داخلي للمدير لمتابعة كل التعديلات في مساحة العمل.</p>
-        </article>
-        <article class="card">
-          <h3>🔐 تأمين بالبصمة ومرونة الويب</h3>
-          <p>قفل التطبيق بالبصمة أو الوجه على الموبايل، وجداول واسعة مع اختصارات لوحة المفاتيح (Ctrl+K) على الكمبيوتر.</p>
-        </article>
+      <div class="lang-ar">
+        <h2 class="section-title">كل ما تحتاجه لإدارة فريقك يومياً</h2>
+        <p class="section-sub">مصمم ليعمل بسلاسة على الموبايل (Android / iOS) والويب مع دعم كامل للعربية والإنجليزية.</p>
       </div>
-    </section>
-
-    <section id="pricing">
-      <h2 class="section-title">باقات تناسب حجم شركتك</h2>
-      <p class="section-sub">ابدأ مجاناً وقم بالترقية مع نمو فريقك.</p>
+      <div class="lang-en">
+        <h2 class="section-title">Everything you need to run your team daily</h2>
+        <p class="section-sub">Designed for Android, iOS, and Web with full Arabic &amp; English support.</p>
+      </div>
       <div class="grid">
         <article class="card">
-          <h3>Starter (مجانية)</h3>
-          <div class="price">0 ج.م <small>/ شهر</small></div>
-          <ul>
-            <li>✓ حتى 5 موظفين</li>
-            <li>✓ حضور وانصراف بالـ GPS + Offline</li>
-            <li>✓ شات فريق العمل والتنبيهات</li>
-          </ul>
-          <a class="btn btn-outline" href="/">ابدأ الآن</a>
-        </article>
-        <article class="card featured">
-          <h3>Pro (للشركات النامية)</h3>
-          <div class="price">299 ج.م <small>/ شهر</small></div>
-          <ul>
-            <li>✓ حتى 30 موظفاً</li>
-            <li>✓ الرواتب وتصدير PDF / Excel</li>
-            <li>✓ الإجازات الرسمية + مستندات الموظفين</li>
-            <li>✓ سجل نشاط مساحة العمل للمدير</li>
-          </ul>
-          <a class="btn" href="/">جرّب الآن</a>
+          <div class="lang-ar">
+            <h3>📍 حضور بالـ GPS + وضع Offline</h3>
+            <p>تحقق من موقع العمل (Geofencing) وسيلفي مباشر، مع حفظ البصمات محلياً لو انقطع الإنترنت ومزامنتها تلقائياً عند عودته.</p>
+          </div>
+          <div class="lang-en">
+            <h3>📍 GPS Clock-In + Offline Mode</h3>
+            <p>Geofenced workplace verification and live selfie capture, with local offline punch queueing and automatic sync once back online.</p>
+          </div>
         </article>
         <article class="card">
-          <h3>Business (للمؤسسات)</h3>
-          <div class="price">699 ج.م <small>/ شهر</small></div>
-          <ul>
-            <li>✓ عدد موظفين وفروع غير محدود</li>
-            <li>✓ دعم أولوية وتخصيص السياسات</li>
-            <li>✓ صلاحيات وتقارير متقدمة</li>
-          </ul>
-          <a class="btn btn-outline" href="/">تواصل معنا</a>
+          <div class="lang-ar">
+            <h3>💰 رواتب وتصدير PDF / Excel</h3>
+            <p>حساب تلقائي لساعات العمل، الإضافي، التأخير، السلف، المكافآت، والخصومات مع كشوف مرتبات جاهزة للتصدير.</p>
+          </div>
+          <div class="lang-en">
+            <h3>💰 Payroll &amp; PDF / Excel Export</h3>
+            <p>Automatic calculation of work hours, overtime, late minutes, advances, bonuses, and deductions with one-click payslip exports.</p>
+          </div>
+        </article>
+        <article class="card">
+          <div class="lang-ar">
+            <h3>🗓️ إجازات رسمية لمصر والخليج</h3>
+            <p>استيراد فوري لإجازات مصر والسعودية والإمارات والكويت وقطر والبحرين وعُمان مع سياسات أجر مرنة (1x / 2x / 3x).</p>
+          </div>
+          <div class="lang-en">
+            <h3>🗓️ Egypt &amp; Gulf Public Holidays</h3>
+            <p>One-tap import of official holidays for Egypt, KSA, UAE, Kuwait, Qatar, Bahrain, and Oman with flexible pay multipliers (1x / 2x / 3x).</p>
+          </div>
+        </article>
+        <article class="card">
+          <div class="lang-ar">
+            <h3>📄 مستندات الموظفين والتنبيهات</h3>
+            <p>متابعة البطاقة والعقود والشهادات الصحية والرخص مع تنبيه تلقائي للمدير قبل انتهاء الصلاحية بـ 30 يوماً.</p>
+          </div>
+          <div class="lang-en">
+            <h3>📄 Employee Documents &amp; Alerts</h3>
+            <p>Track national IDs, contracts, health certificates, and licenses with automatic manager alerts 30 days before expiry.</p>
+          </div>
+        </article>
+        <article class="card">
+          <div class="lang-ar">
+            <h3>💬 شات فريق العمل وسجل النشاط</h3>
+            <p>تواصل لحظي مع رسائل صوتية وصور، وسجل تدقيق داخلي للمدير لمتابعة كل التعديلات في مساحة العمل.</p>
+          </div>
+          <div class="lang-en">
+            <h3>💬 Team Chat &amp; Activity Log</h3>
+            <p>Real-time team messaging with voice notes and media, plus an internal workspace audit log for managers.</p>
+          </div>
+        </article>
+        <article class="card">
+          <div class="lang-ar">
+            <h3>🔐 تأمين بالبصمة ومرونة الويب</h3>
+            <p>قفل التطبيق بالبصمة أو الوجه على الموبايل، وجداول واسعة مع اختصارات لوحة المفاتيح (Ctrl+K) على الكمبيوتر.</p>
+          </div>
+          <div class="lang-en">
+            <h3>🔐 Biometric Lock &amp; Web Shortcuts</h3>
+            <p>Fingerprint/Face ID app lock and 2FA security on mobile, paired with wide data tables and Ctrl+K navigation on desktop.</p>
+          </div>
         </article>
       </div>
     </section>
@@ -105,9 +127,9 @@
     <footer>
       <span>© 2026 Shiftly — Workforce Management</span>
       <nav>
-        <a href="/privacy">سياسة الخصوصية (Privacy Policy)</a>
-        <a href="/terms">شروط الاستخدام (Terms)</a>
-        <a href="/delete-account">حذف الحساب (Delete Account)</a>
+        <a href="/privacy"><span class="lang-ar">سياسة الخصوصية</span><span class="lang-en">Privacy Policy</span></a>
+        <a href="/terms"><span class="lang-ar">شروط الاستخدام</span><span class="lang-en">Terms of Service</span></a>
+        <a href="/delete-account"><span class="lang-ar">حذف الحساب</span><span class="lang-en">Delete Account</span></a>
       </nav>
     </footer>
   </div>

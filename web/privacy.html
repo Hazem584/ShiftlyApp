@@ -1,26 +1,32 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl"
+  data-title-ar="سياسة الخصوصية — Shiftly"
+  data-title-en="Privacy Policy — Shiftly">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>سياسة الخصوصية — Shiftly Privacy Policy</title>
+  <title>سياسة الخصوصية — Shiftly</title>
   <link rel="icon" type="image/png" href="/favicon.png">
   <link rel="stylesheet" href="/site.css">
+  <script src="/site-i18n.js" defer></script>
 </head>
-<body>
+<body data-lang="ar">
   <div class="container">
     <header>
       <a class="brand" href="/welcome"><span class="brand-badge">S</span>Shiftly</a>
       <nav>
-        <a href="/welcome">الرئيسية</a>
-        <a href="/terms">شروط الاستخدام</a>
-        <a href="/delete-account">حذف الحساب</a>
-        <a class="btn" href="/">افتح التطبيق</a>
+        <a href="/welcome"><span class="lang-ar">الرئيسية</span><span class="lang-en">Home</span></a>
+        <a href="/welcome#features"><span class="lang-ar">المميزات</span><span class="lang-en">Features</span></a>
+        <a class="active" href="/privacy"><span class="lang-ar">سياسة الخصوصية</span><span class="lang-en">Privacy Policy</span></a>
+        <a href="/terms"><span class="lang-ar">شروط الاستخدام</span><span class="lang-en">Terms of Service</span></a>
+        <a href="/delete-account"><span class="lang-ar">حذف الحساب</span><span class="lang-en">Delete Account</span></a>
+        <button id="lang-toggle" type="button" class="lang-btn">English</button>
+        <a class="btn" href="/"><span class="lang-ar">افتح التطبيق</span><span class="lang-en">Open App</span></a>
       </nav>
     </header>
 
-    <article class="legal-card">
-      <h1>سياسة الخصوصية (Privacy Policy)</h1>
+    <article class="legal-card lang-ar">
+      <h1>سياسة الخصوصية</h1>
       <p>آخر تحديث: ديسمبر 2026 — تحكم هذه السياسة كيفية جمع واستخدام وحماية بياناتك في منصة Shiftly.</p>
 
       <h2>1. البيانات التي نجمعها</h2>
@@ -39,14 +45,40 @@
       <p>تظل بيانات كل شركة (Workspace) معزولة تماماً، ولا نبيع بياناتك لأي طرف ثالث. تُحفظ البيانات عبر بنية مؤمّنة ومشفرة أثناء النقل (HTTPS).</p>
 
       <h2>4. حقوقك وحذف الحساب</h2>
-      <p>يمكنك طلب حذف حسابك وجميع بياناتك نهائياً في أي وقت من داخل التطبيق عبر: <strong>الملف الشخصي ← الأجهزة والتخزين ← حذف حسابي</strong>، أو مراجعة <a href="/delete-account">صفحة تعليمات حذف الحساب</a>.</p>
-
-      <hr style="border-color: var(--border); margin: 28px 0;">
-      <div dir="ltr" style="text-align: left;">
-        <h1>Privacy Policy (English Summary)</h1>
-        <p>Shiftly collects account profile details, workplace attendance records, optional clock-in selfie images, and GPS coordinates strictly at clock-in/out or when explicitly shared by the user. Biometric lock verification is processed locally on your device via OS APIs and never leaves your phone. We never sell personal data. Users can permanently delete their account anytime in-app under <strong>Profile → Devices and storage → Delete my account</strong> or review <a href="/delete-account">/delete-account</a>.</p>
-      </div>
+      <p>يمكنك طلب حذف حسابك وجميع بياناتك نهائياً في أي وقت من داخل التطبيق عبر: <strong>الملف الشخصي ← حذف حسابي</strong> (أسفل زر تسجيل الخروج)، أو مراجعة <a href="/delete-account">صفحة تعليمات حذف الحساب</a>.</p>
     </article>
+
+    <article class="legal-card lang-en">
+      <h1>Privacy Policy</h1>
+      <p>Last updated: December 2026 — This policy explains how Shiftly collects, uses, and protects your information.</p>
+
+      <h2>1. Information We Collect</h2>
+      <ul>
+        <li><strong>Account details:</strong> Name, email address, phone number, and profile photo you provide.</li>
+        <li><strong>Work &amp; attendance records:</strong> Clock-in/out timestamps, shifts, leave requests, and workplace documents managed by your workspace.</li>
+        <li><strong>Location (GPS):</strong> Used strictly at clock-in/out to verify workplace geofencing, or when you manually share a location in team chat.</li>
+        <li><strong>Camera &amp; Microphone:</strong> Camera is used only for attendance verification selfies or chat media; microphone is used only when recording voice notes.</li>
+        <li><strong>Biometric verification:</strong> Processed locally on your device via OS APIs and never transmitted to or stored on our servers.</li>
+      </ul>
+
+      <h2>2. Offline Storage &amp; Sync</h2>
+      <p>Shiftly may temporarily cache session state and offline clock-in records on your device so attendance works without internet and syncs automatically once connectivity returns.</p>
+
+      <h2>3. Data Isolation &amp; Security</h2>
+      <p>Each workspace's data is isolated, encrypted in transit (HTTPS), and never sold to third parties.</p>
+
+      <h2>4. Your Rights &amp; Account Deletion</h2>
+      <p>You can permanently delete your account and personal data anytime inside the app under <strong>Profile → Delete my account</strong> (directly under Sign out), or visit <a href="/delete-account">Account Deletion Instructions</a>.</p>
+    </article>
+
+    <footer>
+      <span>© 2026 Shiftly — Workforce Management</span>
+      <nav>
+        <a href="/privacy"><span class="lang-ar">سياسة الخصوصية</span><span class="lang-en">Privacy Policy</span></a>
+        <a href="/terms"><span class="lang-ar">شروط الاستخدام</span><span class="lang-en">Terms of Service</span></a>
+        <a href="/delete-account"><span class="lang-ar">حذف الحساب</span><span class="lang-en">Delete Account</span></a>
+      </nav>
+    </footer>
   </div>
 </body>
 </html>

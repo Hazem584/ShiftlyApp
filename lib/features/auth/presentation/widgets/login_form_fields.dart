@@ -8,6 +8,7 @@ import 'package:shiftly/core/theme/app_theme.dart';
 import 'package:shiftly/core/theme/theme_selector.dart';
 import 'package:shiftly/core/widgets/auth_brand_header.dart';
 import 'package:shiftly/core/widgets/auth_submit_button.dart';
+import 'package:shiftly/features/auth/presentation/widgets/auth_legal_notice.dart';
 
 export 'package:shiftly/features/auth/presentation/widgets/login_session_expired.dart';
 
@@ -51,10 +52,8 @@ List<Widget> buildLoginFormChildren(
       labelText: context.tr('Email'),
       hintText: context.tr('you@company.com'),
     ),
-    validator: (v) =>
-        RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(v?.trim() ?? '')
-        ? null
-        : context.tr('Enter a valid email address'),
+    validator: (v) => RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(v?.trim() ?? '')
+        ? null : context.tr('Enter a valid email address'),
   ),
   const SizedBox(height: AppSpacing.m),
   TextFormField(
@@ -70,15 +69,10 @@ List<Widget> buildLoginFormChildren(
       labelText: context.tr('Password'),
       suffixIcon: IconButton(
         onPressed: loading ? null : onTogglePassword,
-        icon: Icon(
-          obscurePassword
-              ? Icons.visibility_outlined
-              : Icons.visibility_off_outlined,
-        ),
+        icon: Icon(obscurePassword ? Icons.visibility_outlined : Icons.visibility_off_outlined),
       ),
     ),
-    validator: (v) =>
-        v == null || v.isEmpty ? context.tr('Password is required') : null,
+    validator: (v) => v == null || v.isEmpty ? context.tr('Password is required') : null,
   ),
   const SizedBox(height: 32),
   AuthSubmitButton(
@@ -93,9 +87,8 @@ List<Widget> buildLoginFormChildren(
     onPressed: loading ? null : () => context.go('/register'),
     child: Text(context.tr('Don\u2019t have an account? Create account')),
   ),
-  const SizedBox(height: 24),
-  const Row(
-    mainAxisAlignment: MainAxisAlignment.center,
-    children: [LanguageSelector(), ThemeSelector()],
-  ),
+  const SizedBox(height: AppSpacing.m),
+  const AuthLegalNotice(),
+  const SizedBox(height: 20),
+  const Row(mainAxisAlignment: MainAxisAlignment.center, children: [LanguageSelector(), ThemeSelector()]),
 ];

@@ -1,34 +1,39 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl"
+  data-title-ar="حذف الحساب — Shiftly"
+  data-title-en="Account Deletion — Shiftly">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>حذف الحساب — Shiftly Account Deletion</title>
+  <title>حذف الحساب — Shiftly</title>
   <link rel="icon" type="image/png" href="/favicon.png">
   <link rel="stylesheet" href="/site.css">
+  <script src="/site-i18n.js" defer></script>
 </head>
-<body>
+<body data-lang="ar">
   <div class="container">
     <header>
       <a class="brand" href="/welcome"><span class="brand-badge">S</span>Shiftly</a>
       <nav>
-        <a href="/welcome">الرئيسية</a>
-        <a href="/privacy">الخصوصية</a>
-        <a href="/terms">الشروط</a>
-        <a class="btn" href="/">افتح التطبيق</a>
+        <a href="/welcome"><span class="lang-ar">الرئيسية</span><span class="lang-en">Home</span></a>
+        <a href="/welcome#features"><span class="lang-ar">المميزات</span><span class="lang-en">Features</span></a>
+        <a href="/privacy"><span class="lang-ar">سياسة الخصوصية</span><span class="lang-en">Privacy Policy</span></a>
+        <a href="/terms"><span class="lang-ar">شروط الاستخدام</span><span class="lang-en">Terms of Service</span></a>
+        <a class="active" href="/delete-account"><span class="lang-ar">حذف الحساب</span><span class="lang-en">Delete Account</span></a>
+        <button id="lang-toggle" type="button" class="lang-btn">English</button>
+        <a class="btn" href="/"><span class="lang-ar">افتح التطبيق</span><span class="lang-en">Open App</span></a>
       </nav>
     </header>
 
-    <article class="legal-card">
-      <h1>طلب حذف الحساب والبيانات نهائياً (Account Deletion)</h1>
+    <article class="legal-card lang-ar">
+      <h1>طلب حذف الحساب والبيانات نهائياً</h1>
       <p>تتيح منصة Shiftly لجميع المستخدمين حذف حساباتهم وبياناتهم المرتبطة بشكل فوري ومباشر من داخل التطبيق (على Android وiOS والويب):</p>
 
       <h2>خطوات حذف حسابك من داخل التطبيق</h2>
       <ul>
         <li>1. افتح تطبيق Shiftly وسجّل الدخول بحسابك.</li>
         <li>2. انتقل إلى تبويب <strong>الملف الشخصي (Profile)</strong>.</li>
-        <li>3. اختر <strong>الأجهزة والتخزين (Devices and storage)</strong>.</li>
-        <li>4. اضغط على <strong>حذف حسابي (Delete my account)</strong> ثم أدخل بريدك الإلكتروني للتأكيد.</li>
+        <li>3. أسفل زر <strong>تسجيل الخروج</strong>، اضغط على <strong>حذف حسابي</strong> ثم أدخل بريدك الإلكتروني للتأكيد.</li>
       </ul>
 
       <h2>البيانات التي يتم حذفها</h2>
@@ -37,18 +42,34 @@
         <li>مساحات العمل المملوكة لك بالكامل والملفات والصور المخزنة المرتبطة بها.</li>
         <li>حساب المصادقة الخاص بك وجلسات الأجهزة النشطة.</li>
       </ul>
-
-      <hr style="border-color: var(--border); margin: 28px 0;">
-      <div dir="ltr" style="text-align: left;">
-        <h1>How to Delete Your Shiftly Account (English)</h1>
-        <p>You can permanently delete your Shiftly account and associated data directly inside the app (Android, iOS, or Web):</p>
-        <ul>
-          <li>1. Sign in to Shiftly and open <strong>Profile</strong>.</li>
-          <li>2. Tap <strong>Devices and storage</strong>.</li>
-          <li>3. Tap <strong>Delete my account</strong> and enter your email address to confirm permanent deletion.</li>
-        </ul>
-      </div>
     </article>
+
+    <article class="legal-card lang-en">
+      <h1>Permanent Account Deletion</h1>
+      <p>You can permanently delete your Shiftly account and associated data directly inside the app (Android, iOS, or Web):</p>
+
+      <h2>Steps to Delete Your Account In-App</h2>
+      <ul>
+        <li>1. Sign in to Shiftly and open the <strong>Profile</strong> tab.</li>
+        <li>2. Directly under <strong>Sign out</strong>, tap <strong>Delete my account</strong> and enter your email address to confirm permanent deletion.</li>
+      </ul>
+
+      <h2>Data Removed</h2>
+      <ul>
+        <li>Personal profile information (name, email, phone number, and avatar).</li>
+        <li>Workspaces you solely own along with their stored files and media.</li>
+        <li>Your authentication account and all active device sessions.</li>
+      </ul>
+    </article>
+
+    <footer>
+      <span>© 2026 Shiftly — Workforce Management</span>
+      <nav>
+        <a href="/privacy"><span class="lang-ar">سياسة الخصوصية</span><span class="lang-en">Privacy Policy</span></a>
+        <a href="/terms"><span class="lang-ar">شروط الاستخدام</span><span class="lang-en">Terms of Service</span></a>
+        <a href="/delete-account"><span class="lang-ar">حذف الحساب</span><span class="lang-en">Delete Account</span></a>
+      </nav>
+    </footer>
   </div>
 </body>
 </html>

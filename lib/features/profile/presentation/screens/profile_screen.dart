@@ -5,6 +5,7 @@ import 'package:shiftly/core/widgets/app_content_loading.dart';
 import 'package:shiftly/core/widgets/confirm_action.dart';
 import 'package:shiftly/core/widgets/empty_state.dart';
 import 'package:shiftly/features/communication/presentation/communication_page.dart';
+import 'package:shiftly/features/communication/presentation/delete_my_account_tile.dart';
 import 'package:shiftly/features/profile/presentation/cubit/profile_cubit.dart';
 import 'package:shiftly/features/profile/presentation/widgets/profile_menu_content.dart';
 
@@ -73,9 +74,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
         guardSession: false,
         localizeTitle: false,
         subtitle: '${p.role} · ${p.workplace}',
-        footer: widget.onLogout == null
-            ? null
-            : TextButton(
+        footer: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (widget.onLogout != null)
+              TextButton(
                 key: const Key('manager-logout'),
                 onPressed: _logout,
                 child: Text(
@@ -85,6 +88,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   ),
                 ),
               ),
+            const DeleteMyAccountTile(),
+          ],
+        ),
         child: buildProfileMenuContent(context, p, _error),
       );
     },

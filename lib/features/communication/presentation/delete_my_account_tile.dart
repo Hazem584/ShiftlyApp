@@ -50,15 +50,19 @@ class _DeleteMyAccountTileState extends State<DeleteMyAccountTile> {
       return const SizedBox.shrink();
     }
     final err = Theme.of(context).colorScheme.error;
-    return Card(
-      color: err.withValues(alpha: 0.06),
-      child: ListTile(
-        key: const Key('delete-my-account'),
-        leading: Icon(Icons.delete_forever_outlined, color: err),
-        title: Text(context.tr('Delete my account'), style: TextStyle(color: err, fontWeight: FontWeight.w600)),
-        subtitle: Text(context.tr('Permanently delete your account and data')),
-        trailing: _busy ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)) : null,
-        onTap: _busy ? null : _startDeletion,
+    return TextButton.icon(
+      key: const Key('delete-my-account'),
+      onPressed: _busy ? null : _startDeletion,
+      icon: _busy
+          ? SizedBox(
+              width: 16,
+              height: 16,
+              child: CircularProgressIndicator(strokeWidth: 2, color: err),
+            )
+          : Icon(Icons.delete_forever_outlined, size: 18, color: err),
+      label: Text(
+        context.tr('Delete my account'),
+        style: TextStyle(color: err),
       ),
     );
   }

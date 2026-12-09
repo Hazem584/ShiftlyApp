@@ -5,7 +5,6 @@ import 'package:shiftly/features/device_sessions/presentation/device_sessions_ti
 import 'chat_cache_screen.dart';
 import 'communication_actions.dart';
 import 'communication_page.dart';
-import 'delete_my_account_tile.dart';
 
 class DevicesStorageScreen extends StatelessWidget {
   const DevicesStorageScreen({super.key});
@@ -29,8 +28,6 @@ class DevicesStorageScreen extends StatelessWidget {
                 openCommunicationPage(context, const ChatCacheScreen()),
           ),
         ),
-        const SizedBox(height: 24),
-        const DeleteMyAccountTile(),
       ],
     ),
   );

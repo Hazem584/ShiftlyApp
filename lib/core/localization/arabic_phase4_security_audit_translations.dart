@@ -31,4 +31,6 @@ const arabicPhase4SecurityAuditTranslations = <String, String>{
   'How Shiftly handles your data': 'كيف يتعامل Shiftly مع بياناتك',
   'Terms of service': 'شروط الاستخدام',
   'Rules for using Shiftly': 'قواعد وضوابط استخدام Shiftly',
+  'By continuing, you agree to our': 'بالمتابعة فإنك توافق على',
+  'and': 'و',
 };

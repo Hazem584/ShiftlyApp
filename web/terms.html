@@ -1,26 +1,32 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl"
+  data-title-ar="شروط الاستخدام — Shiftly"
+  data-title-en="Terms of Service — Shiftly">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>شروط الاستخدام — Shiftly Terms of Service</title>
+  <title>شروط الاستخدام — Shiftly</title>
   <link rel="icon" type="image/png" href="/favicon.png">
   <link rel="stylesheet" href="/site.css">
+  <script src="/site-i18n.js" defer></script>
 </head>
-<body>
+<body data-lang="ar">
   <div class="container">
     <header>
       <a class="brand" href="/welcome"><span class="brand-badge">S</span>Shiftly</a>
       <nav>
-        <a href="/welcome">الرئيسية</a>
-        <a href="/privacy">الخصوصية</a>
-        <a href="/delete-account">حذف الحساب</a>
-        <a class="btn" href="/">افتح التطبيق</a>
+        <a href="/welcome"><span class="lang-ar">الرئيسية</span><span class="lang-en">Home</span></a>
+        <a href="/welcome#features"><span class="lang-ar">المميزات</span><span class="lang-en">Features</span></a>
+        <a href="/privacy"><span class="lang-ar">سياسة الخصوصية</span><span class="lang-en">Privacy Policy</span></a>
+        <a class="active" href="/terms"><span class="lang-ar">شروط الاستخدام</span><span class="lang-en">Terms of Service</span></a>
+        <a href="/delete-account"><span class="lang-ar">حذف الحساب</span><span class="lang-en">Delete Account</span></a>
+        <button id="lang-toggle" type="button" class="lang-btn">English</button>
+        <a class="btn" href="/"><span class="lang-ar">افتح التطبيق</span><span class="lang-en">Open App</span></a>
       </nav>
     </header>
 
-    <article class="legal-card">
-      <h1>شروط الاستخدام (Terms of Service)</h1>
+    <article class="legal-card lang-ar">
+      <h1>شروط الاستخدام</h1>
       <p>آخر تحديث: ديسمبر 2026 — باستخدامك لتطبيق أو موقع Shiftly فإنك توافق على الشروط التالية:</p>
 
       <h2>1. استخدام الخدمة</h2>
@@ -31,13 +37,30 @@
 
       <h2>3. توفر الخدمة والإنهاء</h2>
       <p>نبذل أقصى جهد لضمان استمرارية الخدمة على مدار الساعة، مع إمكانية إجراء صيانة دورية. يحق للمستخدم حذف حسابه في أي وقت من داخل التطبيق.</p>
-
-      <hr style="border-color: var(--border); margin: 28px 0;">
-      <div dir="ltr" style="text-align: left;">
-        <h1>Terms of Service (English Summary)</h1>
-        <p>Shiftly provides workforce scheduling, attendance tracking, payroll calculation, and team communication tools. Users agree not to spoof location data or abuse workspace permissions. Workspace managers are responsible for configuring compliant local labor, holiday, and payroll policies. Accounts may be deleted by the user at any time via the in-app deletion option.</p>
-      </div>
     </article>
+
+    <article class="legal-card lang-en">
+      <h1>Terms of Service</h1>
+      <p>Last updated: December 2026 — By using the Shiftly app or website, you agree to the following terms:</p>
+
+      <h2>1. Acceptable Use</h2>
+      <p>Shiftly is built for workplace team management, attendance tracking, and payroll operations. Users must use their own personal account and must not spoof GPS location data or abuse workspace permissions.</p>
+
+      <h2>2. Workspace Manager Responsibility</h2>
+      <p>Workspace managers are responsible for configuring compliant attendance, holiday, payroll, and document policies for their company and obtaining required employee consents under local labor laws.</p>
+
+      <h2>3. Availability &amp; Termination</h2>
+      <p>We strive for continuous service availability alongside scheduled maintenance. Users may permanently delete their account at any time directly inside the app.</p>
+    </article>
+
+    <footer>
+      <span>© 2026 Shiftly — Workforce Management</span>
+      <nav>
+        <a href="/privacy"><span class="lang-ar">سياسة الخصوصية</span><span class="lang-en">Privacy Policy</span></a>
+        <a href="/terms"><span class="lang-ar">شروط الاستخدام</span><span class="lang-en">Terms of Service</span></a>
+        <a href="/delete-account"><span class="lang-ar">حذف الحساب</span><span class="lang-en">Delete Account</span></a>
+      </nav>
+    </footer>
   </div>
 </body>
 </html>
