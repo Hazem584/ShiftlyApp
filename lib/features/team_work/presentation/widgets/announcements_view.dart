@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shiftly/core/localization/app_localizations.dart';
+import 'package:shiftly/core/network/short_ttl_cache.dart';
 import 'package:shiftly/features/communication/presentation/announcement_detail_screen.dart';
 import 'package:shiftly/features/communication/presentation/communication_actions.dart';
 import 'package:shiftly/features/communication/presentation/communication_appearance.dart';
@@ -97,7 +98,10 @@ class _AnnouncementsViewState extends State<AnnouncementsView> {
                     archive: _archive,
                     unread: _unread,
                     timezone: widget.timezone,
-                    onRefresh: widget.cubit.load,
+                    onRefresh: () {
+                      ShortTtlCache.clearAll();
+                      return widget.cubit.load();
+                    },
                     onLoadMore: () => widget.cubit.load(more: true),
                     onFilterArchive: _filter,
                     onToggleUnread: (v) => setState(() => _unread = v),

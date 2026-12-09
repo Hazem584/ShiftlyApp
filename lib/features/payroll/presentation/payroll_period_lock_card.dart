@@ -26,6 +26,9 @@ class _PayrollPeriodLockCardState extends State<PayrollPeriodLockCard> {
   @override
   void initState() { super.initState(); _load(); }
 
+  @override
+  void didUpdateWidget(covariant PayrollPeriodLockCard oldWidget) { super.didUpdateWidget(oldWidget); if (oldWidget.workspaceId != widget.workspaceId) _load(); }
+
   Future<void> _load() async {
     final repo = _repo;
     if (repo == null) return;

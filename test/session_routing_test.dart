@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -10,90 +8,19 @@ import 'package:shiftly/core/services/toast_service.dart';
 import 'package:shiftly/core/session/session_coordinator.dart';
 import 'package:shiftly/core/storage/active_workspace_storage.dart';
 import 'package:shiftly/features/attendance/presentation/widgets/employee_leave_requests_panel.dart';
-import 'package:shiftly/features/auth/domain/entities/auth_session.dart';
 import 'package:shiftly/features/auth/domain/entities/current_user.dart';
-import 'package:shiftly/features/auth/domain/repositories/authentication_repository.dart';
-import 'package:shiftly/features/auth/domain/repositories/authentication_service.dart';
-import 'package:shiftly/features/chat/data/mock_chat_repository.dart';
-import 'package:shiftly/features/chat/domain/entities/chat_models.dart';
 import 'package:shiftly/features/chat/presentation/cubit/chat_groups_cubit.dart';
 import 'package:shiftly/features/dashboard/data/mock_dashboard_repository.dart';
 import 'package:shiftly/features/employee_experience/presentation/employee_schedule_view.dart';
 import 'package:shiftly/features/employees/data/mock_employee_repository.dart';
-import 'package:shiftly/features/invitations/domain/repositories/invitation_repository.dart';
 import 'package:shiftly/features/notifications/data/mock_notification_repository.dart';
-import 'package:shiftly/features/team_work/domain/team_work_models.dart';
 import 'package:shiftly/features/team_work/domain/team_work_repository.dart';
-import 'package:shiftly/features/workspaces/domain/repositories/workspace_repository.dart';
 
-class _RoutingTeamWork implements TeamWorkRepository {
-  String kind = 'SHIFT';
-
-  @override
-  Future<WorkPage<WorkTask>> tasks(String workspaceId) async => WorkPage([
-    WorkTask.fromJson({
-      'id': 'task',
-      'kind': kind,
-      'name': 'Sam',
-      'createdAt': '2026-10-11T08:00:00Z',
-    }),
-  ], 1);
-
-  @override
-  Future<WorkPage<CorrectionRequest>> corrections(
-    String workspaceId, {
-    int page = 1,
-    String? status,
-  }) async => const WorkPage([], 0);
-
-  @override
-  Future<WorkPage<TeamAnnouncement>> announcements(
-    String workspaceId, {
-    int page = 1,
-    bool pendingOnly = false,
-  }) async => const WorkPage([], 0);
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
-}
-
-class _RoutingAuth implements AuthenticationService {
-  _RoutingAuth() : session = const AuthSession(accessToken: 'token');
-
-  AuthSession? session;
-  final events = StreamController<AuthenticationEvent>.broadcast();
-
-  @override
-  Stream<AuthenticationEvent> get authStateChanges => events.stream;
-  @override
-  AuthSession? get currentSession => session;
-  @override
-  Future<AuthSession?> refreshSession() async => session;
-  @override
-  Future<void> signOut() async => session = null;
-  @override
-  Future<AuthenticationResult> signIn({
-    required String email,
-    required String password,
-  }) async => AuthenticationResult(session: session);
-  @override
-  Future<AuthenticationResult> signUp({
-    required String email,
-    required String password,
-  }) async => AuthenticationResult(session: session);
-  @override
-  Future<void> resendSignUpVerification({required String email}) async {}
-}
-
-class _RoutingRepository implements AuthenticationRepository {
-  _RoutingRepository(this.user);
-  CurrentUser user;
-
-  @override
-  Future<void> bootstrapProfile({String? fullName, String? phone}) async {}
-  @override
-  Future<CurrentUser> loadCurrentUser() async => user;
-}
+import 'support/accepting_invitations.dart';
+import 'support/routing_auth.dart';
+import 'support/routing_chat.dart';
+import 'support/routing_repository.dart';
+import 'support/routing_team_work.dart';
 
 CurrentUser _routingUser(WorkspaceRole role) => CurrentUser(
   id: '4f6c53d3-8518-44d8-813e-b915cc93d203',
@@ -114,18 +41,18 @@ CurrentUser _routingUser(WorkspaceRole role) => CurrentUser(
   ],
 );
 
-Future<_RoutingAuth> _pumpRole(WidgetTester tester, WorkspaceRole role) async {
-  final auth = _RoutingAuth();
+Future<RoutingAuth> _pumpRole(WidgetTester tester, WorkspaceRole role) async {
+  final auth = RoutingAuth();
   final coordinator = SessionCoordinator(
     auth,
-    _RoutingRepository(_routingUser(role)),
+    RoutingRepository(_routingUser(role)),
     MemoryActiveWorkspaceStorage(),
   );
   await coordinator.initialize();
   await tester.pumpWidget(
     ShiftlyApp.preview(
       sessionCoordinator: coordinator,
-      chatRepository: _RoutingChat(),
+      chatRepository: RoutingChat(),
       notificationRepository: MockNotificationRepository(),
       dashboardRepository: MockDashboardRepository(
         employeeRepository: MockEmployeeRepository(delay: Duration.zero),
@@ -140,14 +67,14 @@ Future<_RoutingAuth> _pumpRole(WidgetTester tester, WorkspaceRole role) async {
   return auth;
 }
 
-Future<(_RoutingAuth, _AcceptingInvitations)> _pumpNoWorkspace(
+Future<(RoutingAuth, AcceptingInvitations)> _pumpNoWorkspace(
   WidgetTester tester,
 ) async {
-  final auth = _RoutingAuth();
-  final invitations = _AcceptingInvitations();
+  final auth = RoutingAuth();
+  final invitations = AcceptingInvitations();
   final coordinator = SessionCoordinator(
     auth,
-    _RoutingRepository(
+    RoutingRepository(
       CurrentUser(
         id: 'profile',
         createdAt: DateTime.utc(2026),
@@ -222,10 +149,10 @@ void main() {
   testWidgets(
     'an existing employee can accept another workspace and switch back',
     (tester) async {
-      final auth = _RoutingAuth();
+      final auth = RoutingAuth();
       final original = _routingUser(WorkspaceRole.employee);
-      final repository = _RoutingRepository(original);
-      final invitations = _AcceptingInvitations();
+      final repository = RoutingRepository(original);
+      final invitations = AcceptingInvitations();
       invitations.onAccepted = () {
         repository.user = CurrentUser(
           id: original.id,
@@ -347,14 +274,14 @@ void main() {
   testWidgets(
     'manager task links open visible shifts and attendance branches',
     (tester) async {
-      final repository = _RoutingTeamWork();
+      final repository = RoutingTeamWork();
       getIt.registerSingleton<TeamWorkRepository>(repository);
       addTearDown(() => getIt.unregister<TeamWorkRepository>());
       await _pumpRole(tester, WorkspaceRole.manager);
       final router = GoRouter.of(
         tester.element(find.byKey(const Key('manager-bottom-navigation'))),
       );
-      for (final kind in ['SHIFT', 'OPEN', 'LATE']) {
+      for (final kind in ['SHIFT', 'OPEN', 'LATE', 'ABSENT']) {
         repository.kind = kind;
         router.push('/team-work?tab=tasks');
         await tester.pumpAndSettle();
@@ -366,12 +293,41 @@ void main() {
         );
         expect(
           router.routeInformationProvider.value.uri.path,
-          kind == 'SHIFT' ? '/dashboard/shifts' : '/employees',
+          kind == 'SHIFT' ? '/dashboard/shifts' : '/work',
         );
+        if (kind != 'SHIFT') {
+          expect(
+            router.routeInformationProvider.value.uri.queryParameters['tab'],
+            'attendance',
+          );
+          expect(find.text('Your team'), findsNothing);
+        }
         expect(tester.takeException(), isNull);
       }
     },
   );
+
+  testWidgets('back from the absence shortcut returns to Action inbox', (
+    tester,
+  ) async {
+    final repository = RoutingTeamWork()..kind = 'ABSENT';
+    getIt.registerSingleton<TeamWorkRepository>(repository);
+    addTearDown(() => getIt.unregister<TeamWorkRepository>());
+    await _pumpRole(tester, WorkspaceRole.manager);
+    await tester.tap(find.byKey(const Key('nav-2')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('work-destination-tasks')));
+    await tester.pumpAndSettle();
+    final shortcut = find.text('View attendance and shifts');
+    await tester.ensureVisible(shortcut);
+    await tester.tap(shortcut);
+    await tester.pumpAndSettle();
+    expect(find.text('Team records'), findsOneWidget);
+    expect(find.text('Your team'), findsNothing);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.text('Action inbox'), findsOneWidget);
+  });
 
   testWidgets(
     'work sections render a single back button and keep inbox links',
@@ -382,7 +338,7 @@ void main() {
       addTearDown(tester.view.resetDevicePixelRatio);
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetPadding);
-      getIt.registerSingleton<TeamWorkRepository>(_RoutingTeamWork());
+      getIt.registerSingleton<TeamWorkRepository>(RoutingTeamWork());
       addTearDown(() => getIt.unregister<TeamWorkRepository>());
       await _pumpRole(tester, WorkspaceRole.manager);
       await tester.tap(find.byKey(const Key('nav-2')));
@@ -608,91 +564,6 @@ void main() {
       expect(router.canPop(), isFalse);
     },
   );
-}
-
-class _RoutingChat extends MockChatRepository {
-  ChatGroup _group(String workspaceId) => ChatGroup(
-    id: '33333333-3333-4333-8333-333333333333',
-    workspaceId: workspaceId,
-    name: 'Operations team',
-    memberCount: 2,
-    unreadCount: 0,
-    createdAt: DateTime.utc(2026),
-    updatedAt: DateTime.utc(2026),
-  );
-  @override
-  Future<List<ChatGroup>> listGroups(String workspaceId) async => [
-    _group(workspaceId),
-  ];
-  @override
-  Future<ChatGroup> getGroup(String workspaceId, String groupId) async =>
-      _group(workspaceId);
-}
-
-class _AcceptingInvitations implements InvitationRepository {
-  String? acceptedId;
-  String? declinedId;
-  bool declined = false;
-  @override
-  Future<WorkspaceRecord> acceptInvitationById(String invitationId) {
-    acceptedId = invitationId;
-    return acceptInvitation('unused');
-  }
-
-  @override
-  Future<void> declineInvitation(String invitationId) async {
-    declinedId = invitationId;
-    declined = true;
-  }
-
-  String? acceptedToken;
-  VoidCallback? onAccepted;
-
-  @override
-  Future<WorkspaceRecord> acceptInvitation(String inviteToken) async {
-    acceptedToken = inviteToken;
-    onAccepted?.call();
-    return const WorkspaceRecord(
-      id: 'accepted-workspace',
-      name: 'Accepted workspace',
-      code: 'ACCEPTED',
-      timezone: 'Africa/Cairo',
-      role: WorkspaceAccessRole.employee,
-      status: WorkspaceAccessStatus.active,
-    );
-  }
-
-  @override
-  Future<WorkspaceInvitation> createInvitation({
-    required String workspaceId,
-    required String email,
-    String? jobTitle,
-  }) => throw UnimplementedError();
-
-  @override
-  Future<List<WorkspaceInvitation>> listMyInvitations() async => declined
-      ? const []
-      : const [
-          WorkspaceInvitation(
-            id: 'invitation-id',
-            workspaceId: 'accepted-workspace',
-            status: InvitationStatus.pending,
-            workspace: WorkspaceRecord(
-              id: 'accepted-workspace',
-              name: 'Accepted workspace',
-              code: 'ACCEPTED',
-              timezone: 'Africa/Cairo',
-              role: WorkspaceAccessRole.employee,
-              status: WorkspaceAccessStatus.invited,
-            ),
-          ),
-        ];
-
-  @override
-  Future<List<WorkspaceInvitation>> listWorkspaceInvitations({
-    required String workspaceId,
-    InvitationStatus? status,
-  }) => throw UnimplementedError();
 }
 
 Future<void> _openEmployeeWorkspaceSwitcher(WidgetTester tester) async {

@@ -48,6 +48,18 @@ Future<bool> enqueueOfflineClockInIfNetworkError({
   return true;
 }
 
+Future<void> clearRejectedOfflinePunchesForScope(
+  FeatureSessionScope scope, {
+  OfflinePunchStore? queue,
+}) async {
+  final store =
+      queue ??
+      (getIt.isRegistered<OfflinePunchStore>()
+          ? getIt<OfflinePunchStore>()
+          : null);
+  if (store != null) await store.clearRejected(scope.userId, scope.workspaceId);
+}
+
 Future<bool> enqueueOfflineClockOutIfNetworkError({
   required Object error,
   required FeatureSessionScope scope,

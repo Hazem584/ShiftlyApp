@@ -36,13 +36,22 @@ class OfflinePunchQueueBanner extends StatelessWidget {
                 child: Text(context.tr('Sync now')),
               ),
             ],
-            if (state.offlineRejected > 0)
+            if (state.offlineRejected > 0) ...[
               Text(
                 context.tr(
                   'An offline punch was rejected. Request an attendance correction.',
                 ),
                 style: TextStyle(color: colors.onSurface),
               ),
+              TextButton(
+                onPressed: state.refreshing
+                    ? null
+                    : () => context
+                        .read<FlexibleAttendanceCubit>()
+                        .dismissRejectedOfflinePunches(),
+                child: Text(context.tr('Dismiss')),
+              ),
+            ],
           ],
         ),
       ),

@@ -85,9 +85,13 @@ class _WorkspaceQuickInviteSheetState extends State<WorkspaceQuickInviteSheet> {
   }
 
   Future<void> _shareGeneric() async {
-    await SharePlus.instance.share(
-      ShareParams(text: _shareMessage(context)),
-    );
+    try {
+      await SharePlus.instance.share(
+        ShareParams(text: _shareMessage(context)),
+      );
+    } catch (_) {
+      if (mounted) await _copy(_joinUrl, 'Invite link copied');
+    }
   }
 
   Future<void> _rotateCode() async {

@@ -36,10 +36,14 @@ class _BulkImportDialogState extends State<_BulkImportDialog> {
     const group = XTypeGroup(label: 'Excel', extensions: ['xlsx']);
     final file = await openFile(acceptedTypeGroups: [group]);
     if (file == null || !mounted) return;
-    final bytes = await file.readAsBytes();
-    final parsed = parseEmployeesExcelBytes(bytes);
-    if (!mounted) return;
-    setState(() => (_fileName = file.name, _rows = parsed));
+    try {
+      final bytes = await file.readAsBytes();
+      final parsed = parseEmployeesExcelBytes(bytes);
+      if (!mounted) return;
+      setState(() => (_fileName = file.name, _rows = parsed));
+    } catch (_) {
+      if (mounted) ToastService.error(context, message: context.tr('Could not read Excel file'));
+    }
   }
 
   Future<void> _submit() async {
@@ -70,7 +74,7 @@ class _BulkImportDialogState extends State<_BulkImportDialog> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(context.tr('Upload an .xlsx sheet with Email, Job title, and Salary columns.')),
+        Text(context.tr('Upload an .xlsx sheet with Email and Job title columns.')),
         const SizedBox(height: 12),
         OutlinedButton.icon(
           onPressed: _busy ? null : _pickExcel,

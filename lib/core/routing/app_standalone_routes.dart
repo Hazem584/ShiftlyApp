@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shiftly/core/di/service_locator.dart';
+import 'package:shiftly/core/routing/app_routes.dart';
 import 'package:shiftly/core/session/session_coordinator.dart';
 import 'package:shiftly/features/device_sessions/presentation/device_sessions_screen.dart';
 import 'package:shiftly/features/profile/domain/repositories/profile_image_picker.dart';
@@ -42,7 +43,7 @@ List<RouteBase> buildStandaloneAppRoutes(
         ? '/employees?tab=calendar'
         : state.uri.queryParameters['tab'] == 'leaveRequests'
         ? '/employees?tab=leaveRequests'
-        : '/employees?tab=attendance',
+        : AppRoutes.teamRecords,
   ),
   GoRoute(
     path: '/attendance/reports',

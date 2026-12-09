@@ -49,7 +49,14 @@ class SupportInboxList extends StatelessWidget {
             child: Text(context.tr('No support reports yet.')),
           ),
         for (final ticket in tickets)
-          SupportTicketCard(ticket: ticket, onTap: () => onOpenTicket(ticket)),
+          Padding(
+            padding: const EdgeInsets.only(top: 12),
+            child: SupportTicketCard(
+              key: ValueKey('support-ticket-${ticket.id}'),
+              ticket: ticket,
+              onTap: () => onOpenTicket(ticket),
+            ),
+          ),
         if (hasNext)
           TextButton(
             onPressed: loading ? null : onLoadMore,

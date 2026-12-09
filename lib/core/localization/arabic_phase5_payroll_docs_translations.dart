@@ -9,8 +9,9 @@ const arabicPhase5PayrollDocsTranslations = <String, String>{
   'No file selected': 'لم يتم اختيار ملف',
   'Document file uploaded': 'تم رفع ملف المستند بنجاح',
   'Import employees from Excel': 'استيراد موظفين من شيت Excel',
-  'Upload an .xlsx sheet with Email, Job title, and Salary columns.':
-      'ارفع ملف .xlsx يحتوي على أعمدة البريد الإلكتروني والمسمى الوظيفي والراتب.',
+  'Upload an .xlsx sheet with Email and Job title columns.':
+      'ارفع ملف .xlsx يحتوي على عمودي البريد الإلكتروني والمسمى الوظيفي.',
+  'Could not read Excel file': 'تعذّر قراءة ملف Excel',
   'Choose Excel file (.xlsx)': 'اختر ملف Excel (.xlsx)',
   'Valid rows found': 'الصفوف الصالحة',
   'Send invitations': 'إرسال الدعوات',
@@ -24,4 +25,8 @@ const arabicPhase5PayrollDocsTranslations = <String, String>{
   'Verify & enable': 'تحقق وتفعيل',
   'Two-factor authentication enabled': 'تم تفعيل التحقق بخطوتين',
   'Two-factor authentication disabled': 'تم إيقاف التحقق بخطوتين',
+  'Two-factor verification': 'التحقق بخطوتين',
+  'Enter the 6-digit code from your authenticator app':
+      'أدخل الرمز المكون من 6 أرقام من تطبيق المصادقة',
+  'Verify': 'تحقق',
 };

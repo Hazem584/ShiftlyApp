@@ -152,7 +152,10 @@ class _ManagerPayrollEntriesScreenState
         initial: policy,
       ),
     );
-    if (saved == true && mounted) await _load();
+    if (saved == true && mounted) {
+      _invalidateReports();
+      await _load();
+    }
   }
 
   @override
@@ -214,7 +217,7 @@ class _ManagerPayrollEntriesScreenState
                 context.tr(_error!),
                 style: TextStyle(color: Theme.of(context).colorScheme.error),
               ),
-            if (!_loading && visible.isEmpty)
+            if (!_loading && _error == null && visible.isEmpty)
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 32),
                 child: Center(

@@ -15,6 +15,18 @@ class TotpTwoFactorService {
     }
   }
 
+  Future<bool> needsVerification() async {
+    final auth = _auth;
+    if (auth == null) return false;
+    try {
+      final aal = auth.mfa.getAuthenticatorAssuranceLevel();
+      return aal.currentLevel == AuthenticatorAssuranceLevels.aal1 &&
+          aal.nextLevel == AuthenticatorAssuranceLevels.aal2;
+    } catch (_) {
+      return false;
+    }
+  }
+
   Future<List<TotpFactorInfo>> listVerifiedFactors() async {
     final auth = _auth;
     if (auth == null) return const [];

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:shiftly/core/di/service_locator.dart';
 import 'package:shiftly/core/localization/app_localizations.dart';
+import 'package:shiftly/core/network/short_ttl_cache.dart';
 import 'package:shiftly/features/attendance/domain/repositories/attendance_repository.dart';
 import 'package:shiftly/features/attendance/domain/repositories/leave_request_repository.dart';
 import 'package:shiftly/features/attendance/presentation/refresh_attendance_views.dart';
@@ -49,6 +50,7 @@ class ManagerTasksView extends StatelessWidget {
           rejectionReason: note,
         );
       }
+      ShortTtlCache.clearAll();
     });
     if (saved && context.mounted) refreshAttendanceViews(context);
   }
@@ -79,6 +81,7 @@ class ManagerTasksView extends StatelessWidget {
       busy: busy,
       onDecision: (approve) => _review(context, task, approve),
       onCorrectionReviewed: () async {
+        ShortTtlCache.clearAll();
         await cubit.load();
         onReviewed();
       },

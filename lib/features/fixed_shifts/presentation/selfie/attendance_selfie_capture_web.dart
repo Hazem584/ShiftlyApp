@@ -15,7 +15,7 @@ const _frontCameraOverlayTemplate = r'''
   const host = document.createElement('div');
   host.style.cssText = 'position:fixed;inset:0;z-index:999999;background:rgba(10,14,26,0.94);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;color:#fff;font-family:Cairo,sans-serif;text-align:center;';
   host.innerHTML = `
-    <div dir="ltr" role="dialog" aria-modal="true" aria-label="__TITLE__" style="max-width:420px;width:100%;max-height:100%;overflow:auto;box-sizing:border-box;background:#161c2e;border-radius:20px;padding:18px;box-shadow:0 16px 40px rgba(0,0,0,0.5);">
+    <div dir="__DIR__" role="dialog" aria-modal="true" aria-label="__TITLE__" style="max-width:420px;width:100%;max-height:100%;overflow:auto;box-sizing:border-box;background:#161c2e;border-radius:20px;padding:18px;box-shadow:0 16px 40px rgba(0,0,0,0.5);">
       <div style="font-size:17px;font-weight:700;margin-bottom:6px;">__TITLE__</div>
       <div style="position:relative;width:100%;aspect-ratio:1/1;background:#000;border-radius:16px;overflow:hidden;margin-bottom:14px;">
         <video id="shiftly-selfie-video" autoplay playsinline muted style="width:100%;height:100%;object-fit:cover;transform:scaleX(-1);"></video>
@@ -25,7 +25,7 @@ const _frontCameraOverlayTemplate = r'''
         __INSTRUCTIONS__
       </div>
       <div style="display:flex;gap:10px;justify-content:center;">
-        <button id="shiftly-selfie-cancel" type="button" style="flex:1;padding:12px;border-radius:12px;border:1px solid #475569;background:transparent;color:#fff;font-family:inherit;font-size:14px;cursor:pointer;">Cancel</button>
+        <button id="shiftly-selfie-cancel" type="button" style="flex:1;padding:12px;border-radius:12px;border:1px solid #475569;background:transparent;color:#fff;font-family:inherit;font-size:14px;cursor:pointer;">__CANCEL__</button>
         <button id="shiftly-selfie-snap" type="button" disabled style="flex:2;padding:12px;border-radius:12px;border:none;background:#6ee7b7;color:#0f172a;font-family:inherit;font-weight:700;font-size:14px;cursor:pointer;">__BUTTON__</button>
       </div>
     </div>`;
@@ -40,11 +40,10 @@ const _frontCameraOverlayTemplate = r'''
   host.querySelector('#shiftly-selfie-cancel').onclick = () => cleanup('');
   try {
     const devices = navigator.mediaDevices;
-    if (!devices?.getSupportedConstraints().facingMode) throw new Error();
-    stream = await devices.getUserMedia({
-      video: { facingMode: { exact: 'user' }, width: { ideal: 640 }, height: { ideal: 640 } },
-      audio: false
-    });
+    if (!devices?.getUserMedia) throw new Error();
+    try {
+      stream = await devices.getUserMedia({ video: { facingMode: { ideal: 'user' }, width: { ideal: 640 }, height: { ideal: 640 } }, audio: false });
+    } catch (_) { stream = await devices.getUserMedia({ video: true, audio: false }); }
     if (closed) {
       stream.getTracks().forEach((track) => track.stop());
       return;
@@ -75,24 +74,18 @@ const _frontCameraOverlayTemplate = r'''
 
 final _frontCameraOverlayScript = _frontCameraOverlayTemplate
     .replaceAll('__TITLE__', attendanceSelfieTitle)
-    .replaceFirst(
-      '__INSTRUCTIONS__',
-      attendanceSelfieInstructions.replaceAll('\n', '<br/>'),
-    )
+    .replaceFirst('__INSTRUCTIONS__', attendanceSelfieInstructions.replaceAll('\n', '<br/>'))
     .replaceFirst('__BUTTON__', attendanceSelfieButtonLabel);
 
-Future<String?> showFrontCamera(BuildContext _) async {
+Future<String?> showFrontCamera(BuildContext context) async {
+  final isAr = Localizations.maybeLocaleOf(context)?.languageCode == 'ar';
+  final script = _frontCameraOverlayScript
+      .replaceFirst('__DIR__', isAr ? 'rtl' : 'ltr')
+      .replaceFirst('__CANCEL__', isAr ? 'إلغاء' : 'Cancel');
   try {
-    final promise =
-        _jsEval(_frontCameraOverlayScript.toJS) as JSPromise<JSString?>;
+    final promise = _jsEval(script.toJS) as JSPromise<JSString?>;
     final result = (await promise.toDart)?.toDart ?? '';
     if (result != '__ERROR__') return result.isEmpty ? null : result;
-  } catch (_) {
-    // An unsupported browser or denied permission makes capture unavailable.
-  }
-  throw const ApiException(
-    code: 'SELFIE_CAMERA_UNAVAILABLE',
-    message: 'Allow camera access and take a front-camera selfie to clock in.',
-    kind: FailureKind.validation,
-  );
+  } catch (_) {}
+  throw const ApiException(code: 'SELFIE_CAMERA_UNAVAILABLE', message: 'Allow camera access and take a front-camera selfie to clock in.', kind: FailureKind.validation);
 }

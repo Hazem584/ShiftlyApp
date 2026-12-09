@@ -15,6 +15,7 @@ import 'package:shiftly/features/chat/data/chat_realtime.dart';
 import 'package:shiftly/features/chat/data/mock_chat_repository.dart';
 import 'package:shiftly/features/chat/domain/repositories/chat_repository.dart';
 import 'package:shiftly/features/chat/presentation/cubit/chat_groups_cubit.dart';
+import 'package:shiftly/features/fixed_shifts/domain/repositories/offline_punch_store.dart';
 import 'package:shiftly/features/notifications/domain/repositories/push_device_repository.dart';
 import 'package:shiftly/features/notifications/domain/repositories/push_messaging.dart';
 import 'package:shiftly/features/notifications/domain/repositories/push_preference_store.dart';
@@ -74,6 +75,7 @@ void initializeCollaborationAndTasksComposition(
     breaks: c.shiftBreaks,
     reads: c.readSyncCubit.store,
     chat: registered<ChatCacheDatabase>(),
+    offlinePunches: registered<OfflinePunchStore>(),
   );
   c.breakAttendanceSubscription = c.flexibleAttendanceCubit.stream.listen((s) {
     final closed = s.current;

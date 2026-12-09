@@ -25,6 +25,9 @@ class _EmployeeDocumentsSectionState extends State<EmployeeDocumentsSection> {
   @override
   void initState() { super.initState(); _load(); }
 
+  @override
+  void didUpdateWidget(covariant EmployeeDocumentsSection oldWidget) { super.didUpdateWidget(oldWidget); if (oldWidget.workspaceId != widget.workspaceId || oldWidget.membershipId != widget.membershipId) _load(); }
+
   Future<void> _load() async {
     final repo = _repo;
     if (repo == null) { setState(() => _loading = false); return; }
@@ -45,13 +48,12 @@ class _EmployeeDocumentsSectionState extends State<EmployeeDocumentsSection> {
       final created = await repo.create(widget.workspaceId, widget.membershipId, type: res.type, title: res.title, documentNumber: res.documentNumber, expiresAt: res.expiresAt);
       if (res.file != null) {
         final f = res.file!;
-        await repo.uploadFile(widget.workspaceId, widget.membershipId, created.id, bytes: f.bytes, fileName: f.name, mimeType: f.mimeType);
+        try { await repo.uploadFile(widget.workspaceId, widget.membershipId, created.id, bytes: f.bytes, fileName: f.name, mimeType: f.mimeType); }
+        catch (e) { if (mounted) ToastService.error(context, message: ApiErrorParser.parse(e).message); await _load(); return; }
       }
       if (mounted) ToastService.success(context, message: 'Document added.');
       await _load();
-    } catch (e) {
-      if (mounted) ToastService.error(context, message: ApiErrorParser.parse(e).message);
-    }
+    } catch (e) { if (mounted) ToastService.error(context, message: ApiErrorParser.parse(e).message); }
   }
 
   @override
@@ -72,8 +74,7 @@ class _EmployeeDocumentsSectionState extends State<EmployeeDocumentsSection> {
             else for (final d in _docs) ListTile(
               contentPadding: EdgeInsets.zero,
               leading: Icon(Icons.description_outlined, color: _statusColor(context, d.expiryStatus)),
-              title: Text(d.title),
-              subtitle: Text(_subtitle(context, d)),
+              title: Text(d.title), subtitle: Text(_subtitle(context, d)),
               trailing: buildEmployeeDocumentTrailing(context, repo: _repo!, workspaceId: widget.workspaceId, membershipId: widget.membershipId, documentId: d.id, hasFile: d.hasFile, onChanged: _load),
             ),
           ],

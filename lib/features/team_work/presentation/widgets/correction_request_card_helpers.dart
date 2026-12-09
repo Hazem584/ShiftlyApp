@@ -15,6 +15,33 @@ String formatCorrectionRequestTime(
   locale: Localizations.localeOf(context).toString(),
 );
 
+String formatCorrectionTimeOnDay(
+  BuildContext context,
+  DateTime? value,
+  String timezone,
+  String day,
+) {
+  if (value == null) return '—';
+  return WorkspaceTime.dateKey(value, timezone) == day
+      ? WorkspaceTime.time(
+          value,
+          timezone,
+          locale: Localizations.localeOf(context).toString(),
+        )
+      : formatCorrectionRequestTime(context, value, timezone);
+}
+
+String formatCorrectionDuration(
+  BuildContext context,
+  Duration duration, {
+  required bool approved,
+}) => context.tr(
+  approved
+      ? 'Approved period: {hours}h {minutes}m'
+      : 'Requested period: {hours}h {minutes}m',
+  {'hours': '${duration.inHours}', 'minutes': '${duration.inMinutes % 60}'},
+);
+
 String correctionStatusLabel(String status) => switch (status) {
   'PENDING' => 'Pending review',
   'APPROVED' => 'Approved',

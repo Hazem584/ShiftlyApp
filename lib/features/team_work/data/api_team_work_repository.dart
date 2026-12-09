@@ -104,21 +104,26 @@ class ApiTeamWorkRepository
     String workspaceId,
     String taskId,
     String status,
-  ) => runTeamWorkRequest(
-    () => _dio.patch<Object?>(
-      '${_base(workspaceId)}/assigned-tasks/$taskId',
-      data: {'status': status},
-    ),
-  );
+  ) async {
+    await runTeamWorkRequest(
+      () => _dio.patch<Object?>(
+        '${_base(workspaceId)}/assigned-tasks/$taskId',
+        data: {'status': status},
+      ),
+    );
+    _tasksCache.clear();
+  }
   @override
   Future<void> remindAssignedTask(String workspaceId, String taskId) =>
       postWorkRequest('${_base(workspaceId)}/assigned-tasks/$taskId/remind');
 
   @override
-  Future<void> deleteAssignedTask(String workspaceId, String taskId) =>
-      runTeamWorkRequest(
-        () => _dio.delete<Object?>(
-          '${_base(workspaceId)}/assigned-tasks/$taskId',
-        ),
-      );
+  Future<void> deleteAssignedTask(String workspaceId, String taskId) async {
+    await runTeamWorkRequest(
+      () => _dio.delete<Object?>(
+        '${_base(workspaceId)}/assigned-tasks/$taskId',
+      ),
+    );
+    _tasksCache.clear();
+  }
 }

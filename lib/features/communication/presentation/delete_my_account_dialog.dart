@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:shiftly/core/error/api_error_parser.dart';
 import 'package:shiftly/core/localization/app_localizations.dart';
 import 'package:shiftly/features/profile/domain/entities/account_deletion_preview.dart';
 
@@ -40,7 +41,7 @@ class _DeleteMyAccountDialogState extends State<_DeleteMyAccountDialog> {
       await widget.onConfirm(_ctrl.text.trim());
       if (mounted) Navigator.of(context).pop(true);
     } catch (e) {
-      if (mounted) setState(() => (_busy = false, _error = e.toString()));
+      if (mounted) setState(() => (_busy = false, _error = ApiErrorParser.parse(e).message));
     }
   }
 

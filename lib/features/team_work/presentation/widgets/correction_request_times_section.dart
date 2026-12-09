@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:shiftly/core/localization/app_localizations.dart';
+import 'package:shiftly/core/utils/workspace_time.dart';
 import 'package:shiftly/features/team_work/domain/team_work_models.dart';
-import 'package:shiftly/features/team_work/presentation/widgets/correction_request_card_helpers.dart';
+
+import 'correction_request_card_helpers.dart';
 
 class CorrectionRequestTimesSection extends StatelessWidget {
   const CorrectionRequestTimesSection({
@@ -9,47 +11,88 @@ class CorrectionRequestTimesSection extends StatelessWidget {
     required this.request,
     required this.timezone,
   });
+
   final CorrectionRequest request;
   final String timezone;
 
   @override
-  Widget build(BuildContext context) {
-    String time(DateTime v) =>
-        formatCorrectionRequestTime(context, v, timezone);
-    final reqDiff = request.requestedOut.difference(request.requestedIn);
-    final labelStyle = Theme.of(context).textTheme.labelLarge;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(context.tr('Original times'), style: labelStyle),
-        Text(
-          request.originalIn == null || request.originalOut == null
-              ? context.tr('No attendance recorded')
-              : '${time(request.originalIn!)}\n${time(request.originalOut!)}',
-        ),
-        const SizedBox(height: 10),
-        Text(context.tr('Requested times'), style: labelStyle),
-        Text('${time(request.requestedIn)}\n${time(request.requestedOut)}'),
-        Text(
-          context.tr('Requested period: {hours}h {minutes}m', {
-            'hours': '${reqDiff.inHours}',
-            'minutes': '${reqDiff.inMinutes % 60}',
-          }),
-        ),
-        if (request.approvedIn != null && request.approvedOut != null) ...[
-          const SizedBox(height: 10),
-          Text(context.tr('Approved times'), style: labelStyle),
-          Text('${time(request.approvedIn!)}\n${time(request.approvedOut!)}'),
-          Text(
-            context.tr('Approved period: {hours}h {minutes}m', {
-              'hours':
-                  '${request.approvedOut!.difference(request.approvedIn!).inHours}',
-              'minutes':
-                  '${request.approvedOut!.difference(request.approvedIn!).inMinutes % 60}',
-            }),
-          ),
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) {
+      final sections = [
+        ('Original times', request.originalIn, request.originalOut, false),
+        ('Requested times', request.requestedIn, request.requestedOut, true),
+        if (request.approvedIn != null && request.approvedOut != null)
+          ('Approved times', request.approvedIn, request.approvedOut, true),
+      ];
+      const gap = 12.0;
+      final canCompare =
+          constraints.maxWidth >= 600 &&
+          MediaQuery.textScalerOf(context).scale(14) <= 21;
+      final width = canCompare
+          ? (constraints.maxWidth - gap * (sections.length - 1)) /
+                sections.length
+          : constraints.maxWidth;
+      return Wrap(
+        spacing: gap,
+        runSpacing: gap,
+        children: [
+          for (final (title, start, end, showDuration) in sections)
+            SizedBox(
+              width: width,
+              child: _timePanel(context, title, start, end, showDuration),
+            ),
         ],
-      ],
+      );
+    },
+  );
+
+  Widget _timePanel(
+    BuildContext context,
+    String label,
+    DateTime? start,
+    DateTime? end,
+    bool showDuration,
+  ) {
+    final theme = Theme.of(context);
+    final day =
+        request.operationalDate ??
+        WorkspaceTime.dateKey(request.requestedIn, timezone);
+    String display(DateTime? value) =>
+        formatCorrectionTimeOnDay(context, value, timezone, day);
+
+    final duration = start == null || end == null
+        ? null
+        : end.difference(start);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surfaceContainerHigh,
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          spacing: 6,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(context.tr(label), style: theme.textTheme.labelLarge),
+            if (start == null && end == null)
+              Text(context.tr('No attendance recorded'))
+            else ...[
+              Text('${context.tr('Clock in')} · ${display(start)}'),
+              Text('${context.tr('Clock out')} · ${display(end)}'),
+            ],
+            if (showDuration && duration != null)
+              Text(
+                formatCorrectionDuration(
+                  context,
+                  duration,
+                  approved: label == 'Approved times',
+                ),
+                style: theme.textTheme.bodySmall,
+              ),
+          ],
+        ),
+      ),
     );
   }
 }

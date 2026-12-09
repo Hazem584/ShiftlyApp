@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shiftly/core/localization/app_localizations.dart';
+import 'package:shiftly/core/routing/app_routes.dart';
 
 class ManagerActionLinks extends StatelessWidget {
   const ManagerActionLinks({super.key});
@@ -41,7 +42,11 @@ class ManagerActionLinks extends StatelessWidget {
                   horizontal: 8,
                   vertical: 10,
                 ),
-                onPressed: () => context.push('/work?tab=$tab'),
+                onPressed: () => context.push(
+                  tab == 'attendance'
+                      ? AppRoutes.teamRecords
+                      : '/work?tab=$tab',
+                ),
                 label: ConstrainedBox(
                   constraints: const BoxConstraints(minHeight: 28),
                   child: Row(

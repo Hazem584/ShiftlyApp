@@ -25,7 +25,8 @@ Future<PickedDocumentFile?> pickEmployeeDocumentFile() async {
   final picked = await openFile(acceptedTypeGroups: [group]);
   if (picked == null) return null;
   final bytes = await picked.readAsBytes();
-  return (bytes: bytes, name: picked.name, mimeType: picked.mimeType ?? _inferMime(picked.name));
+  final mime = picked.mimeType;
+  return (bytes: bytes, name: picked.name, mimeType: mime != null && mime.isNotEmpty ? mime : _inferMime(picked.name));
 }
 
 Future<void> attachEmployeeDocumentFile(
@@ -88,7 +89,12 @@ Widget buildEmployeeDocumentTrailing(
     ),
     IconButton(
       icon: const Icon(Icons.delete_outline, size: 20),
-      onPressed: () async { await repo.remove(workspaceId, membershipId, documentId); onChanged(); },
+      onPressed: () async {
+        try {
+          await repo.remove(workspaceId, membershipId, documentId);
+          if (context.mounted) onChanged();
+        } catch (e) { if (context.mounted) ToastService.error(context, message: ApiErrorParser.parse(e).message); }
+      },
     ),
   ],
 );

@@ -47,7 +47,11 @@ class SupportDetailBody extends StatelessWidget {
         context.tr('Replies'),
         style: Theme.of(context).textTheme.titleMedium,
       ),
-      for (final r in ticket.replies) SupportReplyCard(reply: r),
+      for (final r in ticket.replies)
+        Padding(
+          padding: const EdgeInsets.only(top: 12),
+          child: SupportReplyCard(reply: r),
+        ),
       if (error != null)
         Text(
           context.tr(error!),

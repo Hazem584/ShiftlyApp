@@ -53,7 +53,9 @@ Widget buildManagerTaskActions(
       TextButton.icon(
         onPressed: () => openAppRoute(
           GoRouter.of(context),
-          task.kind == 'SHIFT' ? AppRoutes.managerShifts : AppRoutes.attendance,
+          task.kind == 'SHIFT'
+              ? AppRoutes.managerShifts
+              : AppRoutes.teamRecords,
         ),
         icon: const Icon(Icons.open_in_new, size: 16),
         label: Text(context.tr('View attendance and shifts')),

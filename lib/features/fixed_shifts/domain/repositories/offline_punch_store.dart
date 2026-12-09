@@ -12,4 +12,6 @@ abstract interface class OfflinePunchStore {
   Future<String?> readSelfie(String id);
 
   Future<void> removeById(String id);
+  Future<void> clearRejected(String userId, String workspaceId);
+  Future<void> clearWorkspace(String userId, String workspaceId);
 }

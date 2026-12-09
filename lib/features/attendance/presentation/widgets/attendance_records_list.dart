@@ -22,28 +22,30 @@ class AttendanceRecordsList extends StatelessWidget {
   final Widget Function(AttendanceRecordApi record)? trailing;
 
   @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      Text(context.tr(title), style: Theme.of(context).textTheme.titleLarge),
-      const SizedBox(height: AppSpacing.s),
-      if (MediaQuery.sizeOf(context).width >= 900)
-        AttendanceRecordsDataTable(
-          records: records,
-          timezone: timezone,
-          onTap: onTap,
-          trailing: trailing,
-        )
-      else
-        for (final record in records) ...[
-          AttendanceRecordCard(
-            record: record,
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) => Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(context.tr(title), style: Theme.of(context).textTheme.titleLarge),
+        const SizedBox(height: AppSpacing.s),
+        if (constraints.maxWidth >= 680)
+          AttendanceRecordsDataTable(
+            records: records,
             timezone: timezone,
-            onTap: onTap == null ? null : () => onTap!(record),
-            trailing: trailing?.call(record),
-          ),
-          const SizedBox(height: 10),
-        ],
-    ],
+            onTap: onTap,
+            trailing: trailing,
+          )
+        else
+          for (final record in records) ...[
+            AttendanceRecordCard(
+              record: record,
+              timezone: timezone,
+              onTap: onTap == null ? null : () => onTap!(record),
+              trailing: trailing?.call(record),
+            ),
+            const SizedBox(height: 10),
+          ],
+      ],
+    ),
   );
 }

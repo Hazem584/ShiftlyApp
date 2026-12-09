@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shiftly/core/localization/app_localizations.dart';
+import 'package:shiftly/core/network/short_ttl_cache.dart';
 import 'package:shiftly/core/widgets/app_content_loading.dart';
 import 'package:shiftly/features/team_work/presentation/cubit/work_feed_cubit.dart';
 
@@ -19,7 +20,10 @@ class WorkFeedView<T> extends StatelessWidget {
       BlocBuilder<WorkFeedCubit<T>, WorkFeedState<T>>(
         bloc: cubit,
         builder: (context, state) => RefreshIndicator(
-          onRefresh: cubit.load,
+          onRefresh: () {
+            ShortTtlCache.clearAll();
+            return cubit.load();
+          },
           child: ListView(
             physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.all(16),

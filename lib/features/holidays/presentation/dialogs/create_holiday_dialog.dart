@@ -96,5 +96,5 @@ Future<CreateHolidayResult?> showCreateHolidayDialog(
         );
       },
     ),
-  );
+  ).whenComplete(nameCtrl.dispose);
 }

@@ -66,7 +66,7 @@ class AttendanceDailyStatusPanel extends StatelessWidget {
                     entry: entry,
                     timezone: timezone,
                   ),
-                const Divider(height: 24),
+                const SizedBox(height: 24),
               ],
             );
           },

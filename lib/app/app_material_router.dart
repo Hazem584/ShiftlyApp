@@ -13,6 +13,8 @@ import 'package:shiftly/core/monitoring/monitoring_gate.dart';
 import 'package:shiftly/core/platform/platform_gate.dart';
 import 'package:shiftly/core/security/biometric_lock_gate.dart';
 import 'package:shiftly/core/security/biometric_lock_service.dart';
+import 'package:shiftly/core/security/totp_two_factor_service.dart';
+import 'package:shiftly/core/security/two_factor_challenge_gate.dart';
 import 'package:shiftly/core/theme/app_theme.dart';
 import 'package:shiftly/core/theme/employee_appearance.dart';
 import 'package:shiftly/core/theme/theme_cubit.dart';
@@ -63,7 +65,14 @@ Widget buildShiftlyMaterialApp({
                 authentication: locator<AuthenticationService>(),
                 child: BiometricLockGate(
                   service: locator<BiometricLockService>(),
-                  child: content,
+                  authentication: locator<AuthenticationService>(),
+                  child: locator.isRegistered<TotpTwoFactorService>()
+                      ? TwoFactorChallengeGate(
+                          authentication: locator<AuthenticationService>(),
+                          service: locator<TotpTwoFactorService>(),
+                          child: content,
+                        )
+                      : content,
                 ),
               ),
             ),

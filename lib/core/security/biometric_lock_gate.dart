@@ -1,24 +1,29 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:shiftly/core/localization/app_localizations.dart';
 import 'package:shiftly/core/security/biometric_lock_service.dart';
+import 'package:shiftly/features/auth/domain/repositories/authentication_service.dart';
 
 class BiometricLockGate extends StatefulWidget {
   const BiometricLockGate({
     required this.service,
     required this.child,
+    this.authentication,
     super.key,
   });
 
   final BiometricLockService service;
+  final AuthenticationService? authentication;
   final Widget child;
 
   @override
   State<BiometricLockGate> createState() => _BiometricLockGateState();
 }
 
-class _BiometricLockGateState extends State<BiometricLockGate>
-    with WidgetsBindingObserver {
-  bool _locked = false;
+class _BiometricLockGateState extends State<BiometricLockGate> with WidgetsBindingObserver {
+  late bool _locked = !kIsWeb &&
+      widget.service.isEnabled() &&
+      (widget.authentication == null || widget.authentication!.currentSession != null);
   DateTime? _pausedAt;
 
   @override
@@ -35,8 +40,12 @@ class _BiometricLockGateState extends State<BiometricLockGate>
   }
 
   Future<void> _checkInitialLock() async {
-    if (!widget.service.isEnabled()) return;
-    if (!await widget.service.isSupported() || !mounted) return;
+    final signedIn = widget.authentication == null || widget.authentication!.currentSession != null;
+    if (kIsWeb || !widget.service.isEnabled() || !signedIn || !await widget.service.isSupported()) {
+      if (mounted && _locked) setState(() => _locked = false);
+      return;
+    }
+    if (!mounted) return;
     setState(() => _locked = true);
     await _unlock();
   }
@@ -48,16 +57,12 @@ class _BiometricLockGateState extends State<BiometricLockGate>
     } else if (state == AppLifecycleState.resumed && _pausedAt != null) {
       final elapsed = DateTime.now().difference(_pausedAt!);
       _pausedAt = null;
-      if (elapsed.inSeconds >= 30 && widget.service.isEnabled()) {
-        _checkInitialLock();
-      }
+      if (elapsed.inSeconds >= 30 && widget.service.isEnabled()) _checkInitialLock();
     }
   }
 
   Future<void> _unlock() async {
-    final ok = await widget.service.authenticate(
-      context.tr('Verify your identity to open Shiftly'),
-    );
+    final ok = await widget.service.authenticate(context.tr('Verify your identity to open Shiftly'));
     if (ok && mounted) setState(() => _locked = false);
   }
 

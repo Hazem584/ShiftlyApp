@@ -13,6 +13,7 @@ import 'package:shiftly/features/fixed_shifts/presentation/cubit/flexible_attend
 import 'package:shiftly/features/fixed_shifts/presentation/cubit/flexible_attendance_host.dart';
 import 'package:shiftly/features/fixed_shifts/presentation/cubit/flexible_attendance_loader.dart';
 import 'package:shiftly/features/fixed_shifts/presentation/cubit/flexible_clock_in_controller.dart';
+import 'package:shiftly/features/fixed_shifts/presentation/cubit/offline_punch_enqueue_helper.dart';
 
 class FlexibleAttendanceCubit extends Cubit<FlexibleAttendanceState>
     implements FlexibleAttendanceHost {
@@ -79,6 +80,13 @@ class FlexibleAttendanceCubit extends Cubit<FlexibleAttendanceState>
           }
         });
     return _loadInFlight = future;
+  }
+
+  Future<void> dismissRejectedOfflinePunches() async {
+    final current = _scope;
+    if (current == null) return;
+    await clearRejectedOfflinePunchesForScope(current);
+    await load();
   }
 
   Future<FixedShiftMutationResult> clockOut() => performFlexibleClockOut(this);
