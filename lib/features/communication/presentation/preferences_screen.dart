@@ -5,6 +5,7 @@ import 'biometric_lock_tile.dart';
 import 'communication_actions.dart';
 import 'communication_page.dart';
 import 'preference_editor_screen.dart';
+import 'two_factor_auth_tile.dart';
 
 class PreferencesScreen extends StatelessWidget {
   const PreferencesScreen({super.key});
@@ -38,6 +39,7 @@ class PreferencesScreen extends StatelessWidget {
           ),
         ),
         const BiometricLockTile(),
+        const TwoFactorAuthTile(),
       ],
     ),
   );

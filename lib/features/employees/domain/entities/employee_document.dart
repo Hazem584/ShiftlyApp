@@ -19,6 +19,9 @@ class EmployeeDocument {
     this.notes,
     this.daysUntilExpiry,
     this.employeeName,
+    this.fileName,
+    this.fileMimeType,
+    this.hasFile = false,
   });
 
   final String id;
@@ -32,6 +35,9 @@ class EmployeeDocument {
   final String? notes;
   final int? daysUntilExpiry;
   final String? employeeName;
+  final String? fileName;
+  final String? fileMimeType;
+  final bool hasFile;
 
   factory EmployeeDocument.fromJson(Map<String, Object?> json) =>
       EmployeeDocument(
@@ -46,5 +52,8 @@ class EmployeeDocument {
         notes: json['notes'] as String?,
         daysUntilExpiry: (json['daysUntilExpiry'] as num?)?.toInt(),
         employeeName: json['employeeName'] as String?,
+        fileName: json['fileName'] as String?,
+        fileMimeType: json['fileMimeType'] as String?,
+        hasFile: json['hasFile'] == true,
       );
 }

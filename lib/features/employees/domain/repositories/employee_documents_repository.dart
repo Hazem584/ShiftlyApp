@@ -26,4 +26,19 @@ abstract interface class EmployeeDocumentsRepository {
     String workspaceId, {
     int days = 30,
   });
+
+  Future<void> uploadFile(
+    String workspaceId,
+    String membershipId,
+    String documentId, {
+    required List<int> bytes,
+    required String fileName,
+    required String mimeType,
+  });
+
+  Future<String> getFileUrl(
+    String workspaceId,
+    String membershipId,
+    String documentId,
+  );
 }

@@ -12,6 +12,7 @@ import 'package:shiftly/features/payroll/domain/payroll_repository.dart';
 import 'package:shiftly/features/payroll/presentation/create_payroll_entry_dialog.dart';
 import 'package:shiftly/features/payroll/presentation/payroll_entries_data_table.dart';
 import 'package:shiftly/features/payroll/presentation/payroll_entry_tile.dart';
+import 'package:shiftly/features/payroll/presentation/payroll_period_lock_card.dart';
 import 'package:shiftly/features/payroll/presentation/payroll_policy_dialog.dart';
 import 'package:shiftly/features/reports/presentation/attendance_reports_cubit.dart';
 
@@ -187,6 +188,7 @@ class _ManagerPayrollEntriesScreenState
         child: ListView(
           padding: const EdgeInsets.fromLTRB(20, 12, 20, 96),
           children: [
+            PayrollPeriodLockCard(workspaceId: widget.workspaceId, onChanged: _load),
             Wrap(
               spacing: 8,
               runSpacing: 8,

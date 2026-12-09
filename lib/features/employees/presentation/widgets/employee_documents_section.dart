@@ -6,6 +6,7 @@ import 'package:shiftly/core/services/toast_service.dart';
 import 'package:shiftly/features/employees/domain/entities/employee_document.dart';
 import 'package:shiftly/features/employees/domain/repositories/employee_documents_repository.dart';
 import 'package:shiftly/features/employees/presentation/dialogs/add_employee_document_dialog.dart';
+import 'package:shiftly/features/employees/presentation/widgets/employee_document_file_actions.dart';
 
 class EmployeeDocumentsSection extends StatefulWidget {
   const EmployeeDocumentsSection({required this.workspaceId, required this.membershipId, super.key});
@@ -72,10 +73,7 @@ class _EmployeeDocumentsSectionState extends State<EmployeeDocumentsSection> {
               leading: Icon(Icons.description_outlined, color: _statusColor(context, d.expiryStatus)),
               title: Text(d.title),
               subtitle: Text(_subtitle(context, d)),
-              trailing: IconButton(
-                icon: const Icon(Icons.delete_outline, size: 20),
-                onPressed: () async { await _repo!.remove(widget.workspaceId, widget.membershipId, d.id); await _load(); },
-              ),
+              trailing: buildEmployeeDocumentTrailing(context, repo: _repo!, workspaceId: widget.workspaceId, membershipId: widget.membershipId, documentId: d.id, hasFile: d.hasFile, onChanged: _load),
             ),
           ],
         ),
