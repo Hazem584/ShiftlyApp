@@ -21,6 +21,8 @@ const arabicPhase5PayrollDocsTranslations = <String, String>{
   'Enable two-factor authentication': 'تفعيل التحقق بخطوتين',
   'Add this secret key in Google Authenticator or Authy, then enter the 6-digit code:':
       'أضف المفتاح السري في Google Authenticator أو Authy ثم أدخل الرمز المكون من 6 أرقام:',
+  'Scan the QR code or add this secret key in Google Authenticator / Authy, then enter the 6-digit code:':
+      'امسح رمز QR أو أضف المفتاح السري في Google Authenticator / Authy ثم أدخل الرمز المكون من 6 أرقام:',
   '6-digit verification code': 'رمز التحقق (6 أرقام)',
   'Verify & enable': 'تحقق وتفعيل',
   'Two-factor authentication enabled': 'تم تفعيل التحقق بخطوتين',

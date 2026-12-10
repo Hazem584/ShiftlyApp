@@ -37,19 +37,26 @@ class TotpTwoFactorService {
         .toList(growable: false);
   }
 
-  Future<({String factorId, String secret, String uri})> enrollTotp() async {
+  Future<({String factorId, String secret, String uri})> enrollTotp({String? accountLabel}) async {
     final auth = _auth;
     if (auth == null) throw StateError('Authentication service unavailable');
+    final existing = await auth.mfa.listFactors();
+    for (final f in existing.totp.where((f) => f.status == FactorStatus.unverified)) {
+      await auth.mfa.unenroll(f.id);
+    }
     final res = await auth.mfa.enroll(
       factorType: FactorType.totp,
-      issuer: 'Shiftly',
-      friendlyName: 'Shiftly Authenticator',
+      issuer: 'ShiftlyApp',
+      friendlyName: 'ShiftlyApp Authenticator',
     );
-    return (
-      factorId: res.id,
-      secret: res.totp?.secret ?? '',
-      uri: res.totp?.uri ?? '',
-    );
+    final secret = res.totp?.secret ?? '';
+    final label = (accountLabel?.trim().isNotEmpty == true)
+        ? accountLabel!.trim()
+        : (auth.currentUser?.email ?? 'Account');
+    final uri = secret.isNotEmpty
+        ? 'otpauth://totp/${Uri.encodeComponent('ShiftlyApp:$label')}?secret=$secret&issuer=ShiftlyApp'
+        : (res.totp?.uri ?? '');
+    return (factorId: res.id, secret: secret, uri: uri);
   }
 
   Future<void> verifyTotp({required String factorId, required String code}) async {
