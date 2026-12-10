@@ -4,7 +4,6 @@ import 'package:shiftly/core/localization/app_localizations.dart';
 import 'package:shiftly/features/dashboard/domain/repositories/dashboard_repository.dart';
 import 'package:shiftly/features/dashboard/presentation/cubit/dashboard_cubit.dart';
 import 'package:shiftly/features/dashboard/presentation/widgets/manager_dashboard_header.dart';
-import 'package:shiftly/features/departments/presentation/widgets/manager_departments_overview_card.dart';
 import 'package:shiftly/features/manager_experience/presentation/manager_attendance_overview.dart';
 import 'package:shiftly/features/manager_experience/presentation/manager_expiring_documents_card.dart';
 import 'package:shiftly/features/manager_experience/presentation/manager_punctuality_card.dart';
@@ -57,8 +56,6 @@ class ManagerDashboardContent extends StatelessWidget {
           if (scope != null && scope.workspaceId.isNotEmpty) ...[
             const SizedBox(height: 16),
             ManagerExpiringDocumentsCard(workspaceId: scope.workspaceId),
-            const SizedBox(height: 16),
-            ManagerDepartmentsOverviewCard(workspaceId: scope.workspaceId),
           ],
           const SizedBox(height: 28),
           ManagerReviewSummary(
