@@ -11,6 +11,8 @@ import 'package:shiftly/features/attendance/domain/repositories/attendance_calen
 import 'package:shiftly/features/attendance/domain/repositories/attendance_controls_repository.dart';
 import 'package:shiftly/features/attendance/domain/repositories/attendance_repository.dart';
 import 'package:shiftly/features/attendance/domain/repositories/leave_request_repository.dart';
+import 'package:shiftly/features/departments/data/api_departments_repository.dart';
+import 'package:shiftly/features/departments/domain/repositories/departments_repository.dart';
 import 'package:shiftly/features/employees/data/api_bulk_invitation_repository.dart';
 import 'package:shiftly/features/employees/data/api_workforce_repository.dart';
 import 'package:shiftly/features/employees/data/employee_documents_api_repository.dart';
@@ -27,6 +29,8 @@ import 'package:shiftly/features/payroll/data/api_payroll_period_repository.dart
 import 'package:shiftly/features/payroll/domain/payroll_period_repository.dart';
 import 'package:shiftly/features/profile/data/api_self_account_deletion_repository.dart';
 import 'package:shiftly/features/profile/domain/repositories/self_account_deletion_repository.dart';
+import 'package:shiftly/features/rbac/data/api_rbac_repository.dart';
+import 'package:shiftly/features/rbac/domain/repositories/rbac_repository.dart';
 import 'package:shiftly/features/shifts/data/api_shift_repository.dart';
 import 'package:shiftly/features/shifts/domain/repositories/shift_repository.dart';
 import 'package:shiftly/features/support/data/api_support_repository.dart';
@@ -74,6 +78,8 @@ void registerWorkforceProductionDependencies(GetIt t) {
     ..registerLazySingleton<PayrollPeriodRepository>(
       () => ApiPayrollPeriodRepository(t()),
     )
+    ..registerLazySingleton<RbacRepository>(() => ApiRbacRepository(t()))
+    ..registerLazySingleton<DepartmentsRepository>(() => ApiDepartmentsRepository(t()))
     ..registerLazySingleton<BulkInvitationRepository>(
       () => ApiBulkInvitationRepository(t()),
     )

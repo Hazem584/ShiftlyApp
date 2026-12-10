@@ -4,6 +4,8 @@ import 'arabic_phase2_offline_translations.dart';
 import 'arabic_phase3_holidays_docs_translations.dart';
 import 'arabic_phase4_security_audit_translations.dart';
 import 'arabic_phase5_payroll_docs_translations.dart';
+import 'arabic_phase6_rbac_translations.dart';
+import 'arabic_phase7_departments_translations.dart';
 import 'arabic_translations_section_1.dart';
 import 'arabic_translations_section_2.dart';
 import 'arabic_translations_section_3.dart';
@@ -23,5 +25,7 @@ const arabicTranslations = <String, String>{
   ...arabicPhase3HolidaysDocsTranslations,
   ...arabicPhase4SecurityAuditTranslations,
   ...arabicPhase5PayrollDocsTranslations,
+  ...arabicPhase6RbacTranslations,
+  ...arabicPhase7DepartmentsTranslations,
   ...arabicMissingUiTranslations,
 };

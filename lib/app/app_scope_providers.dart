@@ -1,12 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shiftly/app/app_composition.dart';
+import 'package:shiftly/core/di/service_locator.dart';
 import 'package:shiftly/core/offline/read_sync_cubit.dart';
 import 'package:shiftly/features/chat/data/chat_realtime.dart';
 import 'package:shiftly/features/chat/domain/repositories/chat_repository.dart';
 import 'package:shiftly/features/fixed_shifts/domain/repositories/fixed_shift_repository.dart';
 import 'package:shiftly/features/payroll/data/pdf_payslip_exporter.dart';
 import 'package:shiftly/features/payroll/domain/payroll_repository.dart';
+import 'package:shiftly/features/rbac/domain/repositories/rbac_repository.dart';
+import 'package:shiftly/features/rbac/presentation/cubit/rbac_access_cubit.dart';
+import 'package:shiftly/features/rbac/presentation/widgets/rbac_session_binder.dart';
 import 'package:shiftly/features/reports/data/attendance_report_exporter.dart';
 import 'package:shiftly/features/reports/data/native_report_file_delivery.dart';
 import 'package:shiftly/features/reports/domain/report_export.dart';
@@ -68,8 +72,15 @@ Widget buildAppScopeProviders({
         BlocProvider.value(value: composition.chatGroupsCubit),
         BlocProvider.value(value: composition.managerTemplatesCubit),
         BlocProvider.value(value: composition.flexibleAttendanceCubit),
+        BlocProvider<RbacAccessCubit>(
+          create: (_) => RbacAccessCubit(
+            getIt.isRegistered<RbacRepository>()
+                ? getIt<RbacRepository>()
+                : null,
+          ),
+        ),
       ],
-      child: child,
+      child: RbacSessionBinder(child: child),
     ),
   );
 }
