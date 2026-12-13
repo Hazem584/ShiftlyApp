@@ -55,7 +55,9 @@ Future<CreateHolidayResult?> showCreateHolidayDialog(
                       firstDate: DateTime(2020),
                       lastDate: DateTime(2100),
                     );
-                    if (picked != null) setState(() => selectedDate = picked);
+                    if (picked != null && ctx.mounted) {
+                      setState(() => selectedDate = picked);
+                    }
                   },
                 ),
                 SwitchListTile(

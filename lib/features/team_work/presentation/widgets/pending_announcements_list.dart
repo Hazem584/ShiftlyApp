@@ -48,6 +48,7 @@ class PendingAnnouncementsList extends StatelessWidget {
             ],
           ),
         ),
+      if (state.items.isNotEmpty) const SizedBox(height: 12),
       for (final item in state.items)
         PendingAnnouncementCard(
           announcement: item,

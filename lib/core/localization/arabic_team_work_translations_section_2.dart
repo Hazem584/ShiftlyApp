@@ -19,6 +19,13 @@ const arabicTranslationSection2 = <String, String>{
   'Request attendance correction': 'طلب تصحيح الحضور',
   'Your manager will review these times before they change.':
       'مديرك هيراجع الأوقات اللي طلبتها قبل ما سجل الحضور يتغيّر.',
+  'After shift: {duration}': 'بعد الشيفت: {duration}',
+  'Unused break: {duration}': 'البريك غير المستخدم: {duration}',
+  'Calculated overtime: {duration}': 'الأوفر تايم المحسوب: {duration}',
+  'Total overtime (minutes)': 'إجمالي الأوفر تايم بالدقايق',
+  'Leave blank to calculate automatically': 'سيبه فاضي للحساب تلقائيًا',
+  'Total overtime cannot exceed the attendance period.':
+      'إجمالي الأوفر تايم ما ينفعش يزيد عن مدة الحضور.',
   'Original times': 'الأوقات اللي متسجّلة',
   'Requested times': 'الأوقات اللي اتطلبت',
   'Requested clock in': 'وقت الحضور المطلوب',

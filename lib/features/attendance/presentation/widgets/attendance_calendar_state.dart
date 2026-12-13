@@ -52,7 +52,7 @@ class AttendanceCalendarStateView extends StatelessWidget {
               ],
               const SizedBox(height: AppSpacing.m),
               AttendanceMonthControls(month: data),
-              const SizedBox(height: AppSpacing.m),
+              const SizedBox(height: AppSpacing.l),
               AttendanceCalendarSelectedDay(
                 closed: data.control?.closed ?? false,
                 editable: editable,

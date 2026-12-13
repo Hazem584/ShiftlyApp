@@ -22,6 +22,7 @@ Future<void> submitAttendanceDayEdit({
   required DateTime start,
   required DateTime end,
   required String reason,
+  int? overtimeOverrideMinutes,
 }) async {
   final shift = entry.shift;
   final dateKey = WorkspaceTime.localDateKey(
@@ -42,6 +43,7 @@ Future<void> submitAttendanceDayEdit({
     await repository.recordAttendanceDay(
       workspaceId,
       employeeMembershipId: entry.employeeMembershipId,
+      overtimeOverrideMinutes: overtimeOverrideMinutes,
       attendanceId: entry.attendance?.id,
       assignmentId: shift?.assignmentId,
       extraAuthorizationId: shift?.extraAuthorizationId,

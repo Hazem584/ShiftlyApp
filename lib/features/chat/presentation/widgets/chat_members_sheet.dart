@@ -45,6 +45,7 @@ class ChatMembersSheet extends StatelessWidget {
                     if (state.mutating) const AppContentLoading(rows: 1),
                     for (final member in group.members)
                       Card(
+                        margin: const EdgeInsets.only(bottom: 12),
                         child: ListTile(
                           leading: CircleAvatar(
                             child: Text(

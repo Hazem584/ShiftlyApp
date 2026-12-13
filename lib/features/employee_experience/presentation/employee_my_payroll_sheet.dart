@@ -129,9 +129,10 @@ class _EmployeeMyPayrollSheet extends StatelessWidget {
                   FilledButton.icon(
                     key: const Key('employee-request-advance'),
                     onPressed: () {
-                      Navigator.pop(context);
+                      final navigator = Navigator.of(context);
+                      navigator.pop();
                       showDialog<void>(
-                        context: context,
+                        context: navigator.context,
                         builder: (_) => RequestAdvanceDialog(
                           workspaceId: workspaceId,
                           currency: c,
@@ -144,9 +145,10 @@ class _EmployeeMyPayrollSheet extends StatelessWidget {
                 if (workspaceId != null)
                   OutlinedButton.icon(
                     onPressed: () {
-                      Navigator.pop(context);
+                      final navigator = Navigator.of(context);
+                      navigator.pop();
                       showModalBottomSheet<void>(
-                        context: context,
+                        context: navigator.context,
                         isScrollControlled: true,
                         showDragHandle: true,
                         builder: (_) => EmployeePayrollHistorySheet(
@@ -165,8 +167,9 @@ class _EmployeeMyPayrollSheet extends StatelessWidget {
                       workspaceName: workspaceName,
                       employeeName: dashboard?.employee.fullName ?? 'Employee',
                       jobTitle: dashboard?.employee.jobTitle,
-                      periodLabel:
-                          dashboard?.date.substring(0, 7) ?? 'Current month',
+                      periodLabel: (dashboard?.date.length ?? 0) >= 7
+                          ? dashboard!.date.substring(0, 7)
+                          : 'Current month',
                       currency: c,
                       monthlySalary: summary.monthlySalary,
                       payrollWorkDays: summary.payrollWorkDays,

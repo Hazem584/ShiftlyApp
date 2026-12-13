@@ -26,6 +26,7 @@ abstract interface class TeamWorkRepository {
   Future<void> recordAttendanceDay(
     String workspaceId, {
     required String employeeMembershipId,
+    int? overtimeOverrideMinutes,
     String? attendanceId,
     String? assignmentId,
     String? extraAuthorizationId,

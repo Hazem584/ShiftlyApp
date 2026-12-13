@@ -11,6 +11,9 @@ AttendanceRecordApi parseAttendanceRecordApi(
   dayStatus: ApiModelParser.optionalString(json['dayStatus']),
   dayDecisionReason: ApiModelParser.optionalString(json['dayDecisionReason']),
   calculation: ApiModelParser.optionalMap(json['calculation']),
+  overtimeOverrideMinutes: ApiModelParser.optionalInteger(
+    json['overtimeOverrideMinutes'],
+  ),
   occurrenceKind: ApiModelParser.optionalString(json['occurrenceKind']),
   assignmentId: ApiModelParser.optionalString(json['assignmentId']),
   scheduleExceptionId: ApiModelParser.optionalString(

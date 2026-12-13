@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:shiftly/core/localization/app_localizations.dart';
 import 'package:shiftly/features/team_work/presentation/widgets/attendance_period_fields.dart';
 import 'package:shiftly/features/team_work/presentation/widgets/attendance_reason_dropdown.dart';
-import 'package:shiftly/features/team_work/presentation/widgets/manager_overtime_adjuster.dart';
 
 class EditAttendanceDayForm extends StatelessWidget {
   const EditAttendanceDayForm({
@@ -20,14 +19,13 @@ class EditAttendanceDayForm extends StatelessWidget {
     required this.onKindChanged,
     required this.onStartChanged,
     required this.onEndChanged,
-    this.scheduledStart,
-    this.scheduledEnd,
+    required this.overtime,
   });
   final GlobalKey<FormState> formKey;
   final String employeeName, kind, timezone;
   final bool manager, busy;
   final DateTime start, end;
-  final DateTime? scheduledStart, scheduledEnd;
+  final Widget overtime;
   final TextEditingController reasonController;
   final String? error;
   final ValueChanged<String> onKindChanged;
@@ -66,16 +64,8 @@ class EditAttendanceDayForm extends StatelessWidget {
             onStart: onStartChanged,
             onEnd: onEndChanged,
           ),
-          if (manager)
-            ManagerOvertimeAdjuster(
-              start: start,
-              end: end,
-              scheduledStart: scheduledStart,
-              scheduledEnd: scheduledEnd,
-              busy: busy,
-              onEndChanged: onEndChanged,
-            )
-          else ...[
+          overtime,
+          if (!manager) ...[
             Text(
               context.tr(
                 'Overtime is calculated from the approved times and your break policy.',

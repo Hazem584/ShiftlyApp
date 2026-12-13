@@ -13,11 +13,13 @@ Widget buildFlexibleRecoveryCard(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       Text(context.tr('Clock-in outcome needs confirmation')),
+      const SizedBox(height: 6),
       Text(
         context.tr(
           'We could not confirm your clock-in. Connect and check its status before starting another shift.',
         ),
       ),
+      const SizedBox(height: 12),
       FilledButton(
         onPressed: state.submittingTemplateId != null
             ? null

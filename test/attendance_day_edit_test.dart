@@ -3,11 +3,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shiftly/features/attendance/domain/repositories/attendance_calendar_repository.dart';
 import 'package:shiftly/features/auth/domain/entities/current_user.dart';
 import 'package:shiftly/features/shifts/domain/repositories/shift_repository.dart';
+import 'package:shiftly/features/team_work/domain/attendance_overtime_preview.dart';
 import 'package:shiftly/features/team_work/domain/team_work_repository.dart';
 import 'package:shiftly/features/team_work/presentation/dialogs/edit_attendance_day_dialog.dart';
 
 class DayRepository implements TeamWorkRepository {
   int requests = 0, direct = 0;
+  int? overtime;
   String? employee, assignment, date, submittedReason;
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -33,6 +35,7 @@ class DayRepository implements TeamWorkRepository {
   Future<void> recordAttendanceDay(
     String workspaceId, {
     required String employeeMembershipId,
+    int? overtimeOverrideMinutes,
     String? attendanceId,
     String? assignmentId,
     String? extraAuthorizationId,
@@ -44,6 +47,7 @@ class DayRepository implements TeamWorkRepository {
     required String reason,
   }) async {
     direct++;
+    overtime = overtimeOverrideMinutes;
     submittedReason = reason;
     employee = employeeMembershipId;
     assignment = assignmentId;
@@ -75,6 +79,23 @@ void main() {
     createdAt: start,
     updatedAt: start,
     employee: employee,
+  );
+  test(
+    'a full missed shift shows planned unused break and after-shift work',
+    () {
+      final preview = previewAttendanceOvertime(
+        AttendanceCalendarEntry(
+          employeeMembershipId: 'employee',
+          employee: employee,
+          status: CalendarAttendanceStatus.absent,
+          shift: shift,
+        ),
+        start,
+        end.add(const Duration(minutes: 30)),
+      );
+      expect(preview.unusedBreak, 60);
+      expect(preview.afterShift, 30);
+    },
   );
   for (final manager in [false, true]) {
     testWidgets(
@@ -115,7 +136,9 @@ void main() {
         const employeeReason = 'I attended this shift but forgot to clock in.';
         final reasonField = find.byType(TextFormField);
         if (manager) {
-          expect(reasonField, findsNothing);
+          final total = find.byKey(const Key('attendance-overtime-total'));
+          expect(total, findsOneWidget);
+          await tester.enterText(total, '45');
         } else {
           expect(reasonField, findsOneWidget);
           await tester.enterText(reasonField, employeeReason);
@@ -126,6 +149,7 @@ void main() {
         await tester.tap(find.byKey(const Key('save-attendance-day')));
         await tester.pumpAndSettle();
         expect(repository.direct, manager ? 1 : 0);
+        expect(repository.overtime, manager ? 45 : null);
         expect(repository.requests, manager ? 0 : 1);
         expect(repository.assignment, 'assignment');
         expect(repository.date, '2026-10-01');

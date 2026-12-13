@@ -76,6 +76,7 @@ class _AssignTeamTaskDialogState extends State<_AssignTeamTaskDialog> {
           ),
           const SizedBox(height: 8),
           DropdownButtonFormField<String>(
+            isExpanded: true,
             initialValue: _priority,
             decoration: InputDecoration(labelText: context.tr('Priority')),
             items: [
@@ -92,6 +93,7 @@ class _AssignTeamTaskDialogState extends State<_AssignTeamTaskDialog> {
             future: _employees,
             builder: (context, snap) => Wrap(
               spacing: 6,
+              runSpacing: 6,
               children: [
                 if (snap.connectionState == ConnectionState.waiting)
                   const CircularProgressIndicator()

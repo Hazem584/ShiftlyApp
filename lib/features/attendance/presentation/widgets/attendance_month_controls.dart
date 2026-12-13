@@ -38,6 +38,7 @@ class AttendanceMonthControls extends StatelessWidget {
       'minutes': '${m % 60}',
     });
     return Card(
+      margin: EdgeInsets.zero,
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(

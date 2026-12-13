@@ -17,6 +17,7 @@ class ManagerExpiringDocumentsCard extends StatefulWidget {
 class _ManagerExpiringDocumentsCardState
     extends State<ManagerExpiringDocumentsCard> {
   List<EmployeeDocument> _items = const [];
+  int _generation = 0;
 
   @override
   void initState() {
@@ -24,7 +25,17 @@ class _ManagerExpiringDocumentsCardState
     _load();
   }
 
+  @override
+  void didUpdateWidget(covariant ManagerExpiringDocumentsCard oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.workspaceId != widget.workspaceId) {
+      _items = const [];
+      _load();
+    }
+  }
+
   Future<void> _load() async {
+    final gen = ++_generation;
     if (widget.workspaceId.isEmpty ||
         !getIt.isRegistered<EmployeeDocumentsRepository>()) {
       return;
@@ -33,14 +44,16 @@ class _ManagerExpiringDocumentsCardState
       final list = await getIt<EmployeeDocumentsRepository>().listExpiring(
         widget.workspaceId,
       );
-      if (mounted) setState(() => _items = list);
+      if (mounted && gen == _generation) setState(() => _items = list);
     } catch (_) {}
   }
 
   @override
   Widget build(BuildContext context) {
     if (_items.isEmpty) return const SizedBox.shrink();
-    return Card(
+    return Padding(
+      padding: const EdgeInsets.only(top: 16),
+      child: Card(
       color: Colors.orange.withValues(alpha: 0.1),
       child: Padding(
         padding: const EdgeInsets.all(14),
@@ -71,6 +84,7 @@ class _ManagerExpiringDocumentsCardState
               ),
           ],
         ),
+      ),
       ),
     );
   }

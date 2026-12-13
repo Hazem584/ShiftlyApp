@@ -89,7 +89,9 @@ class _TemplateEditorDialogState extends State<ShiftTemplateEditorDialog> {
       context: context,
       initialTime: start ? _start : _end,
     );
-    if (value != null) setState(() => start ? _start = value : _end = value);
+    if (value != null && mounted) {
+      setState(() => start ? _start = value : _end = value);
+    }
   }
 
   Future<void> _save() async {

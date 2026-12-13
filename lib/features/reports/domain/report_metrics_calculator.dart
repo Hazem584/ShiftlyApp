@@ -66,7 +66,7 @@ ReportMetrics _approvedRecordMetrics(AttendanceRecordApi r) {
     workMinutes: work,
     extraMinutes: extra ? work : 0,
     excessMinutes: !extra && closed
-        ? r.netWorkedMinutes != null
+        ? r.netWorkedMinutes != null || r.overtimeOverrideMinutes != null
               ? r.overtimeMinutes
               : attendanceOvertimeMinutes(
                   clockIn: r.clockInAt,

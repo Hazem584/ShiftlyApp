@@ -32,7 +32,7 @@ class DeviceSessionsList extends StatelessWidget {
             padding: EdgeInsets.all(20),
             child: AppContentLoading(),
           ),
-        if (state.error != null)
+        if (state.error != null) ...[
           Card(
             child: Padding(
               padding: const EdgeInsets.all(16),
@@ -47,6 +47,8 @@ class DeviceSessionsList extends StatelessWidget {
               ),
             ),
           ),
+          const SizedBox(height: 12),
+        ],
         if (!state.loading && state.items.isEmpty && state.error == null)
           Padding(
             padding: const EdgeInsets.all(24),

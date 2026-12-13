@@ -25,7 +25,7 @@ class EmployeeAttendanceGate extends StatelessWidget {
     }
     final summary = AttendanceStatusSummary.fromState(
       state,
-      actionLocation: 'in My Shifts',
+      actionLocation: context.tr('in My Shifts'),
     );
     final recovery = state.recovery;
     final exceptions = state.eligibility?.dayExceptions ?? const [];

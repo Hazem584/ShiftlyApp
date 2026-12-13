@@ -24,6 +24,7 @@ Widget buildLeaveRequestFormFields({
   children: [
     DropdownButtonFormField<LeaveRequestType>(
       key: const Key('leave-type'),
+      isExpanded: true,
       initialValue: type,
       decoration: InputDecoration(labelText: context.tr('Leave type')),
       items: LeaveRequestType.values

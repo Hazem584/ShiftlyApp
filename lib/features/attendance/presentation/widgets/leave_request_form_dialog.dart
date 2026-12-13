@@ -101,7 +101,7 @@ class _LeaveRequestFormDialogState extends State<LeaveRequestFormDialog> {
       timezone: widget.timezone,
       initialDate: start ? _startDate : _endDate,
     );
-    if (picked == null) return;
+    if (picked == null || !mounted) return;
     setState(() {
       if (start) {
         _startDate = picked;
@@ -119,7 +119,7 @@ class _LeaveRequestFormDialogState extends State<LeaveRequestFormDialog> {
       context: context,
       initialTime: start ? _startTime : _endTime,
     );
-    if (picked == null) return;
+    if (picked == null || !mounted) return;
     setState(() => start ? _startTime = picked : _endTime = picked);
   }
 

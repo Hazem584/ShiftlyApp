@@ -25,6 +25,7 @@ Future<void> showManagerAttendanceFilters(
           mainAxisSize: MainAxisSize.min,
           children: [
             DropdownButtonFormField<String?>(
+              isExpanded: true,
               initialValue: employeeId,
               decoration: InputDecoration(labelText: context.tr('Employee')),
               items: [
@@ -35,7 +36,10 @@ Future<void> showManagerAttendanceFilters(
                 for (final employee in employees)
                   DropdownMenuItem(
                     value: employee.id,
-                    child: Text(employee.displayName),
+                    child: Text(
+                      employee.displayName,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
               ],
               onChanged: (value) => setDialogState(() => employeeId = value),
@@ -53,7 +57,9 @@ Future<void> showManagerAttendanceFilters(
                   lastDate: DateTime(now.year + 3, 12, 31),
                   initialDateRange: dates,
                 );
-                if (selected != null) setDialogState(() => dates = selected);
+                if (selected != null && dialogContext.mounted) {
+                  setDialogState(() => dates = selected);
+                }
               },
               icon: const Icon(Icons.date_range_outlined),
               label: Text(formatAttendanceDateRangeLabel(context, dates)),

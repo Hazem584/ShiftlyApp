@@ -1,80 +1,73 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:shiftly/core/localization/app_localizations.dart';
 import 'package:shiftly/core/utils/work_duration.dart';
+import 'package:shiftly/features/team_work/domain/attendance_overtime_preview.dart';
 
 class ManagerOvertimeAdjuster extends StatelessWidget {
   const ManagerOvertimeAdjuster({
     super.key,
-    required this.start,
-    required this.end,
-    required this.scheduledStart,
-    required this.scheduledEnd,
+    required this.preview,
     required this.busy,
-    required this.onEndChanged,
+    required this.manager,
+    required this.controller,
   });
-
-  final DateTime start, end;
-  final DateTime? scheduledStart, scheduledEnd;
-  final bool busy;
-  final ValueChanged<DateTime> onEndChanged;
+  final AttendanceOvertimePreview preview;
+  final bool busy, manager;
+  final TextEditingController controller;
 
   @override
   Widget build(BuildContext context) {
-    final ar = Localizations.localeOf(context).languageCode == 'ar';
-    final workedMin = end.difference(start).inMinutes.clamp(0, 1440);
-    final baseEnd = scheduledEnd ?? start.add(const Duration(hours: 8));
-    final lateMs = scheduledStart != null && start.isAfter(scheduledStart!)
-        ? start.difference(scheduledStart!).inMilliseconds
-        : 0;
-    final otMin = ((end.difference(baseEnd).inMilliseconds - lateMs) / 60000)
-        .floor()
-        .clamp(0, 1440);
-    void shiftEnd(int deltaMinutes) {
-      final candidate = end.add(Duration(minutes: deltaMinutes));
-      if (candidate.isAfter(start)) onEndChanged(candidate);
-    }
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        const SizedBox(height: 8),
-        Text(
-          '${context.tr('Worked hours')}: ${workDuration(workedMin, arabic: ar)} · '
-          '${context.tr('Overtime')}: ${workDuration(otMin, arabic: ar)}',
-          style: Theme.of(context).textTheme.bodyMedium
-              ?.copyWith(fontWeight: FontWeight.w600),
-        ),
-        const SizedBox(height: 8),
-        Wrap(
-          spacing: 6,
-          runSpacing: 6,
-          children: [
-            for (final (label, delta) in const [
-              ('-30m', -30),
-              ('-15m', -15),
-              ('+15m', 15),
-              ('+30m', 30),
-              ('+1h', 60),
-            ])
-              ActionChip(
-                label: Text(label),
-                onPressed: busy ? null : () => shiftEnd(delta),
+    final arabic = Localizations.localeOf(context).languageCode == 'ar';
+    String duration(int minutes) => workDuration(minutes, arabic: arabic);
+    final suggested = preview.afterShift + preview.unusedBreak;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 12),
+      child: Column(
+        spacing: 6,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            context.tr('After shift: {duration}', {
+              'duration': duration(preview.afterShift),
+            }),
+          ),
+          Text(
+            context.tr('Unused break: {duration}', {
+              'duration': duration(preview.unusedBreak),
+            }),
+          ),
+          Text(
+            context.tr('Calculated overtime: {duration}', {
+              'duration': duration(suggested),
+            }),
+          ),
+          if (manager)
+            TextFormField(
+              key: const Key('attendance-overtime-total'),
+              controller: controller,
+              enabled: !busy,
+              keyboardType: TextInputType.number,
+              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+              decoration: InputDecoration(
+                labelText: context.tr('Total overtime (minutes)'),
+                hintText: '$suggested',
+                helperText: context.tr(
+                  'Leave blank to calculate automatically',
+                ),
               ),
-            if (scheduledEnd != null)
-              ActionChip(
-                label: Text(context.tr('Reset overtime')),
-                onPressed: busy
+              validator: (value) {
+                if (value == null || value.isEmpty) return null;
+                final minutes = int.tryParse(value);
+                return minutes != null && minutes <= preview.elapsed
                     ? null
-                    : () {
-                        final target = scheduledEnd!.add(
-                          Duration(milliseconds: lateMs),
-                        );
-                        if (target.isAfter(start)) onEndChanged(target);
-                      },
-              ),
-          ],
-        ),
-      ],
+                    : context.tr(
+                        'Total overtime cannot exceed the attendance period.',
+                      );
+              },
+            ),
+        ],
+      ),
     );
   }
 }

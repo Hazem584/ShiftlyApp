@@ -20,6 +20,7 @@ class AttendanceRecordApi extends AttendanceRecordMeta {
     super.dayStatus,
     super.dayDecisionReason,
     super.calculation,
+    super.overtimeOverrideMinutes,
     super.occurrenceKind,
     super.assignmentId,
     super.scheduleExceptionId,
@@ -55,7 +56,6 @@ class AttendanceRecordApi extends AttendanceRecordMeta {
     super.syncedOffline,
     super.offlineRecordedAt,
   });
-
   final String id, workspaceId, employeeMembershipId;
   final String? shiftId, reviewedByMembershipId, rejectionReason;
   final DateTime clockInAt, createdAt, updatedAt;
@@ -66,13 +66,11 @@ class AttendanceRecordApi extends AttendanceRecordMeta {
   final ShiftBreakState? breakState;
   final AttendanceShiftSummary? shift;
   final ShiftEmployeeSummary employee;
-
   bool get isOpen =>
       clockOutAt == null && reviewStatus != AttendanceReviewStatus.rejected;
   bool get canReview =>
       reviewStatus == AttendanceReviewStatus.pending &&
       source != AttendanceSource.unknown;
-
   factory AttendanceRecordApi.fromJson(Map<String, Object?> json) =>
       parseAttendanceRecordApi(json);
 

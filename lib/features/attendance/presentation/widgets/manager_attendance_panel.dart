@@ -67,6 +67,7 @@ class ManagerAttendancePanel extends StatelessWidget {
     ManagerAttendanceState state,
   ) => DropdownButtonFormField<AttendanceReviewStatus?>(
     key: const Key('attendance-review-filter'),
+    isExpanded: true,
     initialValue: state.query.reviewStatus,
     decoration: InputDecoration(
       labelText: context.tr('Review status'),

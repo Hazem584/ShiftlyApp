@@ -6,6 +6,7 @@ abstract class AttendanceRecordMeta extends Equatable {
     this.dayStatus,
     this.dayDecisionReason,
     this.calculation,
+    this.overtimeOverrideMinutes,
     this.occurrenceKind,
     this.assignmentId,
     this.scheduleExceptionId,
@@ -52,6 +53,7 @@ abstract class AttendanceRecordMeta extends Equatable {
   final int? clockInDistanceMeters, clockOutDistanceMeters;
   final bool hasClockInSelfie, syncedOffline;
   final Map<String, Object?>? calculation;
+  final int? overtimeOverrideMinutes;
   final AttendanceSource source;
   final DateTime? scheduledStartAt, scheduledEndAt, offlineRecordedAt;
   final int? graceMinutesUsed, minimumWorkMinutesUsed;
@@ -62,6 +64,7 @@ abstract class AttendanceRecordMeta extends Equatable {
     dayStatus,
     dayDecisionReason,
     calculation,
+    overtimeOverrideMinutes,
     occurrenceKind,
     assignmentId,
     scheduleExceptionId,

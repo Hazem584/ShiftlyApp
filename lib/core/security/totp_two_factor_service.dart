@@ -1,19 +1,14 @@
+import 'package:shiftly/core/security/clear_stale_totp_enrollment.dart';
+import 'package:shiftly/core/security/totp_client.dart';
+import 'package:shiftly/core/security/totp_enrollment.dart';
+import 'package:shiftly/core/security/totp_factor_info.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-class TotpFactorInfo {
-  const TotpFactorInfo({required this.id, required this.label});
-  final String id;
-  final String label;
-}
+export 'package:shiftly/core/security/totp_factor_info.dart';
 
 class TotpTwoFactorService {
-  GoTrueClient? get _auth {
-    try {
-      return Supabase.instance.client.auth;
-    } catch (_) {
-      return null;
-    }
-  }
+  ({String userId, TotpEnrollment value})? _pending;
+  GoTrueClient? get _auth => tryTotpClient();
 
   Future<bool> needsVerification() async {
     final auth = _auth;
@@ -30,39 +25,67 @@ class TotpTwoFactorService {
   Future<List<TotpFactorInfo>> listVerifiedFactors() async {
     final auth = _auth;
     if (auth == null) return const [];
-    final res = await auth.mfa.listFactors();
-    return res.totp
-        .where((f) => f.status == FactorStatus.verified)
-        .map((f) => TotpFactorInfo(id: f.id, label: f.friendlyName ?? 'Authenticator'))
+    final user = (await auth.getUser()).user;
+    return (user?.factors ?? const <Factor>[])
+        .where(
+          (f) =>
+              f.factorType == FactorType.totp &&
+              f.status == FactorStatus.verified,
+        )
+        .map(
+          (f) => TotpFactorInfo(
+            id: f.id,
+            label: f.friendlyName ?? 'Authenticator',
+          ),
+        )
         .toList(growable: false);
   }
 
-  Future<({String factorId, String secret, String uri})> enrollTotp({String? accountLabel}) async {
+  Future<TotpEnrollment> enrollTotp({String? accountLabel}) async {
     final auth = _auth;
     if (auth == null) throw StateError('Authentication service unavailable');
-    final existing = await auth.mfa.listFactors();
-    for (final f in existing.totp.where((f) => f.status == FactorStatus.unverified)) {
-      await auth.mfa.unenroll(f.id);
+    final user = (await auth.getUser()).user;
+    if (user == null || auth.currentUser?.id != user.id) {
+      throw StateError('Authentication session changed');
     }
+    final factors = user.factors ?? const <Factor>[];
+    final pending = _pending;
+    if (pending?.userId == user.id &&
+        factors.any(
+          (f) =>
+              f.id == pending!.value.factorId &&
+              f.status == FactorStatus.unverified,
+        )) {
+      return pending!.value;
+    }
+    _pending = null;
+    await clearStaleTotpEnrollment(auth, user, factors);
     final res = await auth.mfa.enroll(
       factorType: FactorType.totp,
       issuer: 'ShiftlyApp',
       friendlyName: 'ShiftlyApp Authenticator',
     );
-    final secret = res.totp?.secret ?? '';
-    final label = (accountLabel?.trim().isNotEmpty == true)
-        ? accountLabel!.trim()
-        : (auth.currentUser?.email ?? 'Account');
-    final uri = secret.isNotEmpty
-        ? 'otpauth://totp/${Uri.encodeComponent('ShiftlyApp:$label')}?secret=$secret&issuer=ShiftlyApp'
-        : (res.totp?.uri ?? '');
-    return (factorId: res.id, secret: secret, uri: uri);
+    if (auth.currentUser?.id != user.id) {
+      throw StateError('Authentication session changed');
+    }
+    final enrollment = buildTotpEnrollment(
+      res.id,
+      res.totp?.secret,
+      res.totp?.uri,
+      user.email ?? accountLabel,
+    );
+    _pending = (userId: user.id, value: enrollment);
+    return enrollment;
   }
 
-  Future<void> verifyTotp({required String factorId, required String code}) async {
+  Future<void> verifyTotp({
+    required String factorId,
+    required String code,
+  }) async {
     final auth = _auth;
     if (auth == null) throw StateError('Authentication service unavailable');
     await auth.mfa.challengeAndVerify(factorId: factorId, code: code.trim());
+    if (_pending?.value.factorId == factorId) _pending = null;
   }
 
   Future<void> disableTotp(String factorId) async {

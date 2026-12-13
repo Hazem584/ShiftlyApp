@@ -52,6 +52,7 @@ class _TemplateWorkLocationPickerState
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: DropdownButtonFormField<String?>(
+        isExpanded: true,
         initialValue: validId,
         decoration: InputDecoration(
           labelText: context.tr('Required work location (optional)'),
@@ -64,7 +65,10 @@ class _TemplateWorkLocationPickerState
           for (final loc in _items)
             DropdownMenuItem<String?>(
               value: loc.id,
-              child: Text('${loc.name} (${loc.radiusMeters}m)'),
+              child: Text(
+                '${loc.name} (${loc.radiusMeters}m)',
+                overflow: TextOverflow.ellipsis,
+              ),
             ),
         ],
         onChanged: widget.enabled ? widget.onChanged : null,

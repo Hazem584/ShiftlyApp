@@ -53,10 +53,8 @@ class ManagerDashboardContent extends StatelessWidget {
             const SizedBox(height: 16),
             ManagerPunctualityCard(summary: data.summary),
           ],
-          if (scope != null && scope.workspaceId.isNotEmpty) ...[
-            const SizedBox(height: 16),
+          if (scope != null && scope.workspaceId.isNotEmpty)
             ManagerExpiringDocumentsCard(workspaceId: scope.workspaceId),
-          ],
           const SizedBox(height: 28),
           ManagerReviewSummary(
             key: ValueKey(('reviews', scope)),

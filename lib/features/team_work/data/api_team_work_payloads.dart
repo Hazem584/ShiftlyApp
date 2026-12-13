@@ -25,6 +25,7 @@ List<AnnouncementReader> parseAnnouncementReaders(Object? raw) {
 
 Map<String, Object?> buildRecordAttendanceDayPayload({
   required String employeeMembershipId,
+  int? overtimeOverrideMinutes,
   String? attendanceId,
   String? assignmentId,
   String? extraAuthorizationId,
@@ -36,6 +37,7 @@ Map<String, Object?> buildRecordAttendanceDayPayload({
   required String reason,
 }) => {
   'employeeMembershipId': employeeMembershipId,
+  'overtimeOverrideMinutes': overtimeOverrideMinutes,
   'attendanceId': ?attendanceId,
   'assignmentId': ?assignmentId,
   'extraAuthorizationId': ?extraAuthorizationId,

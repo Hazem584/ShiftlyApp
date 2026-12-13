@@ -40,6 +40,7 @@ mixin ApiTeamWorkCorrections implements TeamWorkRepository {
   Future<void> recordAttendanceDay(
     String workspaceId, {
     required String employeeMembershipId,
+    int? overtimeOverrideMinutes,
     String? attendanceId,
     String? assignmentId,
     String? extraAuthorizationId,
@@ -53,6 +54,7 @@ mixin ApiTeamWorkCorrections implements TeamWorkRepository {
     '${teamWorkBasePath(workspaceId)}/corrections/direct',
     buildRecordAttendanceDayPayload(
       employeeMembershipId: employeeMembershipId,
+      overtimeOverrideMinutes: overtimeOverrideMinutes,
       attendanceId: attendanceId,
       assignmentId: assignmentId,
       extraAuthorizationId: extraAuthorizationId,
