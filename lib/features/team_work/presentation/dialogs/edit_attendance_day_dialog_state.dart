@@ -13,13 +13,12 @@ import 'edit_attendance_day_submit.dart';
 class EditAttendanceDayDialogState extends State<EditAttendanceDayDialog> {
   final _form = GlobalKey<FormState>();
   final _reason = TextEditingController();
-  late final _overtime = TextEditingController(
-    text: widget.entry.attendance?.overtimeOverrideMinutes?.toString(),
-  );
+  late final _overtime = TextEditingController(text: widget.entry.attendance?.overtimeOverrideMinutes?.toString());
+  late final _fb = defaultAttendanceRange(widget.date);
   late DateTime _start =
-      widget.entry.attendance?.clockInAt ?? widget.entry.shift!.startsAt;
+      widget.entry.attendance?.clockInAt ?? widget.entry.shift?.startsAt ?? _fb.start;
   late DateTime _end =
-      widget.entry.attendance?.clockOutAt ?? widget.entry.shift!.endsAt;
+      widget.entry.attendance?.clockOutAt ?? widget.entry.shift?.endsAt ?? _fb.end;
   String _kind = 'FORGOT_TO_RECORD';
   bool _busy = false;
   String? _error;

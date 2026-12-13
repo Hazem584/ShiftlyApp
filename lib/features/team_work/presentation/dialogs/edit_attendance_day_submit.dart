@@ -2,6 +2,15 @@ import 'package:shiftly/core/utils/workspace_time.dart';
 import 'package:shiftly/features/attendance/domain/repositories/attendance_calendar_repository.dart';
 import 'package:shiftly/features/team_work/domain/team_work_repository.dart';
 
+({DateTime start, DateTime end}) defaultAttendanceRange(DateTime date) {
+  final now = DateTime.now().toUtc().subtract(const Duration(minutes: 1));
+  var end = DateTime(date.year, date.month, date.day, 17).toUtc();
+  if (end.isAfter(now)) end = now;
+  var start = DateTime(date.year, date.month, date.day, 9).toUtc();
+  if (!start.isBefore(end)) start = end.subtract(const Duration(hours: 8));
+  return (start: start, end: end);
+}
+
 String? validateCompletedAttendancePeriod(DateTime start, DateTime end) {
   final duration = end.difference(start);
   if (duration.inMinutes < 1 ||
