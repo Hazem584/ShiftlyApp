@@ -43,6 +43,7 @@ Future<Map<String, ({int absent, int leave})>> fetchReportPayrollDays(
             leave.putIfAbsent(id, () => {}).add(day.key);
           case CalendarAttendanceStatus.present:
           case CalendarAttendanceStatus.late:
+          case CalendarAttendanceStatus.weekOff:
             break;
         }
       }

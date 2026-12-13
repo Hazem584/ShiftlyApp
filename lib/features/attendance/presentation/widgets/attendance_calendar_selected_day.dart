@@ -7,6 +7,7 @@ import 'package:shiftly/features/attendance/presentation/widgets/attendance_cale
 import 'package:shiftly/features/attendance/presentation/widgets/attendance_calendar_selected_day_empty.dart';
 import 'package:shiftly/features/attendance/presentation/widgets/attendance_day_entry_actions.dart';
 
+import 'attendance_calendar_day_manager_button.dart';
 import 'attendance_day_breakdown.dart';
 
 class AttendanceCalendarSelectedDay extends StatelessWidget {
@@ -65,6 +66,11 @@ class AttendanceCalendarSelectedDay extends StatelessWidget {
                     timezone: timezone,
                   ),
               ],
+            if (editable && !closed)
+              AttendanceCalendarDayManagerButton(
+                date: date!,
+                timezone: timezone,
+              ),
           ],
         ),
       ),

@@ -8,6 +8,7 @@ String attendanceDecisionLabel(String status) => switch (status) {
   'LATE' => 'Late',
   'ABSENT' => 'Absent',
   'LEAVE' => 'Leave',
+  'WEEK_OFF' => 'Week off',
   _ => 'Use recorded attendance',
 };
 
@@ -72,7 +73,7 @@ List<Widget> buildAttendanceDecisionContent({
       initialValue: status,
       isExpanded: true,
       decoration: InputDecoration(labelText: context.tr('Attendance status')),
-      items: const ['AUTO', 'PRESENT', 'LATE', 'ABSENT', 'LEAVE']
+      items: const ['AUTO', 'PRESENT', 'LATE', 'ABSENT', 'LEAVE', 'WEEK_OFF']
           .map(
             (s) => DropdownMenuItem(
               value: s,

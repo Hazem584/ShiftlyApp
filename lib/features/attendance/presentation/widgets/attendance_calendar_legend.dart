@@ -7,6 +7,7 @@ Color calendarStatusColor(CalendarAttendanceStatus status) => switch (status) {
   CalendarAttendanceStatus.absent => const Color(0xFFE53935),
   CalendarAttendanceStatus.late => const Color(0xFFE9A900),
   CalendarAttendanceStatus.leave => const Color(0xFF5B6EF5),
+  CalendarAttendanceStatus.weekOff => const Color(0xFF78909C),
 };
 
 String calendarStatusLabel(CalendarAttendanceStatus status) => switch (status) {
@@ -14,6 +15,7 @@ String calendarStatusLabel(CalendarAttendanceStatus status) => switch (status) {
   CalendarAttendanceStatus.absent => 'Absent',
   CalendarAttendanceStatus.late => 'Late',
   CalendarAttendanceStatus.leave => 'Leave',
+  CalendarAttendanceStatus.weekOff => 'Week off',
 };
 
 class AttendanceCalendarLegend extends StatelessWidget {

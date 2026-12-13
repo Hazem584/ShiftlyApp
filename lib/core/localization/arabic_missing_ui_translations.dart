@@ -29,4 +29,7 @@ const arabicMissingUiTranslations = <String, String>{
   'Go back': 'رجوع',
   'This field is required': 'هذا الحقل مطلوب',
   'OK': 'حسناً',
+  'Week off': 'إجازة أسبوعية',
+  'Set employee day status': 'تعديل حالة يوم لموظف',
+  'Record attendance (Present / Late)': 'تسجيل حضور (حاضر / متأخر)',
 };

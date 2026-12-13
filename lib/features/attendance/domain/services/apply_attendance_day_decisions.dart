@@ -74,6 +74,7 @@ CalendarAttendanceStatus? _parseCalendarStatus(String status) =>
       'LATE' => CalendarAttendanceStatus.late,
       'ABSENT' => CalendarAttendanceStatus.absent,
       'LEAVE' => CalendarAttendanceStatus.leave,
+      'WEEK_OFF' => CalendarAttendanceStatus.weekOff,
       _ => null,
     };
 

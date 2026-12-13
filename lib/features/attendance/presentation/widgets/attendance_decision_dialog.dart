@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:shiftly/core/error/api_exception.dart';
 import 'package:shiftly/core/localization/app_localizations.dart';
 import 'package:shiftly/features/attendance/domain/entities/attendance_calendar_entry.dart';
+import 'package:shiftly/features/attendance/domain/entities/calendar_attendance_status.dart';
 import 'package:shiftly/features/attendance/domain/repositories/attendance_controls_repository.dart';
 import 'package:shiftly/features/attendance/presentation/widgets/attendance_decision_dialog_helpers.dart';
 import 'package:shiftly/features/manager_experience/presentation/manager_dialog.dart';
@@ -42,7 +43,9 @@ class _AttendanceDecisionDialogState extends State<AttendanceDecisionDialog> {
     super.initState();
     final entry = widget.entry;
     if (entry?.decisionReason != null) {
-      _status = entry!.status.name.toUpperCase();
+      _status = entry!.status == CalendarAttendanceStatus.weekOff
+          ? 'WEEK_OFF'
+          : entry.status.name.toUpperCase();
     }
   }
 

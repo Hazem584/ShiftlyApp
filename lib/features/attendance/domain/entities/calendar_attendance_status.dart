@@ -1,1 +1,1 @@
-enum CalendarAttendanceStatus { present, absent, late, leave }
+enum CalendarAttendanceStatus { present, absent, late, leave, weekOff }
