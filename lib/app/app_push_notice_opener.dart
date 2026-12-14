@@ -45,7 +45,7 @@ Future<void> openAppPushNotice({
       }
       return;
     }
-    if (record.type != NotificationType.chatMessage ||
+    if (record.type == NotificationType.unknown ||
         scope.workspaceId != notice.workspaceId) {
       return;
     }

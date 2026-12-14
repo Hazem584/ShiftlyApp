@@ -35,14 +35,13 @@ class AppPushNoticeHandler {
           app.tasksCubit.scope != scope ||
           row.id != notice.notificationId ||
           row.workspaceId != notice.workspaceId ||
-          (row.type != NotificationType.chatMessage &&
-              row.type != NotificationType.taskReminder)) {
+          row.type == NotificationType.unknown) {
         return;
       }
       final kind = row.data?['kind'];
       final assigned =
           kind == 'TEAM_TASK_ASSIGNED' || kind == 'TEAM_TASK_REMINDER';
-      if ((row.type == NotificationType.chatMessage || assigned) &&
+      if ((row.type != NotificationType.taskReminder || assigned) &&
           row.workspaceId != scope.workspaceId) {
         return;
       }

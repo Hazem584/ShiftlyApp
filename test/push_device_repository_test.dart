@@ -37,6 +37,13 @@ ResponseBody _json(Object value, {int status = 200}) => ResponseBody.fromString(
 );
 
 void main() {
+  test('manager late alerts round-trip through the notification parser', () {
+    expect(
+      NotificationType.parse('EMPLOYEE_LATE_ALERT').apiValue,
+      'EMPLOYEE_LATE_ALERT',
+    );
+  });
+
   test(
     'device registration and idempotent revocation use the agreed API contract',
     () async {

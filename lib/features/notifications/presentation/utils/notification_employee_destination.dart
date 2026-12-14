@@ -12,7 +12,12 @@ NotificationDestination? resolveEmployeeDestination(
 ) => switch (type) {
   NotificationType.fixedShiftReminder when scope.isEmployee =>
     NotificationDestination(
-      id: readNotificationId(data, 'assignmentId'),
+      id: readNotificationId(
+        data,
+        data.containsKey('assignedShiftId')
+            ? 'assignedShiftId'
+            : 'assignmentId',
+      ),
       location: '/employee?tab=shifts',
       kind: NotificationDestinationKind.teamWork,
     ),
@@ -34,8 +39,8 @@ NotificationDestination? resolveEmployeeDestination(
       location: '/employee?tab=shifts',
       kind: NotificationDestinationKind.employeeShift,
     ),
-  NotificationType.leaveRequestApproved ||
-  NotificationType.leaveRequestRejected when scope.isEmployee =>
+  NotificationType.leaveRequestApproved || NotificationType.leaveRequestRejected
+      when scope.isEmployee =>
     NotificationDestination(
       id: readNotificationId(data, 'leaveRequestId'),
       location: '/employee?tab=leave',

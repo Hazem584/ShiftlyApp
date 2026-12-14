@@ -43,6 +43,12 @@ NotificationDestination? resolveNotificationDestination(
       location: '/team-work?tab=corrections',
       kind: NotificationDestinationKind.teamWork,
     ),
+    NotificationType.employeeLateAlert when scope.isManager =>
+      NotificationDestination(
+        id: readNotificationId(data, 'assignmentId'),
+        location: '/attendance',
+        kind: NotificationDestinationKind.teamWork,
+      ),
     NotificationType.attendanceClockedIn ||
     NotificationType.attendanceClockedOut when scope.isManager =>
       NotificationDestination(

@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shiftly/core/localization/app_localizations.dart';
@@ -9,6 +10,7 @@ class DeviceNotificationToggle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (kIsWeb) return const SizedBox.shrink();
     final cubit = context.read<PushNotificationsCubit?>();
     if (cubit == null) return const SizedBox.shrink();
     return BlocBuilder<PushNotificationsCubit, PushNotificationsState>(
@@ -20,8 +22,8 @@ class DeviceNotificationToggle extends StatelessWidget {
         final subtitle =
             state.message ??
             (state.permission == PushPermission.denied
-                ? 'Allow notifications in your phone settings, then try again.'
-                : 'Chat messages and task notifications');
+                ? 'Allow notifications in your phone settings.'
+                : 'Shifts, attendance, requests, team updates, tasks and chat');
         return Card(
           child: SwitchListTile(
             key: const Key('enable-notifications'),

@@ -60,7 +60,8 @@ class FirebasePushMessaging implements PushMessaging {
   }
 
   @override
-  Future<String?> token() => fetchFirebasePushToken(ready: _ready, ios: platform == 'IOS');
+  Future<String?> token() =>
+      fetchFirebasePushToken(ready: _ready, ios: platform == 'IOS');
 
   @override
   Future<void> revokeToken() => revokeFirebasePushToken(ready: _ready);

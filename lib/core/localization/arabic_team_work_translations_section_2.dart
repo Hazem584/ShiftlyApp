@@ -26,6 +26,10 @@ const arabicTranslationSection2 = <String, String>{
   'Leave blank to calculate automatically': 'سيبه فاضي للحساب تلقائيًا',
   'Total overtime cannot exceed the attendance period.':
       'إجمالي الأوفر تايم ما ينفعش يزيد عن مدة الحضور.',
+  'Allow notifications in your phone settings.':
+      'اسمح بالإشعارات من إعدادات الموبايل.',
+  'Shifts, attendance, requests, team updates, tasks and chat':
+      'الشيفتات والحضور والطلبات وأخبار الفريق والمهام والشات',
   'Original times': 'الأوقات اللي متسجّلة',
   'Requested times': 'الأوقات اللي اتطلبت',
   'Requested clock in': 'وقت الحضور المطلوب',

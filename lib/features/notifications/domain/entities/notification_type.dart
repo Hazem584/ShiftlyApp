@@ -1,6 +1,7 @@
 enum NotificationType {
   supportReply,
   taskReminder,
+  employeeLateAlert,
   attendanceClockedIn,
   attendanceClockedOut,
   leaveRequestCreated,
@@ -19,6 +20,7 @@ enum NotificationType {
   unknown;
 
   static NotificationType parse(Object? value) => switch (value) {
+    'EMPLOYEE_LATE_ALERT' => employeeLateAlert,
     'ATTENDANCE_CLOCKED_IN' => attendanceClockedIn,
     'ATTENDANCE_CLOCKED_OUT' => attendanceClockedOut,
     'LEAVE_REQUEST_CREATED' => leaveRequestCreated,
@@ -40,6 +42,7 @@ enum NotificationType {
   };
 
   String? get apiValue => switch (this) {
+    employeeLateAlert => 'EMPLOYEE_LATE_ALERT',
     attendanceClockedIn => 'ATTENDANCE_CLOCKED_IN',
     attendanceClockedOut => 'ATTENDANCE_CLOCKED_OUT',
     leaveRequestCreated => 'LEAVE_REQUEST_CREATED',
