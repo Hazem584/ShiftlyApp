@@ -52,7 +52,7 @@ class ChatGroupTile extends StatelessWidget {
             ),
             if (group.isArchived)
               const Padding(
-                padding: EdgeInsets.only(left: 6),
+                padding: EdgeInsetsDirectional.only(start: 6),
                 child: Icon(Icons.archive_outlined, size: 18),
               ),
           ],

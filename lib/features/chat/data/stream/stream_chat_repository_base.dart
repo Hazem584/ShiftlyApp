@@ -1,4 +1,7 @@
+import 'package:shiftly/core/error/api_exception.dart';
+import 'package:shiftly/core/error/failure.dart';
 import 'package:shiftly/core/session/feature_scope.dart';
+import 'package:shiftly/features/chat/data/api_chat_groups_repository.dart';
 import 'package:shiftly/features/chat/domain/entities/chat_models.dart';
 import 'package:shiftly/features/chat/domain/repositories/chat_repository.dart';
 import 'package:shiftly/features/chat/domain/repositories/chat_session_repository.dart';
@@ -11,24 +14,40 @@ import 'stream_send_message.dart' as sending;
 
 abstract class StreamChatRepositoryBase extends ChatRepository
     implements ChatSessionRepository {
-  StreamChatRepositoryBase(this.legacy, this.connection)
+  StreamChatRepositoryBase(this.groups, this.connection)
     : media = StreamChatMedia(connection),
-      history = StreamChatHistory(legacy, connection);
-  final ChatRepository legacy;
+      history = StreamChatHistory(connection);
+
+  final ApiChatGroupsRepository groups;
   final StreamChatConnection connection;
   final StreamChatMedia media;
   final StreamChatHistory history;
   Future<List<ChatGroup>>? groupsRequest;
+
   @override
   void bindChatSession(FeatureSessionScope? scope) {
     connection.bind(scope);
     media.reset();
-    history.reset();
     groupsRequest = null;
+  }
+
+  Future<stream.StreamChatClient> requireStreamClient(
+    String workspaceId,
+  ) async {
+    final client = await connection.clientFor(workspaceId);
+    if (client == null) {
+      throw const ApiException(
+        code: 'STREAM_CHAT_UNAVAILABLE',
+        kind: FailureKind.network,
+        message: 'Chat service is unavailable. Please try again.',
+      );
+    }
+    return client;
   }
 
   Future<bool> streamEnabled(String workspaceId) async =>
       await connection.clientFor(workspaceId) != null;
+
   Future<ChatMessage> sendStreamMessage(
     String workspaceId,
     String groupId,

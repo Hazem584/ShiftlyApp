@@ -7,7 +7,7 @@ import 'package:shiftly/core/error/api_exception.dart';
 import 'package:shiftly/core/error/failure.dart';
 import 'package:shiftly/core/session/feature_scope.dart';
 import 'package:shiftly/features/auth/domain/entities/current_user.dart';
-import 'package:shiftly/features/chat/data/mock_chat_repository.dart';
+import 'package:shiftly/features/chat/data/api_chat_groups_repository.dart';
 import 'package:shiftly/features/chat/data/stream/stream_chat_connection.dart';
 import 'package:shiftly/features/chat/data/stream/stream_chat_history.dart';
 import 'package:shiftly/features/chat/data/stream/stream_chat_mapper.dart';
@@ -16,7 +16,6 @@ import 'package:shiftly/features/chat/data/stream/stream_chat_realtime.dart';
 import 'package:shiftly/features/chat/data/stream/stream_chat_repository.dart';
 import 'package:shiftly/features/chat/data/stream/stream_chat_request.dart';
 import 'package:shiftly/features/chat/domain/entities/chat_models.dart';
-import 'package:shiftly/features/chat/domain/repositories/chat_realtime.dart';
 import 'package:stream_chat_flutter/stream_chat_flutter.dart' as sdk;
 
 const workspace = '22222222-2222-4222-8222-222222222222';
@@ -66,19 +65,18 @@ Map<String, Object> auth({String membership = member}) => {
 
 void main() {
   test(
-    'disabled provider uses existing chat without connecting to Stream',
+    'disabled provider lists groups without connecting to Stream',
     () async {
       var requests = 0;
-      final connection = StreamChatConnection(
-        apiWith((_) {
-          requests++;
-          return {'enabled': false};
-        }),
-        persist: false,
-      );
+      final api = apiWith((request) {
+        if (request.path.endsWith('/chat/groups')) return {'data': []};
+        requests++;
+        return {'enabled': false};
+      });
+      final connection = StreamChatConnection(api, persist: false);
       connection.bind(session);
       final repository = StreamChatRepository(
-        const MockChatRepository(),
+        ApiChatGroupsRepository(api),
         connection,
       );
       expect(await repository.listGroups(workspace), isEmpty);
@@ -163,7 +161,7 @@ void main() {
   test('a burst sends directly to Stream with stable retry IDs', () async {
     final connection = TestConnection()..bind(session);
     final repository = StreamChatRepository(
-      const MockChatRepository(),
+      ApiChatGroupsRepository(Dio()),
       connection,
     );
     final results = await Future.wait(
@@ -187,46 +185,30 @@ void main() {
   });
 
   test(
-    'history pages from Stream into old history without losing the old cursor',
+    'history pages from Stream only and terminates with null cursor',
     () async {
       final connection = TestConnection()..bind(session);
       connection.testChannel.page = [message(2), message(1)];
-      final legacy = HistoryRepository();
-      final history = StreamChatHistory(legacy, connection);
+      final history = StreamChatHistory(connection);
       final recent = await history.listMessages(workspace, group, limit: 3);
       expect(recent.messages.map((m) => m.id), [messageId(2), messageId(1)]);
-      expect(recent.nextCursor, 'legacy:');
-      final earlier = await history.listMessages(
-        workspace,
-        group,
-        cursor: recent.nextCursor,
-      );
-      expect(earlier.nextCursor, 'legacy:older-page');
-      await history.listMessages(workspace, group, cursor: earlier.nextCursor);
-      expect(legacy.cursors, [null, 'older-page']);
+      expect(recent.nextCursor, isNull);
       await connection.dispose();
     },
   );
 
   test(
-    'search fallback continues in legacy history, not in Stream search',
+    'search runs exclusively against Stream and returns Stream next cursor',
     () async {
       final connection = TestConnection()..bind(session);
-      final legacy = HistoryRepository();
-      final history = StreamChatHistory(legacy, connection);
+      final history = StreamChatHistory(connection);
       final first = await history.searchMessages(
         workspace,
         group,
         query: 'delivery',
       );
-      expect(first.nextCursor, 'legacy:search-page');
-      await history.searchMessages(
-        workspace,
-        group,
-        query: 'delivery',
-        cursor: first.nextCursor,
-      );
-      expect(legacy.searchCursors, [null, 'search-page']);
+      expect(first.messages, isEmpty);
+      expect(first.nextCursor, isNull);
       expect(connection.testChannel.searches, 1);
       await connection.dispose();
     },
@@ -234,7 +216,7 @@ void main() {
 
   test('incoming messages are delivered without a refresh and stop on session change', () async {
     final connection = TestConnection()..bind(session);
-    final realtime = StreamChatRealtime(connection, TestLegacyRealtime());
+    final realtime = StreamChatRealtime(connection);
     final received = <ChatMessage>[];
     final subscription = realtime.subscribeToMessages(
       group,
@@ -306,7 +288,7 @@ void main() {
     () async {
       final connection = TestConnection()..bind(session);
       final repository = StreamChatRepository(
-        const MockChatRepository(),
+        ApiChatGroupsRepository(Dio()),
         connection,
       );
       for (final type in ['image', 'audio']) {
@@ -578,42 +560,6 @@ class TestConnection extends StreamChatConnection {
   }
 }
 
-class HistoryRepository extends MockChatRepository {
-  final cursors = <String?>[], searchCursors = <String?>[];
-  @override
-  Future<ChatMessagePage> listMessages(
-    String workspaceId,
-    String groupId, {
-    String? cursor,
-    int limit = 30,
-  }) async {
-    cursors.add(cursor);
-    return const ChatMessagePage(messages: [], nextCursor: 'older-page');
-  }
-
-  @override
-  Future<ChatMessagePage> searchMessages(
-    String workspaceId,
-    String groupId, {
-    String? query,
-    bool pinned = false,
-    String? cursor,
-  }) async {
-    searchCursors.add(cursor);
-    return const ChatMessagePage(messages: [], nextCursor: 'search-page');
-  }
-}
-
-class TestLegacyRealtime implements ChatLiveRealtime, ChatGroupStateRealtime {
-  @override
-  dynamic noSuchMethod(Invocation invocation) => TestSubscription();
-}
-
-class TestSubscription implements ChatRealtimeSubscription {
-  @override
-  Future<void> cancel() async {}
-}
-
 class TestChannelState implements sdk.ChannelClientState {
   @override
   List<sdk.Message> get messages => [];
@@ -625,7 +571,8 @@ class TestChannelState implements sdk.ChannelClientState {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
-class GroupRepository extends MockChatRepository {
+class GroupRepository extends ApiChatGroupsRepository {
+  GroupRepository() : super(Dio());
   @override
   Future<List<ChatGroup>> listGroups(String workspaceId) async => [
     ChatGroup(

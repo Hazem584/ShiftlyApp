@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:shiftly/features/communication/presentation/communication_appearance.dart';
 import 'package:shiftly/features/device_sessions/application/device_sessions_cubit.dart';
 import 'package:shiftly/features/device_sessions/domain/device_sessions_repository.dart';
 import 'package:shiftly/features/device_sessions/presentation/device_sessions_view.dart';
+import 'package:shiftly/features/settings/presentation/communication_appearance.dart';
 
 class DeviceSessionsScreen extends StatelessWidget {
   const DeviceSessionsScreen({

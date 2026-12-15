@@ -12,8 +12,7 @@ import 'package:shiftly/features/attendance/presentation/cubit/employee_attendan
 import 'package:shiftly/features/attendance/presentation/widgets/attendance_records_list.dart';
 import 'package:shiftly/features/fixed_shifts/presentation/cubit/fixed_shifts_cubit.dart';
 import 'package:shiftly/features/fixed_shifts/presentation/widgets/flexible_attendance_panel.dart';
-import 'package:shiftly/features/shifts/domain/repositories/shift_repository.dart';
-import 'package:shiftly/features/shifts/presentation/screens/employee_shifts_screen.dart';
+import 'package:shiftly/features/shifts/domain/entities/attendance_review_status.dart';
 import 'package:shiftly/features/team_work/presentation/dialogs/correction_request_dialog.dart';
 
 class EmployeeAttendanceHistory extends StatelessWidget {
@@ -48,21 +47,6 @@ class EmployeeAttendanceHistory extends StatelessWidget {
                   context.read<EmployeeAttendanceCubit>().load(refresh: true),
             ),
             if (includeControls) FlexibleAttendancePanel(timezone: timezone),
-            const SizedBox(height: AppSpacing.m),
-            if (includeControls)
-              OutlinedButton.icon(
-                key: const Key('legacy-shift-history'),
-                icon: const Icon(Icons.history),
-                label: Text(context.tr('Earlier shifts & clock-out')),
-                onPressed: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                    builder: (_) => Scaffold(
-                      appBar: AppBar(title: Text(context.tr('Earlier shifts'))),
-                      body: const EmployeeShiftsScreen(),
-                    ),
-                  ),
-                ),
-              ),
             const SizedBox(height: AppSpacing.l),
             if (state.initialLoading)
               const AppContentLoading()

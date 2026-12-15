@@ -1,4 +1,4 @@
-import 'package:shiftly/features/chat/data/chat_realtime.dart';
+import 'package:shiftly/features/chat/domain/repositories/chat_realtime.dart';
 
 class NoopChatRealtime implements ChatRealtime {
   const NoopChatRealtime();

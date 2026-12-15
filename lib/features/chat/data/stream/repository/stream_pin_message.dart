@@ -1,3 +1,5 @@
+import 'package:shiftly/core/error/api_exception.dart';
+import 'package:shiftly/core/error/failure.dart';
 import 'package:shiftly/features/chat/domain/entities/chat_models.dart';
 
 import '../stream_chat_mapper.dart';
@@ -12,12 +14,15 @@ mixin StreamPinMessage on StreamChatRepositoryBase {
     String messageId, {
     required bool pinned,
   }) => streamChatRequest(() async {
-    if (!await streamEnabled(workspaceId)) {
-      return legacy.pinMessage(workspaceId, groupId, messageId, pinned: pinned);
-    }
+    await requireStreamClient(workspaceId);
     final message = await history.find(workspaceId, groupId, messageId);
     if (message == null) {
-      return legacy.pinMessage(workspaceId, groupId, messageId, pinned: pinned);
+      throw const ApiException(
+        statusCode: 404,
+        code: 'CHAT_MESSAGE_NOT_FOUND',
+        kind: FailureKind.validation,
+        message: 'Message not found.',
+      );
     }
     final channel = await connection.channel(workspaceId, groupId);
     final result = pinned

@@ -7,11 +7,10 @@ import 'package:shiftly/features/attendance/domain/repositories/attendance_calen
 import 'package:shiftly/features/attendance/domain/repositories/attendance_repository.dart';
 import 'package:shiftly/features/attendance/domain/repositories/leave_request_repository.dart';
 import 'package:shiftly/features/attendance/domain/services/apply_attendance_day_decisions.dart';
-import 'package:shiftly/features/shifts/domain/repositories/shift_repository.dart';
+import 'package:shiftly/features/shifts/domain/entities/shift_record.dart';
 
 class ApiAttendanceCalendarRepository implements AttendanceCalendarRepository {
   ApiAttendanceCalendarRepository(
-    this._shifts,
     this._attendance,
     this._leaveRequests, {
     required this.dio,
@@ -21,7 +20,6 @@ class ApiAttendanceCalendarRepository implements AttendanceCalendarRepository {
 
   final Dio? dio;
   final bool employeeOnly;
-  final ShiftRepository _shifts;
   final AttendanceRepository _attendance;
   final LeaveRequestRepository _leaveRequests;
   final DateTime Function() _now;
@@ -39,13 +37,6 @@ class ApiAttendanceCalendarRepository implements AttendanceCalendarRepository {
       timezoneName: timezone,
     );
     final results = await Future.wait<Object>([
-      fetchAllCalendarShifts(
-        shifts: _shifts,
-        employeeOnly: employeeOnly,
-        workspaceId: workspaceId,
-        from: range.start,
-        to: range.end,
-      ),
       fetchAllCalendarAttendance(
         attendance: _attendance,
         employeeOnly: employeeOnly,
@@ -61,36 +52,23 @@ class ApiAttendanceCalendarRepository implements AttendanceCalendarRepository {
         to: range.end,
       ),
       _scheduled(workspaceId, year, month),
-      _controls(workspaceId, year, month),
+      fetchCalendarControls(dio, workspaceId, year, month),
     ]);
-    final scheduled = results[3] as ({List<ShiftRecord> shifts, DateTime now});
+    final scheduled = results[2] as ({List<ShiftRecord> shifts, DateTime now});
     final derived = deriveAttendanceCalendarMonth(
       workspaceId: workspaceId,
       timezoneName: timezone,
       year: year,
       month: month,
-      shifts: [...results[0] as List<ShiftRecord>, ...scheduled.shifts],
-      attendance: results[1] as List<AttendanceRecordApi>,
-      leaveRequests: results[2] as List<LeaveRequestRecord>,
+      shifts: scheduled.shifts,
+      attendance: results[0] as List<AttendanceRecordApi>,
+      leaveRequests: results[1] as List<LeaveRequestRecord>,
       nowUtc: scheduled.now,
     );
     return applyAttendanceDayDecisions(
       derived,
-      results[4] as AttendanceMonthControl,
+      results[3] as AttendanceMonthControl,
     );
-  }
-
-  Future<AttendanceMonthControl> _controls(
-    String workspaceId,
-    int year,
-    int month,
-  ) async {
-    if (dio == null) return const AttendanceMonthControl();
-    final response = await dio!.get<Object?>(
-      '/workspaces/$workspaceId/attendance-controls',
-      queryParameters: {'year': year, 'month': month},
-    );
-    return AttendanceMonthControl.fromJson(ApiModelParser.map(response.data));
   }
 
   Future<({List<ShiftRecord> shifts, DateTime now})> _scheduled(

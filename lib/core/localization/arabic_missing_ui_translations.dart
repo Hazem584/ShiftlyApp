@@ -32,4 +32,6 @@ const arabicMissingUiTranslations = <String, String>{
   'Week off': 'إجازة أسبوعية',
   'Set employee day status': 'تعديل حالة يوم لموظف',
   'Record attendance (Present / Late)': 'تسجيل حضور (حاضر / متأخر)',
+  'h': 'س',
+  'Personal': 'شخصية',
 };

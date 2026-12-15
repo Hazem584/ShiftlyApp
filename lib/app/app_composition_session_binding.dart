@@ -20,7 +20,6 @@ void bindInitialOrCoordinatorSession(AppCompositionState c) {
       workspaceName: 'Shift Lab Preview Workspace',
     );
     unawaited(c.taskCoordinator.bindSession(previewScope));
-    c.managerShiftsCubit.bindSession(previewScope);
     c.managerAttendanceCubit.bindSession(previewScope);
     c.attendanceReportsCubit.bindSession(previewScope);
     c.leaveRequestsCubit.bindSession(previewScope);
@@ -48,8 +47,6 @@ void applyCompositionSession(
   final featureScope = featureScopeForSession(state, generation);
   c.shiftBreaks.bind(featureScope?.userId);
   unawaited(c.taskCoordinator.bindSession(featureScope));
-  c.managerShiftsCubit.bindSession(featureScope);
-  c.employeeShiftsCubit.bindSession(featureScope);
   c.managerAttendanceCubit.bindSession(featureScope);
   c.attendanceCalendarCubit.bindSession(featureScope);
   c.employeeAttendanceCalendarCubit.bindSession(featureScope);

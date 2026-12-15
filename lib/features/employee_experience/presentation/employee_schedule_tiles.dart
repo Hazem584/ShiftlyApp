@@ -3,7 +3,7 @@ import 'package:intl/intl.dart';
 import 'package:shiftly/core/localization/app_localizations.dart';
 import 'package:shiftly/core/utils/workspace_time.dart';
 import 'package:shiftly/features/fixed_shifts/domain/entities/eligible_shift_occurrence.dart';
-import 'package:shiftly/features/shifts/domain/repositories/shift_repository.dart';
+import 'package:shiftly/features/shifts/domain/entities/shift_models.dart';
 
 import 'employee_scheduled_shift_screen.dart';
 import 'employee_shift_details_screen.dart';

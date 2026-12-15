@@ -12,14 +12,7 @@ mixin StreamSendLocation on StreamChatRepositoryBase {
     required ChatLocation location,
     required String clientMessageId,
   }) => streamChatRequest(() async {
-    if (!await streamEnabled(workspaceId)) {
-      return legacy.sendLocation(
-        workspaceId,
-        groupId,
-        location: location,
-        clientMessageId: clientMessageId,
-      );
-    }
+    await requireStreamClient(workspaceId);
     if (!location.isValid) throw const FormatException('Invalid location');
     return sendStreamMessage(
       workspaceId,

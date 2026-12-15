@@ -8,7 +8,6 @@ import 'stream_event_subscription.dart';
 
 ChatRealtimeSubscription listenStreamEvents(
   StreamChatConnection connection,
-  ChatRealtimeSubscription old,
   void Function(stream.Event) callback,
   void Function() resync,
 ) {
@@ -34,6 +33,5 @@ ChatRealtimeSubscription listenStreamEvents(
   return StreamEventSubscription(() async {
     cancelled = true;
     await subscription.cancel();
-    await old.cancel();
   });
 }

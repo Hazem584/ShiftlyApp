@@ -2,13 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shiftly/app.dart';
 import 'package:shiftly/core/theme/app_theme.dart';
-import 'package:shiftly/core/widgets/screen_header.dart';
 import 'package:shiftly/features/attendance/presentation/widgets/attendance_tab_selector.dart';
 import 'package:shiftly/features/dashboard/data/mock_dashboard_repository.dart';
 import 'package:shiftly/features/employees/data/mock_employee_repository.dart';
 
 void main() {
-  testWidgets('compact RTL header and attendance tabs support large text', (
+  testWidgets('compact RTL attendance tabs support large text', (
     tester,
   ) async {
     await tester.binding.setSurfaceSize(const Size(320, 800));
@@ -25,26 +24,11 @@ void main() {
               body: SingleChildScrollView(
                 child: Padding(
                   padding: const EdgeInsets.all(16),
-                  child: Column(
-                    children: [
-                      ScreenHeader(
-                        title: 'Attendance & Leave',
-                        subtitle: 'Review your team attendance',
-                        icon: Icons.fact_check_outlined,
-                        action: FilledButton(
-                          onPressed: () {},
-                          child: const Text('Add employee'),
-                        ),
-                      ),
-                      const SizedBox(height: 16),
-                      StatefulBuilder(
-                        builder: (context, setState) => AttendanceTabSelector(
-                          selectedTab: selected,
-                          onSelected: (value) =>
-                              setState(() => selected = value),
-                        ),
-                      ),
-                    ],
+                  child: StatefulBuilder(
+                    builder: (context, setState) => AttendanceTabSelector(
+                      selectedTab: selected,
+                      onSelected: (value) => setState(() => selected = value),
+                    ),
                   ),
                 ),
               ),
@@ -59,13 +43,6 @@ void main() {
     await tester.pumpAndSettle();
     expect(selected, 2);
     expect(tester.takeException(), isNull);
-    final headerBottom = tester
-        .getBottomLeft(find.text('Review your team attendance'))
-        .dy;
-    expect(
-      tester.getTopLeft(find.text('Add employee')).dy,
-      greaterThan(headerBottom),
-    );
   });
 
   testWidgets(

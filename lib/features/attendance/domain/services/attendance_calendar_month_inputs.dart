@@ -2,7 +2,7 @@ import 'package:shiftly/features/attendance/domain/repositories/attendance_repos
 import 'package:shiftly/features/attendance/domain/repositories/leave_request_repository.dart';
 import 'package:shiftly/features/fixed_shifts/domain/repositories/fixed_shift_repository.dart';
 import 'package:shiftly/features/fixed_shifts/domain/services/fixed_shift_dates.dart';
-import 'package:shiftly/features/shifts/domain/repositories/shift_repository.dart';
+import 'package:shiftly/features/shifts/domain/entities/shift_models.dart';
 
 Map<String, ShiftRecord> collectValidCalendarShifts(
   List<ShiftRecord> shifts,

@@ -1,6 +1,6 @@
 import 'package:shiftly/core/utils/workspace_time.dart';
 import 'package:shiftly/features/fixed_shifts/domain/entities/eligible_shift_occurrence.dart';
-import 'package:shiftly/features/shifts/domain/repositories/shift_repository.dart';
+import 'package:shiftly/features/shifts/domain/entities/shift_models.dart';
 
 (int firstDay, int lastDay) scheduleWeekBounds(DateTime month, int week) {
   final maxDay = DateTime(month.year, month.month + 1, 0).day;

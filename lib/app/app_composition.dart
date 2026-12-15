@@ -39,8 +39,6 @@ class AppComposition extends AppCompositionState {
     leaveRequestsCubit.close();
     employeeLeaveRequestsCubit.close();
     profileCubit.close();
-    managerShiftsCubit.close();
-    employeeShiftsCubit.close();
     managerAttendanceCubit.close();
     attendanceCalendarCubit.close();
     employeeAttendanceCalendarCubit.close();

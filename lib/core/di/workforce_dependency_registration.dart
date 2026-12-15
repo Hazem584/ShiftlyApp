@@ -27,8 +27,6 @@ import 'package:shiftly/features/payroll/data/api_payroll_period_repository.dart
 import 'package:shiftly/features/payroll/domain/payroll_period_repository.dart';
 import 'package:shiftly/features/profile/data/api_self_account_deletion_repository.dart';
 import 'package:shiftly/features/profile/domain/repositories/self_account_deletion_repository.dart';
-import 'package:shiftly/features/shifts/data/api_shift_repository.dart';
-import 'package:shiftly/features/shifts/domain/repositories/shift_repository.dart';
 import 'package:shiftly/features/support/data/api_support_repository.dart';
 import 'package:shiftly/features/support/domain/support_repository.dart';
 import 'package:shiftly/features/tasks/data/api_task_repository.dart';
@@ -82,10 +80,9 @@ void registerWorkforceProductionDependencies(GetIt t) {
     ..registerLazySingleton<EmployeeRepository>(() => t<ApiWorkforceRepository>())
     ..registerLazySingleton<InvitationRepository>(() => t<ApiWorkforceRepository>())
     ..registerLazySingleton<WorkspaceRepository>(() => t<ApiWorkforceRepository>())
-    ..registerLazySingleton<ShiftRepository>(() => ApiShiftRepository(t()))
     ..registerLazySingleton<AttendanceRepository>(() => ApiAttendanceRepository(t()))
     ..registerLazySingleton<LeaveRequestRepository>(() => ApiLeaveRequestRepository(t()))
     ..registerLazySingleton<AttendanceCalendarRepository>(
-      () => ApiAttendanceCalendarRepository(t(), t(), t(), dio: t<Dio>()),
+      () => ApiAttendanceCalendarRepository(t(), t(), dio: t<Dio>()),
     );
 }

@@ -8,9 +8,7 @@ mixin StreamCancelUpload on StreamChatRepositoryBase {
     String groupId,
     String uploadId,
   ) => streamChatRequest(() async {
-    if (!await streamEnabled(workspaceId)) {
-      return legacy.cancelUpload(workspaceId, groupId, uploadId);
-    }
+    await requireStreamClient(workspaceId);
     return media.cancel(workspaceId, groupId, uploadId);
   });
 }

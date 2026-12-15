@@ -8,7 +8,6 @@ import 'package:shiftly/core/storage/platform_file.dart';
 import 'package:shiftly/features/chat/data/cache/chat_cache_database.dart';
 import 'package:shiftly/features/chat/data/cache/chat_group_cache.dart';
 import 'package:shiftly/features/chat/data/cache/chat_message_codec.dart';
-import 'package:shiftly/features/chat/data/chat_broadcast_codec.dart';
 import 'package:shiftly/features/chat/data/mock_chat_repository.dart';
 import 'package:shiftly/features/chat/domain/entities/chat_models.dart';
 import 'package:shiftly/features/chat/domain/repositories/chat_realtime.dart';
@@ -158,23 +157,6 @@ class LostResponseRepository extends RepositoryFixture {
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  test('decodes the actual Supabase broadcast envelope and rejects cross-group payloads', () {
-    final payload = ChatMessageCodec.encode(version(2));
-    final decoded = ChatBroadcastCodec.decode({
-      'type': 'broadcast',
-      'event': 'message',
-      'payload': payload,
-    }, fixtures.group);
-    expect(decoded.id, version(2).id);
-    expect(decoded.reactions.single.emoji, '👍');
-    expect(
-      () => ChatBroadcastCodec.decode({
-        'event': 'message',
-        'payload': payload,
-      }, fixtures.workspace),
-      throwsFormatException,
-    );
-  });
   test(
     'a live confirmation finishes the outbox even if the HTTP response is lost',
     () async {

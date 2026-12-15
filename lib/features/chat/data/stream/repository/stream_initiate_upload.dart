@@ -14,17 +14,7 @@ mixin StreamInitiateUpload on StreamChatRepositoryBase {
     int? durationMs,
     String? fileName,
   }) => streamChatRequest(() async {
-    if (!await streamEnabled(workspaceId)) {
-      return legacy.initiateUpload(
-        workspaceId,
-        groupId,
-        type: type,
-        mimeType: mimeType,
-        sizeBytes: sizeBytes,
-        durationMs: durationMs,
-        fileName: fileName,
-      );
-    }
+    await requireStreamClient(workspaceId);
     await connection.channel(workspaceId, groupId);
     return media.prepare(
       workspaceId,

@@ -6,7 +6,7 @@ import 'package:shiftly/core/utils/workspace_time.dart';
 import 'package:shiftly/features/attendance/domain/repositories/attendance_repository.dart';
 import 'package:shiftly/features/attendance/presentation/widgets/synced_offline_badge.dart';
 import 'package:shiftly/features/fixed_shifts/domain/repositories/fixed_shift_repository.dart';
-import 'package:shiftly/features/shifts/domain/repositories/shift_repository.dart';
+import 'package:shiftly/features/shifts/domain/entities/shift_models.dart';
 
 String attendanceMonthAbbrev(int month) => const [
   'Jan',

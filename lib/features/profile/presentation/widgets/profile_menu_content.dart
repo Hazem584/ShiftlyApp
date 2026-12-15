@@ -3,14 +3,14 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shiftly/core/localization/app_localizations.dart';
 import 'package:shiftly/core/models/manager_profile.dart';
 import 'package:shiftly/core/widgets/app_content_loading.dart';
-import 'package:shiftly/features/communication/presentation/communication_actions.dart';
-import 'package:shiftly/features/communication/presentation/communication_page.dart';
-import 'package:shiftly/features/communication/presentation/devices_storage_screen.dart';
-import 'package:shiftly/features/communication/presentation/preferences_screen.dart';
-import 'package:shiftly/features/communication/presentation/profile_edit_screen.dart';
-import 'package:shiftly/features/communication/presentation/service_information_screen.dart';
-import 'package:shiftly/features/communication/presentation/workspace_settings_screen.dart';
 import 'package:shiftly/features/profile/presentation/cubit/profile_cubit.dart';
+import 'package:shiftly/features/settings/presentation/communication_actions.dart';
+import 'package:shiftly/features/settings/presentation/communication_page.dart';
+import 'package:shiftly/features/settings/presentation/devices_storage_screen.dart';
+import 'package:shiftly/features/settings/presentation/preferences_screen.dart';
+import 'package:shiftly/features/settings/presentation/profile_edit_screen.dart';
+import 'package:shiftly/features/settings/presentation/service_information_screen.dart';
+import 'package:shiftly/features/settings/presentation/workspace_settings_screen.dart';
 
 Widget buildSigningOutPage(BuildContext context) => CommunicationPage(
   title: 'Signing out',

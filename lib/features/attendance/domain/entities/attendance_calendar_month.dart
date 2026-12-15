@@ -1,7 +1,7 @@
 import 'package:equatable/equatable.dart';
 import 'package:shiftly/core/utils/workspace_time.dart';
 import 'package:shiftly/features/attendance/domain/entities/attendance_calendar_entry.dart';
-import 'package:shiftly/features/shifts/domain/repositories/shift_repository.dart';
+import 'package:shiftly/features/shifts/domain/entities/shift_models.dart';
 
 import 'attendance_month_control.dart';
 

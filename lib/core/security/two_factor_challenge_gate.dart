@@ -21,6 +21,7 @@ class _TwoFactorChallengeGateState extends State<TwoFactorChallengeGate> {
   final _codeCtrl = TextEditingController();
   late final StreamSubscription<AuthenticationEvent> _sub;
   bool _required = false, _busy = false;
+  late bool _checking = widget.authentication.currentSession != null;
 
   @override
   void initState() {
@@ -34,11 +35,11 @@ class _TwoFactorChallengeGateState extends State<TwoFactorChallengeGate> {
 
   Future<void> _check() async {
     if (widget.authentication.currentSession == null) {
-      if (mounted && _required) setState(() => _required = false);
+      if (mounted && (_required || _checking)) setState(() => (_required = false, _checking = false));
       return;
     }
     final needed = await widget.service.needsVerification();
-    if (mounted && needed != _required) setState(() => _required = needed);
+    if (mounted && (needed != _required || _checking)) setState(() => (_required = needed, _checking = false));
   }
 
   Future<void> _verify() async {
@@ -60,6 +61,7 @@ class _TwoFactorChallengeGateState extends State<TwoFactorChallengeGate> {
 
   @override
   Widget build(BuildContext context) {
+    if (_checking) return const Scaffold(body: Center(child: CircularProgressIndicator()));
     if (!_required) return widget.child;
     return Scaffold(
       body: Center(
@@ -77,7 +79,7 @@ class _TwoFactorChallengeGateState extends State<TwoFactorChallengeGate> {
                 const SizedBox(height: 8),
                 Text(context.tr('Enter the 6-digit code from your authenticator app'), textAlign: TextAlign.center),
                 const SizedBox(height: 16),
-                TextField(controller: _codeCtrl, keyboardType: TextInputType.number, maxLength: 6, textAlign: TextAlign.center, decoration: InputDecoration(labelText: context.tr('6-digit verification code'))),
+                TextField(controller: _codeCtrl, keyboardType: TextInputType.number, maxLength: 6, textAlign: TextAlign.center, autofillHints: const [AutofillHints.oneTimeCode], onSubmitted: (_) => _verify(), decoration: InputDecoration(labelText: context.tr('6-digit verification code'))),
                 const SizedBox(height: 12),
                 FilledButton(onPressed: _busy ? null : _verify, child: Text(context.tr('Verify'))),
                 TextButton(onPressed: _busy ? null : widget.authentication.signOut, child: Text(context.tr('Sign out'))),

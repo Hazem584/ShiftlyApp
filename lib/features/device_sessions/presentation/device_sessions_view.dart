@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shiftly/core/localization/app_localizations.dart';
-import 'package:shiftly/features/communication/presentation/communication_page.dart';
 import 'package:shiftly/features/device_sessions/application/device_sessions_cubit.dart';
 import 'package:shiftly/features/device_sessions/domain/device_sessions_repository.dart';
 import 'package:shiftly/features/device_sessions/presentation/device_session_revoke_dialog.dart';
 import 'package:shiftly/features/device_sessions/presentation/device_sessions_list.dart';
+import 'package:shiftly/features/settings/presentation/communication_page.dart';
 
 class DeviceSessionsView extends StatelessWidget {
   const DeviceSessionsView({super.key, required this.onCurrentSessionRevoked});

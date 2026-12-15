@@ -1,4 +1,4 @@
-import 'package:shiftly/features/shifts/domain/repositories/shift_repository.dart';
+import 'package:shiftly/features/shifts/domain/entities/shift_models.dart';
 
 class AttendanceQuery {
   const AttendanceQuery({

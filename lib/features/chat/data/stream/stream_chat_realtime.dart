@@ -9,9 +9,10 @@ import 'stream_inbox_subscription.dart';
 import 'stream_message_event.dart';
 
 class StreamChatRealtime implements ChatInboxRealtime, ChatGroupStateRealtime {
-  StreamChatRealtime(this.connection, this.legacy);
+  StreamChatRealtime(this.connection);
+
   final StreamChatConnection connection;
-  final ChatLiveRealtime legacy;
+
   @override
   ChatRealtimeSubscription subscribeToGroup(
     String groupId,
@@ -22,6 +23,7 @@ class StreamChatRealtime implements ChatInboxRealtime, ChatGroupStateRealtime {
     (_) => changed(),
     changed,
   );
+
   @override
   ChatRealtimeSubscription subscribeToMessages(
     String groupId,
@@ -30,7 +32,6 @@ class StreamChatRealtime implements ChatInboxRealtime, ChatGroupStateRealtime {
     void Function() resync,
   ) => listenStreamEvents(
     connection,
-    legacy.subscribeToMessages(groupId, membershipId, message, resync),
     (event) => dispatchStreamMessage(event, groupId, message, resync),
     resync,
   );
@@ -53,16 +54,11 @@ class StreamChatRealtime implements ChatInboxRealtime, ChatGroupStateRealtime {
     String membershipId,
     void Function(ChatInboxActivity) onActivity,
     void Function() onResync,
-  ) => subscribeStreamInbox(
-    connection,
-    legacy.subscribeToInbox(workspaceId, membershipId, onResync),
-    onActivity,
-    onResync,
-  );
+  ) => subscribeStreamInbox(connection, onActivity, onResync);
 
   @override
   ChatRealtimeSubscription subscribeToGroupState(
     String groupId,
     void Function() changed,
-  ) => subscribeStreamGroupState(connection, legacy, groupId, changed);
+  ) => subscribeStreamGroupState(connection, groupId, changed);
 }

@@ -11,20 +11,12 @@ mixin StreamReconcileMessages on StreamChatRepositoryBase {
     String groupId,
     List<String> ids,
   ) => streamChatRequest(() async {
-    if (!await streamEnabled(workspaceId)) {
-      return legacy.reconcileMessages(workspaceId, groupId, ids);
-    }
+    await requireStreamClient(workspaceId);
     final channel = await connection.channel(workspaceId, groupId);
     final response = await channel.getMessagesById(ids);
-    final current = response.messages
+    return response.messages
         .where(StreamChatMapper.supported)
         .map((m) => StreamChatMapper.message(m, groupId))
         .toList();
-    final missing = ids.where((id) => !current.any((m) => m.id == id)).toList();
-    return [
-      ...current,
-      if (missing.isNotEmpty)
-        ...await legacy.reconcileMessages(workspaceId, groupId, missing),
-    ];
   });
 }

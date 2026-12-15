@@ -3,7 +3,7 @@ import 'package:shiftly/core/error/api_error_parser.dart';
 import 'package:shiftly/core/localization/app_localizations.dart';
 import 'package:shiftly/core/widgets/manager_form_page.dart';
 import 'package:shiftly/features/chat/presentation/cubit/chat_message_uuid.dart';
-import 'package:shiftly/features/communication/presentation/communication_appearance.dart';
+import 'package:shiftly/features/settings/presentation/communication_appearance.dart';
 import 'package:shiftly/features/team_work/domain/team_work_repository.dart';
 import 'package:shiftly/features/team_work/presentation/widgets/publish_announcement_form.dart';
 

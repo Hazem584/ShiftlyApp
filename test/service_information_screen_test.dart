@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:shiftly/features/communication/presentation/service_information_screen.dart';
+import 'package:shiftly/features/settings/presentation/service_information_screen.dart';
 
 void main() {
   testWidgets(

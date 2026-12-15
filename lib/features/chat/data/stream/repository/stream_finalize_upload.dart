@@ -14,16 +14,7 @@ mixin StreamFinalizeUpload on StreamChatRepositoryBase {
     required String clientMessageId,
     String? caption,
   }) => streamChatRequest(() async {
-    if (!await streamEnabled(workspaceId)) {
-      return legacy.finalizeUpload(
-        workspaceId,
-        groupId,
-        type: type,
-        uploadId: uploadId,
-        clientMessageId: clientMessageId,
-        caption: caption,
-      );
-    }
+    await requireStreamClient(workspaceId);
     final result = await sendStreamMessage(
       workspaceId,
       groupId,

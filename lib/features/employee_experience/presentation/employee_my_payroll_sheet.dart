@@ -32,7 +32,7 @@ class _EmployeeMyPayrollSheet extends StatelessWidget {
     final workspaceName = member?.workspace.name ?? 'Shiftly';
     final c = summary.currency;
     String money(double v) => '${v.toStringAsFixed(2)} $c';
-    String hrs(int m) => '${(m / 60).toStringAsFixed(2)} h';
+    String hrs(int m) => '${(m / 60).toStringAsFixed(2)} ${context.tr('h')}';
     final daily = summary.monthlySalary != null && summary.payrollWorkDays > 0
         ? summary.monthlySalary! / summary.payrollWorkDays
         : 0.0;
@@ -57,7 +57,7 @@ class _EmployeeMyPayrollSheet extends StatelessWidget {
       (context.tr('Absent days'), '${summary.absentDaysMonth}'),
       (context.tr('Worked hours'), hrs(summary.workedMinutesMonth)),
       (context.tr('Extra shift hours'), hrs(summary.overtimeMinutesMonth)),
-      (context.tr('Late minutes'), '${summary.lateMinutesMonth} min'),
+      (context.tr('Late minutes'), '${summary.lateMinutesMonth} ${context.tr('min')}'),
       (context.tr('Base pay'), '+ ${money(summary.basePayMonth)}'),
       (context.tr('Overtime pay'), '+ ${money(summary.overtimePayMonth)}'),
       if (summary.bonusesMonth > 0)

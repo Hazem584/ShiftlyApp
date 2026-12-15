@@ -9,8 +9,6 @@ import 'package:shiftly/features/fixed_shifts/presentation/cubit/fixed_shifts_cu
 import 'package:shiftly/features/fixed_shifts/presentation/selfie/attendance_selfie_capture.dart';
 import 'package:shiftly/features/notifications/presentation/cubit/notifications_cubit.dart';
 import 'package:shiftly/features/profile/presentation/cubit/profile_cubit.dart';
-import 'package:shiftly/features/shifts/presentation/cubit/employee_shifts_cubit.dart';
-import 'package:shiftly/features/shifts/presentation/cubit/manager_shifts_cubit.dart';
 import 'package:shiftly/features/workspaces/presentation/cubit/workspaces_cubit.dart';
 
 void initializeWorkforceComposition(
@@ -46,10 +44,6 @@ void initializeWorkforceComposition(
     c.profile,
     onProfileChanged: c.sessionCoordinator?.synchronizeProfile,
   );
-  c.managerShiftsCubit = ManagerShiftsCubit(
-    c.shifts,
-    onDashboardChanged: invalidateDashboardAndCalendar,
-  );
   c.managerAttendanceCubit = ManagerAttendanceCubit(
     c.attendance,
     onDashboardChanged: invalidateDashboardAndCalendar,
@@ -72,11 +66,5 @@ void initializeWorkforceComposition(
       await c.employeeAttendanceCubit.load(refresh: true);
       invalidateDashboardAndCalendar();
     },
-  );
-  c.employeeShiftsCubit = EmployeeShiftsCubit(
-    c.shifts,
-    c.attendance,
-    onAttendanceChanged: () => c.employeeAttendanceCubit.load(refresh: true),
-    onDashboardChanged: invalidateDashboardAndCalendar,
   );
 }

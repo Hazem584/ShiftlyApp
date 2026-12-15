@@ -54,7 +54,6 @@ void initializeCoreComposition(
     ..leaveRequests = repos.leaveRequests
     ..profile = repos.profile
     ..profileImagePicker = repos.profileImagePicker
-    ..shifts = repos.shifts
     ..attendance = repos.attendance
     ..fixedShifts = repos.fixedShifts
     ..notifications = repos.notifications
@@ -80,7 +79,6 @@ void initializeCoreComposition(
   final calendar =
       registered<AttendanceCalendarRepository>() ??
       ApiAttendanceCalendarRepository(
-        c.shifts,
         c.attendance,
         c.leaveRequests,
         dio: dio,
@@ -88,7 +86,6 @@ void initializeCoreComposition(
   c.attendanceCalendarCubit = AttendanceCalendarCubit(calendar);
   c.employeeAttendanceCalendarCubit = EmployeeAttendanceCalendarCubit(
     ApiAttendanceCalendarRepository(
-      c.shifts,
       c.attendance,
       c.leaveRequests,
       dio: dio,

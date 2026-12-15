@@ -6,12 +6,10 @@ import 'stream_event_listener.dart';
 
 ChatRealtimeSubscription subscribeStreamGroupState(
   StreamChatConnection connection,
-  ChatLiveRealtime legacy,
   String groupId,
   void Function() changed,
 ) => listenStreamEvents(
   connection,
-  (legacy as ChatGroupStateRealtime).subscribeToGroupState(groupId, changed),
   (event) {
     if (isStreamGroupStateEvent(event, groupId)) {
       changed();

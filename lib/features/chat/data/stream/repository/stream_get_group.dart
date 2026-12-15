@@ -8,7 +8,7 @@ mixin StreamGetGroup on StreamChatRepositoryBase {
   @override
   Future<ChatGroup> getGroup(String workspaceId, String groupId) =>
       streamChatRequest(() async {
-        final base = await legacy.getGroup(workspaceId, groupId);
+        final base = await groups.getGroup(workspaceId, groupId);
         if (!await streamEnabled(workspaceId)) return base;
         return StreamChatMapper.group(
           base,

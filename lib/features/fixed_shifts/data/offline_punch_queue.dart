@@ -22,12 +22,13 @@ class OfflinePunchQueue implements OfflinePunchStore {
     if (raw == null || raw.isEmpty) return const [];
     try {
       final decoded = jsonDecode(raw);
-      if (decoded is! List) throw const FormatException('Invalid offline punches');
-      return decoded
-          .map((item) => OfflinePunchItem.fromJson(Map<String, Object?>.from(item as Map)))
-          .toList(growable: false);
+      if (decoded is! List) return const [];
+      final items = <OfflinePunchItem>[];
+      for (final item in decoded) {
+        try { items.add(OfflinePunchItem.fromJson(Map<String, Object?>.from(item as Map))); } catch (_) {}
+      }
+      return items;
     } catch (_) {
-      await store.remove(_storageKey);
       return const [];
     }
   }

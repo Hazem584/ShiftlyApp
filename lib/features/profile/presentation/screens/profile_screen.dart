@@ -4,10 +4,10 @@ import 'package:shiftly/core/localization/app_localizations.dart';
 import 'package:shiftly/core/widgets/app_content_loading.dart';
 import 'package:shiftly/core/widgets/confirm_action.dart';
 import 'package:shiftly/core/widgets/empty_state.dart';
-import 'package:shiftly/features/communication/presentation/communication_page.dart';
-import 'package:shiftly/features/communication/presentation/delete_my_account_tile.dart';
 import 'package:shiftly/features/profile/presentation/cubit/profile_cubit.dart';
 import 'package:shiftly/features/profile/presentation/widgets/profile_menu_content.dart';
+import 'package:shiftly/features/settings/presentation/communication_page.dart';
+import 'package:shiftly/features/settings/presentation/delete_my_account_tile.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({this.onLogout, super.key});

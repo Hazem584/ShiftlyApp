@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:shiftly/core/localization/app_localizations.dart';
 import 'package:shiftly/core/widgets/dashboard_card_loading.dart';
-import 'package:shiftly/features/communication/presentation/announcement_detail_screen.dart';
-import 'package:shiftly/features/communication/presentation/communication_actions.dart';
+import 'package:shiftly/features/settings/presentation/communication_actions.dart';
 import 'package:shiftly/features/team_work/domain/team_work_models.dart';
 import 'package:shiftly/features/team_work/domain/team_work_repository.dart';
+import 'package:shiftly/features/team_work/presentation/announcements/announcement_detail_screen.dart';
 import 'package:shiftly/features/team_work/presentation/cubit/work_feed_cubit.dart';
 import 'package:shiftly/features/team_work/presentation/widgets/pending_announcement_card.dart';
 

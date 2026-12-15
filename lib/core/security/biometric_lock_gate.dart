@@ -83,6 +83,14 @@ class _BiometricLockGateState extends State<BiometricLockGate> with WidgetsBindi
               Text(context.tr('Use biometrics or device PIN to continue'), textAlign: TextAlign.center),
               const SizedBox(height: 20),
               FilledButton.icon(onPressed: _unlock, icon: const Icon(Icons.lock_open_rounded), label: Text(context.tr('Unlock'))),
+              if (widget.authentication != null)
+                TextButton(
+                  onPressed: () {
+                    setState(() => _locked = false);
+                    widget.authentication!.signOut();
+                  },
+                  child: Text(context.tr('Sign out')),
+                ),
             ],
           ),
         ),

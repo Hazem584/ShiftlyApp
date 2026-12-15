@@ -9,7 +9,7 @@ mixin StreamCreateGroup on StreamChatRepositoryBase {
     required String name,
     String? description,
     required List<String> memberMembershipIds,
-  }) => legacy.createGroup(
+  }) => groups.createGroup(
     workspaceId,
     name: name,
     description: description,

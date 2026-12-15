@@ -2,7 +2,7 @@ import 'package:equatable/equatable.dart';
 import 'package:shiftly/core/serialization/api_model_parser.dart';
 import 'package:shiftly/features/attendance/domain/entities/leave_request_status.dart';
 import 'package:shiftly/features/attendance/domain/entities/leave_request_type.dart';
-import 'package:shiftly/features/shifts/domain/repositories/shift_repository.dart';
+import 'package:shiftly/features/shifts/domain/entities/shift_models.dart';
 
 class LeaveRequestRecord extends Equatable {
   const LeaveRequestRecord({

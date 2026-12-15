@@ -5,12 +5,12 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shiftly/core/routing/open_app_route.dart';
 import 'package:shiftly/core/session/feature_scope.dart';
-import 'package:shiftly/features/communication/presentation/communication_actions.dart';
-import 'package:shiftly/features/communication/presentation/notification_unavailable_screen.dart';
 import 'package:shiftly/features/notifications/domain/repositories/notification_repository.dart';
 import 'package:shiftly/features/notifications/presentation/cubit/notifications_cubit.dart';
 import 'package:shiftly/features/notifications/presentation/utils/notification_destination.dart';
 import 'package:shiftly/features/notifications/presentation/utils/notification_destination_verifier.dart';
+import 'package:shiftly/features/settings/presentation/communication_actions.dart';
+import 'package:shiftly/features/settings/presentation/notification_unavailable_screen.dart';
 
 abstract final class NotificationsScreenNotificationNavigator {
   static final _uuid = RegExp(

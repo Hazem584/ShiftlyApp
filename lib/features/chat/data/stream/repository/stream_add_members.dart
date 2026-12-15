@@ -6,5 +6,5 @@ mixin StreamAddMembers on StreamChatRepositoryBase {
     String workspaceId,
     String groupId,
     List<String> membershipIds,
-  ) => legacy.addMembers(workspaceId, groupId, membershipIds);
+  ) => groups.addMembers(workspaceId, groupId, membershipIds);
 }

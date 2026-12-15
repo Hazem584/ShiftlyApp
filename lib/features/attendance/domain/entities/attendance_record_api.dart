@@ -3,7 +3,7 @@ import 'package:shiftly/features/attendance/domain/entities/attendance_record_me
 import 'package:shiftly/features/attendance/domain/entities/attendance_shift_summary.dart';
 import 'package:shiftly/features/breaks/domain/shift_break_state.dart';
 import 'package:shiftly/features/fixed_shifts/domain/entities/fixed_shift_models.dart';
-import 'package:shiftly/features/shifts/domain/repositories/shift_repository.dart';
+import 'package:shiftly/features/shifts/domain/entities/shift_models.dart';
 
 class AttendanceRecordApi extends AttendanceRecordMeta {
   const AttendanceRecordApi({

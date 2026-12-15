@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shiftly/core/security/totp_enrollment.dart';
 import 'package:shiftly/core/security/totp_two_factor_service.dart';
-import 'package:shiftly/features/communication/presentation/two_factor_setup_dialog.dart';
+import 'package:shiftly/features/settings/presentation/two_factor_setup_dialog.dart';
 
 class _EnrollmentService extends TotpTwoFactorService {
   String? accepted;

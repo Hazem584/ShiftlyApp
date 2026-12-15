@@ -1,7 +1,7 @@
 import 'package:shiftly/core/serialization/api_model_parser.dart';
 import 'package:shiftly/features/attendance/domain/repositories/leave_request_repository.dart';
 import 'package:shiftly/features/auth/domain/entities/current_user.dart';
-import 'package:shiftly/features/shifts/domain/repositories/shift_repository.dart';
+import 'package:shiftly/features/shifts/domain/entities/shift_models.dart';
 
 List<LeaveRequestRecord> initialMockLeaveRequests() => [
   buildMockLeaveRequest(

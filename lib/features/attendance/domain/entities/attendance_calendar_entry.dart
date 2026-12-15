@@ -2,7 +2,7 @@ import 'package:equatable/equatable.dart';
 import 'package:shiftly/features/attendance/domain/entities/calendar_attendance_status.dart';
 import 'package:shiftly/features/attendance/domain/repositories/attendance_repository.dart';
 import 'package:shiftly/features/attendance/domain/repositories/leave_request_repository.dart';
-import 'package:shiftly/features/shifts/domain/repositories/shift_repository.dart';
+import 'package:shiftly/features/shifts/domain/entities/shift_models.dart';
 
 class AttendanceCalendarEntry extends Equatable {
   const AttendanceCalendarEntry({

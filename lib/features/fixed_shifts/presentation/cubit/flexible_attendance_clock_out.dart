@@ -1,7 +1,6 @@
 import 'dart:async';
 
-import 'package:shiftly/core/error/failure.dart';
-import 'package:shiftly/features/fixed_shifts/domain/repositories/fixed_shift_repository.dart';
+import 'package:shiftly/core/models/attendance_location_point.dart';
 import 'package:shiftly/features/fixed_shifts/domain/repositories/offline_capable_fixed_shift_repository.dart';
 import 'package:shiftly/features/fixed_shifts/presentation/cubit/fixed_shift_cubit_helpers.dart';
 import 'package:shiftly/features/fixed_shifts/presentation/cubit/fixed_shifts_cubit.dart';
@@ -78,18 +77,11 @@ Future<FixedShiftMutationResult> performFlexibleClockOut(
           );
         } catch (_) {}
       }
-      host.emitState(
-        host.state.copyWith(
-          clockingOut: false,
-          offlinePending: queued ? host.state.offlinePending + 1 : null,
-          failure: queued
-              ? const Failure(
-                  message:
-                      'Saved offline — will sync automatically when online.',
-                )
-              : fixedShiftFailure(error, 'Unable to clock out.'),
-        ),
-      );
+      if (queued) {
+        host.emitState(host.state.copyWith(clockingOut: false, clearFailure: true, offlinePending: host.state.offlinePending + 1));
+        return FixedShiftMutationResult.queued;
+      }
+      host.emitState(host.state.copyWith(clockingOut: false, failure: fixedShiftFailure(error, 'Unable to clock out.')));
     }
     return FixedShiftMutationResult.failure;
   } finally {

@@ -16,8 +16,6 @@ import 'package:shiftly/features/notifications/domain/repositories/notification_
 import 'package:shiftly/features/profile/data/mock_profile_repository.dart';
 import 'package:shiftly/features/profile/data/profile_image_picker.dart';
 import 'package:shiftly/features/profile/domain/repositories/profile_repository.dart';
-import 'package:shiftly/features/shifts/data/mock_shift_repository.dart';
-import 'package:shiftly/features/shifts/domain/repositories/shift_repository.dart';
 import 'package:shiftly/features/workspaces/data/mock_workspace_repository.dart';
 import 'package:shiftly/features/workspaces/domain/repositories/workspace_repository.dart';
 
@@ -60,10 +58,6 @@ class AppRepositories {
         dependencies.profileImagePicker ??
         registered<ProfileImagePicker>() ??
         DeviceProfileImagePicker();
-    shifts =
-        dependencies.shiftRepository ??
-        registered<ShiftRepository>() ??
-        const MockShiftRepository();
     attendance =
         dependencies.attendanceRepository ??
         registered<AttendanceRepository>() ??
@@ -92,7 +86,6 @@ class AppRepositories {
   late final LeaveRequestRepository leaveRequests;
   late final ProfileRepository profile;
   late final ProfileImagePicker profileImagePicker;
-  late final ShiftRepository shifts;
   late final AttendanceRepository attendance;
   late final FixedShiftRepository fixedShifts;
   late final NotificationRepository notifications;

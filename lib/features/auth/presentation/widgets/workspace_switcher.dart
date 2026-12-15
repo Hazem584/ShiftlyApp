@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shiftly/core/session/session_coordinator.dart';
-import 'package:shiftly/features/communication/presentation/communication_appearance.dart';
-import 'package:shiftly/features/communication/presentation/workspace_switcher_screen.dart';
+import 'package:shiftly/features/settings/presentation/communication_appearance.dart';
+import 'package:shiftly/features/settings/presentation/workspace_switcher_screen.dart';
 
 Future<void> showWorkspaceSwitcher(
   BuildContext context, {

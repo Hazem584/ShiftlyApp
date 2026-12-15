@@ -1,5 +1,7 @@
 import 'dart:typed_data';
 
+import 'package:shiftly/core/error/api_exception.dart';
+import 'package:shiftly/core/error/failure.dart';
 import 'package:shiftly/features/chat/domain/entities/chat_models.dart';
 import 'package:shiftly/features/chat/domain/entities/chat_upload_cancellation.dart';
 
@@ -16,12 +18,10 @@ mixin StreamUploadSigned on StreamChatRepositoryBase {
     ChatUploadCancellation? cancellation,
   }) => streamChatRequest(() async {
     if (authorization.bucket != 'stream-chat') {
-      return legacy.uploadSigned(
-        authorization,
-        bytes,
-        mimeType,
-        onProgress: onProgress,
-        cancellation: cancellation,
+      throw const ApiException(
+        code: 'UNSUPPORTED_UPLOAD_DESTINATION',
+        kind: FailureKind.validation,
+        message: 'Unsupported upload destination.',
       );
     }
     return media.upload(

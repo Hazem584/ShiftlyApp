@@ -9,7 +9,7 @@ import 'package:shiftly/features/attendance/domain/repositories/attendance_repos
 import 'package:shiftly/features/attendance/presentation/cubit/manager_attendance_cubit.dart';
 import 'package:shiftly/features/attendance/presentation/widgets/manager_attendance_filters_dialog.dart';
 import 'package:shiftly/features/attendance/presentation/widgets/manager_attendance_lists.dart';
-import 'package:shiftly/features/shifts/domain/repositories/shift_repository.dart';
+import 'package:shiftly/features/shifts/domain/entities/shift_models.dart';
 
 class ManagerAttendancePanel extends StatelessWidget {
   const ManagerAttendancePanel({required this.timezone, super.key});

@@ -25,8 +25,7 @@ import 'package:shiftly/features/attendance/presentation/widgets/attendance_dail
 import 'package:shiftly/features/attendance/presentation/widgets/attendance_month_summary.dart';
 import 'package:shiftly/features/auth/domain/entities/current_user.dart';
 import 'package:shiftly/features/fixed_shifts/domain/entities/fixed_shift_models.dart';
-import 'package:shiftly/features/shifts/data/api_shift_repository.dart';
-import 'package:shiftly/features/shifts/domain/repositories/shift_repository.dart';
+import 'package:shiftly/features/shifts/domain/entities/shift_models.dart';
 
 const _workspace = 'workspace';
 
@@ -163,21 +162,6 @@ ApiPagination _pagination(int page, int totalPages) => ApiPagination(
   total: totalPages * 100,
   totalPages: totalPages,
 );
-
-class _ShiftRepository implements ShiftRepository {
-  final queries = <ShiftQuery>[];
-  @override
-  Future<ShiftPage> listWorkspaceShifts(
-    String workspaceId,
-    ShiftQuery query,
-  ) async {
-    queries.add(query);
-    return ShiftPage(data: const [], pagination: _pagination(query.page, 2));
-  }
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
-}
 
 class _AttendanceRepository implements AttendanceRepository {
   _AttendanceRepository({this.records = const []});
@@ -328,7 +312,6 @@ void main() {
         ),
       );
       final repository = ApiAttendanceCalendarRepository(
-        ApiShiftRepository(dio),
         ApiAttendanceRepository(dio),
         ApiLeaveRequestRepository(dio),
         dio: dio,
@@ -341,7 +324,6 @@ void main() {
         month: 11,
       );
       expect(paths.toSet(), {
-        '/shifts/me',
         '/attendance/me',
         '/leave-requests/me',
         '/workspaces/workspace/attendance-schedule',
@@ -485,7 +467,6 @@ void main() {
     );
     final records = <AttendanceRecordApi>[];
     final repository = ApiAttendanceCalendarRepository(
-      _ShiftRepository(),
       _AttendanceRepository(records: records),
       _LeaveRepository(),
       dio: dio,
@@ -586,11 +567,9 @@ void main() {
   test(
     'uses DST-safe month boundaries and loads every pagination page',
     () async {
-      final shifts = _ShiftRepository();
       final attendance = _AttendanceRepository();
       final leave = _LeaveRepository();
       final repository = ApiAttendanceCalendarRepository(
-        shifts,
         attendance,
         leave,
         dio: null,
@@ -603,12 +582,8 @@ void main() {
         month: 3,
       );
 
-      expect(shifts.queries.map((query) => query.page), [1, 2]);
       expect(attendance.queries.map((query) => query.page), [1, 2]);
       expect(leave.queries.map((query) => query.page), [1, 2]);
-      expect(shifts.queries.first.limit, 100);
-      expect(shifts.queries.first.from, DateTime.utc(2026, 3, 1, 5));
-      expect(shifts.queries.first.to, DateTime.utc(2026, 4, 1, 4));
       expect(attendance.queries.first.from, DateTime.utc(2026, 2, 27, 5));
       expect(attendance.queries.first.to, DateTime.utc(2026, 4, 3, 4));
       expect(leave.queries.first.status, LeaveRequestStatus.approved);
@@ -716,7 +691,6 @@ void main() {
       clockInAt: DateTime.utc(2026, 4, 1),
     );
     final repository = ApiAttendanceCalendarRepository(
-      _ShiftRepository(),
       _AttendanceRepository(records: [record]),
       _LeaveRepository(),
       dio: null,

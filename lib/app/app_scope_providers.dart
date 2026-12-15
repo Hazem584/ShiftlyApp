@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shiftly/app/app_composition.dart';
 import 'package:shiftly/core/offline/read_sync_cubit.dart';
-import 'package:shiftly/features/chat/data/chat_realtime.dart';
+import 'package:shiftly/features/chat/domain/repositories/chat_realtime.dart';
 import 'package:shiftly/features/chat/domain/repositories/chat_repository.dart';
 import 'package:shiftly/features/fixed_shifts/domain/repositories/fixed_shift_repository.dart';
 import 'package:shiftly/features/payroll/data/pdf_payslip_exporter.dart';
@@ -24,7 +24,6 @@ Widget buildAppScopeProviders({
       RepositoryProvider.value(value: composition.leaveRequests),
       RepositoryProvider.value(value: composition.profile),
       RepositoryProvider.value(value: composition.profileImagePicker),
-      RepositoryProvider.value(value: composition.shifts),
       RepositoryProvider.value(value: composition.attendance),
       RepositoryProvider<ReportExporter>(
         create: (_) => AttendanceReportExporter(),
@@ -55,8 +54,6 @@ Widget buildAppScopeProviders({
         BlocProvider.value(value: composition.leaveRequestsCubit),
         BlocProvider.value(value: composition.employeeLeaveRequestsCubit),
         BlocProvider.value(value: composition.profileCubit),
-        BlocProvider.value(value: composition.managerShiftsCubit),
-        BlocProvider.value(value: composition.employeeShiftsCubit),
         BlocProvider.value(value: composition.managerAttendanceCubit),
         BlocProvider.value(value: composition.attendanceCalendarCubit),
         BlocProvider.value(

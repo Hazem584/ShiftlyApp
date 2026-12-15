@@ -6,5 +6,5 @@ mixin StreamRemoveMember on StreamChatRepositoryBase {
     String workspaceId,
     String groupId,
     String membershipId,
-  ) => legacy.removeMember(workspaceId, groupId, membershipId);
+  ) => groups.removeMember(workspaceId, groupId, membershipId);
 }

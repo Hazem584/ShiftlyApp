@@ -2,7 +2,7 @@ import 'package:equatable/equatable.dart';
 import 'package:shiftly/core/serialization/api_model_parser.dart';
 import 'package:shiftly/features/dashboard/domain/entities/dashboard_attendance_status.dart';
 import 'package:shiftly/features/dashboard/domain/entities/dashboard_models_parsers.dart';
-import 'package:shiftly/features/shifts/domain/repositories/shift_repository.dart';
+import 'package:shiftly/features/shifts/domain/entities/shift_models.dart';
 
 class DashboardAttendance extends Equatable {
   const DashboardAttendance({

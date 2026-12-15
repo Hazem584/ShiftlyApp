@@ -10,7 +10,6 @@ import 'package:shiftly/features/fixed_shifts/presentation/widgets/saved_schedul
 import 'employee_shift_details_screen.dart';
 
 export 'package:shiftly/features/fixed_shifts/presentation/widgets/legacy_clock_in_review_card.dart';
-export 'package:shiftly/features/shifts/presentation/screens/employee_shifts_screen.dart';
 
 class EmployeeAttendanceGateActions extends StatelessWidget {
   const EmployeeAttendanceGateActions({

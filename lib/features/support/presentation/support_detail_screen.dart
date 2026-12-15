@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:shiftly/core/error/api_exception.dart';
 import 'package:shiftly/core/localization/app_localizations.dart';
-import 'package:shiftly/features/communication/presentation/communication_appearance.dart';
+import 'package:shiftly/features/settings/presentation/communication_appearance.dart';
 import 'package:uuid/uuid.dart';
 
 import '../domain/support_models.dart';

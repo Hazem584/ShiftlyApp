@@ -7,24 +7,16 @@ mixin StreamMarkRead on StreamChatRepositoryBase {
   Future<void> markRead(String workspaceId, String groupId, String messageId) =>
       streamChatRequest(() async {
         final generation = connection.generation;
-        if (await streamEnabled(workspaceId)) {
-          final channel = await connection.channel(workspaceId, groupId);
-          final cached = channel.state?.messages.any((m) => m.id == messageId);
-          if (cached == true ||
-              await history.find(workspaceId, groupId, messageId) != null) {
-            await channel.markRead(messageId: messageId);
-            await history.legacyReads.markEarlierRead(workspaceId, groupId);
-            connection.publishInboxActivity(
-              generation,
-              ChatInboxRead(groupId, messageId),
-            );
-            return;
-          }
+        await requireStreamClient(workspaceId);
+        final channel = await connection.channel(workspaceId, groupId);
+        final cached = channel.state?.messages.any((m) => m.id == messageId);
+        if (cached == true ||
+            await history.find(workspaceId, groupId, messageId) != null) {
+          await channel.markRead(messageId: messageId);
+          connection.publishInboxActivity(
+            generation,
+            ChatInboxRead(groupId, messageId),
+          );
         }
-        await legacy.markRead(workspaceId, groupId, messageId);
-        connection.publishInboxActivity(
-          generation,
-          ChatInboxRead(groupId, messageId),
-        );
       });
 }

@@ -13,7 +13,7 @@ import 'package:shiftly/features/attendance/domain/repositories/attendance_repos
 import 'package:shiftly/features/attendance/domain/repositories/leave_request_repository.dart';
 import 'package:shiftly/features/chat/data/cache/chat_cache_database.dart';
 import 'package:shiftly/features/chat/data/cache/chat_database_factory.dart';
-import 'package:shiftly/features/chat/data/chat_realtime.dart';
+import 'package:shiftly/features/chat/domain/repositories/chat_realtime.dart';
 import 'package:shiftly/features/chat/domain/repositories/chat_repository.dart';
 import 'package:shiftly/features/dashboard/domain/repositories/dashboard_repository.dart';
 import 'package:shiftly/features/employees/domain/repositories/employee_repository.dart';
@@ -23,7 +23,6 @@ import 'package:shiftly/features/notifications/domain/repositories/notification_
 import 'package:shiftly/features/onboarding/domain/repositories/onboarding_storage.dart';
 import 'package:shiftly/features/profile/data/profile_image_picker.dart';
 import 'package:shiftly/features/profile/domain/repositories/profile_repository.dart';
-import 'package:shiftly/features/shifts/domain/repositories/shift_repository.dart';
 import 'package:shiftly/features/workspaces/domain/repositories/workspace_repository.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -52,7 +51,6 @@ abstract final class DependencyRegistration {
     required EmployeeRepository employeeRepository,
     required InvitationRepository invitationRepository,
     required WorkspaceRepository workspaceRepository,
-    required ShiftRepository shiftRepository,
     required AttendanceRepository attendanceRepository,
     required LeaveRequestRepository leaveRequestRepository,
     required NotificationRepository notificationRepository,
@@ -69,7 +67,6 @@ abstract final class DependencyRegistration {
     employeeRepository: employeeRepository,
     invitationRepository: invitationRepository,
     workspaceRepository: workspaceRepository,
-    shiftRepository: shiftRepository,
     attendanceRepository: attendanceRepository,
     leaveRequestRepository: leaveRequestRepository,
     notificationRepository: notificationRepository,

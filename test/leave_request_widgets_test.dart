@@ -8,7 +8,7 @@ import 'package:shiftly/features/attendance/domain/repositories/leave_request_re
 import 'package:shiftly/features/attendance/presentation/cubit/employee_leave_requests_cubit.dart';
 import 'package:shiftly/features/attendance/presentation/widgets/employee_leave_requests_panel.dart';
 import 'package:shiftly/features/auth/domain/entities/current_user.dart';
-import 'package:shiftly/features/shifts/domain/repositories/shift_repository.dart';
+import 'package:shiftly/features/shifts/domain/entities/shift_models.dart';
 
 const _scope = FeatureSessionScope(
   userId: 'employee',

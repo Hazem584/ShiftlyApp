@@ -14,17 +14,8 @@ mixin StreamSendMessage on StreamChatRepositoryBase {
     required String clientMessageId,
     String? replyToMessageId,
   }) => streamChatRequest(() async {
-    if (!await streamEnabled(workspaceId)) {
-      return legacy.sendMessage(
-        workspaceId,
-        groupId,
-        text: text,
-        clientMessageId: clientMessageId,
-        replyToMessageId: replyToMessageId,
-      );
-    }
+    await requireStreamClient(workspaceId);
     final reply = await streamReply(
-      legacy,
       history,
       workspaceId,
       groupId,

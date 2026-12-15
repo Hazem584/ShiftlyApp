@@ -11,7 +11,7 @@ import 'package:shiftly/features/attendance/presentation/cubit/manager_attendanc
 import 'package:shiftly/features/attendance/presentation/widgets/attendance_rejection_dialog.dart';
 import 'package:shiftly/features/attendance/presentation/widgets/manager_attendance_panel.dart';
 import 'package:shiftly/features/auth/domain/entities/current_user.dart';
-import 'package:shiftly/features/shifts/domain/repositories/shift_repository.dart';
+import 'package:shiftly/features/shifts/domain/entities/shift_models.dart';
 
 const _reasonKey = Key('attendance-rejection-reason');
 const _confirmKey = Key('confirm-reject-attendance');

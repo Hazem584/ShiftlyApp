@@ -1,7 +1,8 @@
 import 'dart:async';
 
+import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart' hide group;
-import 'package:shiftly/features/chat/data/mock_chat_repository.dart';
+import 'package:shiftly/features/chat/data/api_chat_groups_repository.dart';
 import 'package:shiftly/features/chat/data/stream/stream_chat_realtime.dart';
 import 'package:shiftly/features/chat/data/stream/stream_chat_repository.dart';
 import 'package:shiftly/features/chat/domain/entities/chat_models.dart';
@@ -13,7 +14,6 @@ import 'stream_chat_transport_test.dart'
         TestChannel,
         TestChannelState,
         TestConnection,
-        TestLegacyRealtime,
         group,
         member,
         message,
@@ -116,7 +116,7 @@ class _InboxFixture {
     repository = StreamChatRepository(legacy, connection);
     cubit = ChatGroupsCubit(
       repository,
-      realtime: StreamChatRealtime(connection, TestLegacyRealtime()),
+      realtime: StreamChatRealtime(connection),
     )..bindSession(session);
   }
 
@@ -132,7 +132,8 @@ class _InboxFixture {
   }
 }
 
-class _Legacy extends MockChatRepository {
+class _Legacy extends ApiChatGroupsRepository {
+  _Legacy() : super(Dio());
   @override
   Future<List<ChatGroup>> listGroups(String workspaceId) async => [snapshot()];
 

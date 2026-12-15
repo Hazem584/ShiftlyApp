@@ -1,13 +1,12 @@
 import 'package:get_it/get_it.dart';
-import 'package:shiftly/features/chat/data/api_chat_repository.dart';
+import 'package:shiftly/features/chat/data/api_chat_groups_repository.dart';
 import 'package:shiftly/features/chat/data/cache/chat_media_cache.dart';
 import 'package:shiftly/features/chat/data/cache/chat_message_cache.dart';
-import 'package:shiftly/features/chat/data/chat_realtime.dart';
 import 'package:shiftly/features/chat/data/outbox/chat_outbox_storage.dart';
-import 'package:shiftly/features/chat/data/signed_chat_upload_client.dart';
 import 'package:shiftly/features/chat/data/stream/stream_chat_connection.dart';
 import 'package:shiftly/features/chat/data/stream/stream_chat_realtime.dart';
 import 'package:shiftly/features/chat/data/stream/stream_chat_repository.dart';
+import 'package:shiftly/features/chat/domain/repositories/chat_realtime.dart';
 import 'package:shiftly/features/chat/domain/repositories/chat_repository.dart';
 import 'package:shiftly/features/chat/domain/services/chat_outbox_coordinator.dart';
 import 'package:shiftly/features/notifications/data/api_notification_repository.dart';
@@ -38,8 +37,8 @@ void registerCollaborationProductionDependencies(GetIt t) {
     )
     ..registerLazySingleton<PushMessaging>(FirebasePushMessaging.new)
     ..registerLazySingleton<PushPreferenceStore>(() => PreferencesPushStore(t()))
-    ..registerLazySingleton<SupabaseChatStorageUploader>(
-      () => SupabaseChatStorageUploader(t()),
+    ..registerLazySingleton<ApiChatGroupsRepository>(
+      () => ApiChatGroupsRepository(t()),
     )
     ..registerLazySingleton<StreamChatConnection>(
       () => StreamChatConnection(t()),
@@ -47,17 +46,11 @@ void registerCollaborationProductionDependencies(GetIt t) {
     )
     ..registerLazySingleton<ChatRepository>(
       () => StreamChatRepository(
-        ApiChatRepository(
-          t(),
-          storageUploader: t<SupabaseChatStorageUploader>(),
-        ),
+        t<ApiChatGroupsRepository>(),
         t<StreamChatConnection>(),
       ),
     )
     ..registerLazySingleton<ChatRealtime>(
-      () => StreamChatRealtime(
-        t<StreamChatConnection>(),
-        SupabaseChatRealtime(t()),
-      ),
+      () => StreamChatRealtime(t<StreamChatConnection>()),
     );
 }

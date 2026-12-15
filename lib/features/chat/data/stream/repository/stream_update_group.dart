@@ -7,7 +7,7 @@ mixin StreamUpdateGroup on StreamChatRepositoryBase {
     String groupId, {
     required String name,
     String? description,
-  }) => legacy.updateGroup(
+  }) => groups.updateGroup(
     workspaceId,
     groupId,
     name: name,

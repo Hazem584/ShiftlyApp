@@ -10,7 +10,6 @@ import 'stream_event_subscription.dart';
 
 ChatRealtimeSubscription subscribeStreamInbox(
   StreamChatConnection connection,
-  ChatRealtimeSubscription legacy,
   void Function(ChatInboxActivity) onActivity,
   void Function() onResync,
 ) {
@@ -18,7 +17,7 @@ ChatRealtimeSubscription subscribeStreamInbox(
   final local = connection.inboxActivity.listen((activity) {
     if (generation == connection.generation) onActivity(activity);
   });
-  final remote = listenStreamEvents(connection, legacy, (event) {
+  final remote = listenStreamEvents(connection, (event) {
     final activity = _inboxMessage(event);
     if (activity != null) onActivity(activity);
     if (isStreamInboxEvent(event)) onResync();

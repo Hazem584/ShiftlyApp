@@ -5,7 +5,7 @@ import 'package:shiftly/features/attendance/presentation/screens/employee_attend
 import 'package:shiftly/features/chat/presentation/screens/chat_groups_screen.dart';
 import 'package:shiftly/features/dashboard/presentation/screens/employee_dashboard_screen.dart';
 import 'package:shiftly/features/profile/presentation/screens/profile_screen.dart';
-import 'package:shiftly/features/tasks/presentation/tasks_screen.dart';
+import 'package:shiftly/features/tasks/presentation/employee_tasks_screen.dart';
 
 List<Widget> buildEmployeeShellTabs(
   BuildContext context, {
@@ -20,7 +20,7 @@ List<Widget> buildEmployeeShellTabs(
     enabled: selectedIndex == 1,
     child: EmployeeAttendanceScreen(initialTab: initialAttendanceTab),
   ),
-  TickerMode(enabled: selectedIndex == 2, child: const TasksScreen()),
+  TickerMode(enabled: selectedIndex == 2, child: const EmployeeTasksScreen()),
   TickerMode(
     enabled: selectedIndex == 3,
     child: const ChatGroupsScreen(embedded: true),

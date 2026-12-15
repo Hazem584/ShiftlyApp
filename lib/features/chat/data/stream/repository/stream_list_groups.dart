@@ -12,7 +12,7 @@ mixin StreamListGroups on StreamChatRepositoryBase {
     late final Future<List<ChatGroup>> request;
     request =
         streamChatRequest(() async {
-          final base = await legacy.listGroups(workspaceId);
+          final base = await groups.listGroups(workspaceId);
           if (!await streamEnabled(workspaceId)) return base;
           final client = (await connection.clientFor(workspaceId))!;
           final counts = client.getUnreadCount().then<Map<String, int>?>(

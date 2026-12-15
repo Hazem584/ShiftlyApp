@@ -1,3 +1,5 @@
+import 'package:shiftly/core/error/api_exception.dart';
+import 'package:shiftly/core/error/failure.dart';
 import 'package:shiftly/features/chat/domain/entities/chat_models.dart';
 import 'package:stream_chat_flutter/stream_chat_flutter.dart' as stream;
 
@@ -13,12 +15,15 @@ mixin StreamSetReaction on StreamChatRepositoryBase {
     String messageId, {
     required String? emoji,
   }) => streamChatRequest(() async {
-    if (!await streamEnabled(workspaceId)) {
-      return legacy.setReaction(workspaceId, groupId, messageId, emoji: emoji);
-    }
+    await requireStreamClient(workspaceId);
     final message = await history.find(workspaceId, groupId, messageId);
     if (message == null) {
-      return legacy.setReaction(workspaceId, groupId, messageId, emoji: emoji);
+      throw const ApiException(
+        statusCode: 404,
+        code: 'CHAT_MESSAGE_NOT_FOUND',
+        kind: FailureKind.validation,
+        message: 'Message not found.',
+      );
     }
     final channel = await connection.channel(workspaceId, groupId);
     if (emoji == null) {

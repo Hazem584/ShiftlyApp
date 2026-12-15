@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:shiftly/core/models/manager_profile.dart';
-import 'package:shiftly/features/communication/presentation/communication_page.dart';
 import 'package:shiftly/features/profile/presentation/cubit/profile_cubit.dart';
 import 'package:shiftly/features/profile/presentation/widgets/profile_edit_fields_section.dart';
 import 'package:shiftly/features/profile/presentation/widgets/profile_photo_dialogs.dart';
+import 'package:shiftly/features/settings/presentation/communication_page.dart';
 
 import 'profile_edit_footer.dart';
 import 'profile_edit_photo_actions.dart';

@@ -28,6 +28,7 @@ class _TasksScreenState extends State<TasksScreen> {
     });
     _refresh = Timer.periodic(const Duration(seconds: 30), (_) {
       if (mounted &&
+          TickerMode.valuesOf(context).enabled &&
           WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed) {
         unawaited(context.read<TasksCubit>().refresh());
       }
