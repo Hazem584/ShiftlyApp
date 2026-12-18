@@ -1,9 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shiftly/features/attendance/domain/entities/shift_employee_summary.dart';
+import 'package:shiftly/features/attendance/domain/entities/shift_record.dart';
+import 'package:shiftly/features/attendance/domain/entities/shift_status.dart';
 import 'package:shiftly/features/auth/domain/entities/current_user.dart';
 import 'package:shiftly/features/employee_experience/domain/select_employee_schedule_week.dart';
-import 'package:shiftly/features/shifts/domain/entities/shift_employee_summary.dart';
-import 'package:shiftly/features/shifts/domain/entities/shift_record.dart';
-import 'package:shiftly/features/shifts/domain/entities/shift_status.dart';
 
 void main() {
   test('last week ends on the last calendar day', () {

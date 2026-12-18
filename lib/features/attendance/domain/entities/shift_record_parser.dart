@@ -1,8 +1,8 @@
 import 'package:shiftly/core/serialization/api_model_parser.dart';
-import 'package:shiftly/features/shifts/domain/entities/shift_attendance_summary.dart';
-import 'package:shiftly/features/shifts/domain/entities/shift_employee_summary.dart';
-import 'package:shiftly/features/shifts/domain/entities/shift_record.dart';
-import 'package:shiftly/features/shifts/domain/entities/shift_status.dart';
+import 'package:shiftly/features/attendance/domain/entities/shift_attendance_summary.dart';
+import 'package:shiftly/features/attendance/domain/entities/shift_employee_summary.dart';
+import 'package:shiftly/features/attendance/domain/entities/shift_record.dart';
+import 'package:shiftly/features/attendance/domain/entities/shift_status.dart';
 
 ShiftRecord parseShiftRecordJson(Map<String, Object?> json) {
   final employee = ApiModelParser.map(json['employee'], 'employee');

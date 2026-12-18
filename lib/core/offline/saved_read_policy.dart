@@ -11,7 +11,6 @@ abstract final class SavedReadPolicy {
     // Recovery lookups and live clock-in eligibility must always reach the API.
     if (request.queryParameters.containsKey('clientAttendanceId')) return null;
     final personal = const {
-      '/shifts/me': ReadCategory.schedule,
       '/attendance/me': ReadCategory.attendance,
       '/shift-templates/me': ReadCategory.schedule,
     };
@@ -23,7 +22,7 @@ abstract final class SavedReadPolicy {
     final root = '/workspaces/$workspaceId/';
     if (!path.startsWith(root)) return null;
     final resource = path.substring(root.length);
-    if (resource == 'shifts' || resource == 'shift-templates') {
+    if (resource == 'shift-templates') {
       return ReadCategory.schedule;
     }
     if (resource == 'attendance' ||

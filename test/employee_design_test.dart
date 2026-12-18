@@ -11,6 +11,7 @@ import 'package:shiftly/core/error/failure.dart';
 import 'package:shiftly/core/localization/app_localizations.dart';
 import 'package:shiftly/core/theme/app_theme.dart';
 import 'package:shiftly/core/theme/employee_design.dart';
+import 'package:shiftly/features/attendance/domain/entities/shift_models.dart';
 import 'package:shiftly/features/attendance/domain/repositories/attendance_calendar_repository.dart';
 import 'package:shiftly/features/attendance/domain/repositories/leave_request_repository.dart';
 import 'package:shiftly/features/attendance/presentation/cubit/attendance_calendar_cubit.dart';
@@ -36,7 +37,6 @@ import 'package:shiftly/features/fixed_shifts/domain/repositories/fixed_shift_re
 import 'package:shiftly/features/fixed_shifts/presentation/cubit/fixed_shifts_cubit.dart';
 import 'package:shiftly/features/notifications/data/mock_notification_repository.dart';
 import 'package:shiftly/features/notifications/presentation/cubit/notifications_cubit.dart';
-import 'package:shiftly/features/shifts/domain/entities/shift_models.dart';
 import 'package:shiftly/features/tasks/application/tasks_cubit.dart';
 import 'package:shiftly/features/tasks/data/memory_task_repository.dart';
 import 'package:shiftly/features/tasks/domain/task_reminders.dart';

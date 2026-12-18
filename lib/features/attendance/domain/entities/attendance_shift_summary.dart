@@ -1,6 +1,6 @@
 import 'package:equatable/equatable.dart';
 import 'package:shiftly/core/serialization/api_model_parser.dart';
-import 'package:shiftly/features/shifts/domain/entities/shift_models.dart';
+import 'package:shiftly/features/attendance/domain/entities/shift_models.dart';
 
 class AttendanceShiftSummary extends Equatable {
   const AttendanceShiftSummary({

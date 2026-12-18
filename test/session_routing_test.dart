@@ -347,7 +347,7 @@ void main() {
       for (final (section, title) in const [
         ('tasks', 'Action inbox'),
         ('shifts', 'Shift templates'),
-        ('personal', 'A little more done.'),
+        ('personal', 'Tasks'),
         ('announcements', 'Team announcements'),
         ('reports', 'Attendance summary'),
       ]) {
@@ -361,7 +361,7 @@ void main() {
         expect(back, findsOneWidget);
         expect(tester.getTopLeft(back).dy, greaterThanOrEqualTo(44));
         if (section == 'tasks') {
-          final records = find.widgetWithText(ActionChip, 'Team records');
+          final records = find.byKey(const ValueKey('manager-action-attendance'));
           expect(find.text('Team records'), findsOneWidget);
           await tester.tap(records);
           await tester.pumpAndSettle();

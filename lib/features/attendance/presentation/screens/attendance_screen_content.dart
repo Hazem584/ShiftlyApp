@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:shiftly/core/localization/app_localizations.dart';
-import 'package:shiftly/core/offline/read_sync_banner.dart';
-import 'package:shiftly/core/offline/read_sync_state.dart';
 import 'package:shiftly/core/theme/app_theme.dart';
 import 'package:shiftly/features/attendance/presentation/widgets/attendance_calendar_state.dart';
 import 'package:shiftly/features/attendance/presentation/widgets/attendance_daily_status_panel.dart';
@@ -36,7 +34,6 @@ class AttendanceScreenContent extends StatelessWidget {
     key: const Key('attendance-content'),
     padding: const EdgeInsets.fromLTRB(18, 14, 18, 30),
     children: [
-      ReadSyncBanner(category: ReadCategory.attendance, onRefresh: onRefresh),
       if (showTitle) ...[
         Text(
           context.tr(attendanceSectionTitle(selectedTab)),

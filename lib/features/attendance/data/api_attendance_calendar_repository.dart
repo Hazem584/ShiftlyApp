@@ -3,11 +3,11 @@ import 'package:shiftly/core/serialization/api_model_parser.dart';
 import 'package:shiftly/core/utils/workspace_time.dart';
 import 'package:shiftly/features/attendance/data/api_attendance_calendar_pages.dart';
 import 'package:shiftly/features/attendance/domain/entities/attendance_month_control.dart';
+import 'package:shiftly/features/attendance/domain/entities/shift_record.dart';
 import 'package:shiftly/features/attendance/domain/repositories/attendance_calendar_repository.dart';
 import 'package:shiftly/features/attendance/domain/repositories/attendance_repository.dart';
 import 'package:shiftly/features/attendance/domain/repositories/leave_request_repository.dart';
 import 'package:shiftly/features/attendance/domain/services/apply_attendance_day_decisions.dart';
-import 'package:shiftly/features/shifts/domain/entities/shift_record.dart';
 
 class ApiAttendanceCalendarRepository implements AttendanceCalendarRepository {
   ApiAttendanceCalendarRepository(

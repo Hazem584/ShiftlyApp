@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:shiftly/core/localization/app_localizations.dart';
 import 'package:shiftly/core/utils/work_duration.dart';
 import 'package:shiftly/core/utils/workspace_time.dart';
+import 'package:shiftly/features/attendance/domain/entities/shift_models.dart';
 import 'package:shiftly/features/attendance/domain/repositories/attendance_repository.dart';
 import 'package:shiftly/features/attendance/presentation/widgets/attendance_day_breakdown.dart';
-import 'package:shiftly/features/shifts/domain/entities/shift_models.dart';
 
 import 'employee_tile.dart';
 

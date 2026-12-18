@@ -30,15 +30,10 @@ NotificationDestination? resolveEmployeeDestination(
   NotificationType.shiftAssigned ||
   NotificationType.shiftUpdated ||
   NotificationType.shiftCancelled ||
-  NotificationType.shiftReminder
-      when scope.isEmployee &&
-          readNotificationId(data, 'employeeMembershipId') ==
-              scope.membershipId =>
-    NotificationDestination(
-      id: readNotificationId(data, 'shiftId'),
-      location: '/employee?tab=shifts',
-      kind: NotificationDestinationKind.employeeShift,
-    ),
+  NotificationType.shiftReminder when scope.isEmployee => _shiftDestination(
+    scope,
+    data,
+  ),
   NotificationType.leaveRequestApproved || NotificationType.leaveRequestRejected
       when scope.isEmployee =>
     NotificationDestination(
@@ -48,3 +43,17 @@ NotificationDestination? resolveEmployeeDestination(
     ),
   _ => null,
 };
+
+NotificationDestination? _shiftDestination(
+  FeatureSessionScope scope,
+  Map<String, Object?> data,
+) {
+  final memberId = readNotificationId(data, 'employeeMembershipId');
+  if (memberId.isNotEmpty && memberId != scope.membershipId) return null;
+  final key = data.containsKey('assignedShiftId') ? 'assignedShiftId' : 'shiftId';
+  return NotificationDestination(
+    id: readNotificationId(data, key),
+    location: '/employee?tab=shifts',
+    kind: NotificationDestinationKind.employeeShift,
+  );
+}

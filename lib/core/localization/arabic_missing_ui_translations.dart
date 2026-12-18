@@ -34,4 +34,5 @@ const arabicMissingUiTranslations = <String, String>{
   'Record attendance (Present / Late)': 'تسجيل حضور (حاضر / متأخر)',
   'h': 'س',
   'Personal': 'شخصية',
+  'Team tasks': 'مهام الفريق',
 };

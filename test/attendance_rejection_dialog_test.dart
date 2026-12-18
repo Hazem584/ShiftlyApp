@@ -6,12 +6,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shiftly/core/serialization/api_model_parser.dart';
 import 'package:shiftly/core/services/toast_service.dart';
 import 'package:shiftly/core/session/feature_scope.dart';
+import 'package:shiftly/features/attendance/domain/entities/shift_models.dart';
 import 'package:shiftly/features/attendance/domain/repositories/attendance_repository.dart';
 import 'package:shiftly/features/attendance/presentation/cubit/manager_attendance_cubit.dart';
 import 'package:shiftly/features/attendance/presentation/widgets/attendance_rejection_dialog.dart';
 import 'package:shiftly/features/attendance/presentation/widgets/manager_attendance_panel.dart';
 import 'package:shiftly/features/auth/domain/entities/current_user.dart';
-import 'package:shiftly/features/shifts/domain/entities/shift_models.dart';
 
 const _reasonKey = Key('attendance-rejection-reason');
 const _confirmKey = Key('confirm-reject-attendance');
@@ -93,14 +93,6 @@ class _Repository implements AttendanceRepository {
     requests.add(request);
     return request.future;
   }
-
-  @override
-  Future<AttendanceRecordApi> clockIn(String shiftId) =>
-      throw UnimplementedError();
-
-  @override
-  Future<AttendanceRecordApi> clockOut(String shiftId) =>
-      throw UnimplementedError();
 
   @override
   Future<AttendancePage> listMyAttendance(

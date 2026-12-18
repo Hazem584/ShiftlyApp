@@ -7,18 +7,6 @@ class ApiAttendanceRepository implements AttendanceRepository {
   final Dio _dio;
 
   @override
-  Future<AttendanceRecordApi> clockIn(String shiftId) =>
-      parseAttendanceRecordResponse(
-        () => _dio.post<Object?>('/shifts/$shiftId/clock-in'),
-      );
-
-  @override
-  Future<AttendanceRecordApi> clockOut(String shiftId) =>
-      parseAttendanceRecordResponse(
-        () => _dio.post<Object?>('/shifts/$shiftId/clock-out'),
-      );
-
-  @override
   Future<AttendancePage> listWorkspaceAttendance(
     String workspaceId,
     AttendanceQuery query,

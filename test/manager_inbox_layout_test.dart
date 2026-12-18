@@ -61,19 +61,17 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    final assigned = find.byKey(const Key('assigned-team-tasks-card'));
-    final late = find.byKey(const ValueKey('manager-inbox-follow-up-late'));
-    expect(
-      tester.getTopLeft(late).dy - tester.getBottomLeft(assigned).dy,
-      greaterThan(16),
-    );
     final attendance = find.byKey(const ValueKey('manager-action-attendance'));
     final leave = find.byKey(const ValueKey('manager-action-leave'));
+    final late = find.byKey(const ValueKey('manager-inbox-follow-up-late'));
     expect(
       tester.getTopLeft(leave).dy,
       greaterThan(tester.getTopLeft(attendance).dy),
     );
-    expect(find.text('توزيع مهمة'), findsOneWidget);
+    expect(
+      tester.getTopLeft(late).dy - tester.getBottomLeft(leave).dy,
+      greaterThan(16),
+    );
     expect(tester.takeException(), isNull);
   });
 }

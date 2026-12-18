@@ -1,9 +1,9 @@
 import 'package:shiftly/features/attendance/domain/entities/attendance_calendar_entry.dart';
 import 'package:shiftly/features/attendance/domain/entities/calendar_attendance_status.dart';
+import 'package:shiftly/features/attendance/domain/entities/shift_models.dart';
 import 'package:shiftly/features/attendance/domain/repositories/attendance_repository.dart';
 import 'package:shiftly/features/attendance/domain/repositories/leave_request_repository.dart';
 import 'package:shiftly/features/fixed_shifts/domain/repositories/fixed_shift_repository.dart';
-import 'package:shiftly/features/shifts/domain/entities/shift_models.dart';
 
 AttendanceCalendarEntry? buildEmployeeCalendarEntry({
   required String employeeId,

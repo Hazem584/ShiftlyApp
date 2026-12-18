@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shiftly/core/localization/app_localizations.dart';
+import 'package:shiftly/core/widgets/keep_alive_tab.dart';
 import 'package:shiftly/features/tasks/application/tasks_cubit.dart';
 import 'package:shiftly/features/tasks/presentation/tasks_screen.dart';
 import 'package:shiftly/features/team_work/presentation/widgets/assigned_team_tasks_section.dart';
@@ -29,19 +30,21 @@ class EmployeeTasksScreen extends StatelessWidget {
               Expanded(
                 child: TabBarView(
                   children: [
-                    scope == null
-                        ? const SizedBox.shrink()
-                        : ListView(
-                            padding: const EdgeInsets.all(16),
-                            children: [
-                              AssignedTeamTasksSection(
-                                key: ValueKey(scope),
-                                workspaceId: scope.workspaceId,
-                                isManager: false,
-                              ),
-                            ],
-                          ),
-                    const TasksScreen(),
+                    KeepAliveTab(
+                      child: scope == null
+                          ? const SizedBox.shrink()
+                          : ListView(
+                              padding: const EdgeInsets.all(16),
+                              children: [
+                                AssignedTeamTasksSection(
+                                  key: ValueKey(scope),
+                                  workspaceId: scope.workspaceId,
+                                  isManager: false,
+                                ),
+                              ],
+                            ),
+                    ),
+                    const KeepAliveTab(child: TasksScreen()),
                   ],
                 ),
               ),

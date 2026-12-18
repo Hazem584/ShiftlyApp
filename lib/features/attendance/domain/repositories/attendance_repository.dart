@@ -3,8 +3,6 @@ import 'package:shiftly/features/attendance/domain/entities/attendance_models.da
 export 'package:shiftly/features/attendance/domain/entities/attendance_models.dart';
 
 abstract interface class AttendanceRepository {
-  Future<AttendanceRecordApi> clockIn(String shiftId);
-  Future<AttendanceRecordApi> clockOut(String shiftId);
   Future<AttendancePage> listWorkspaceAttendance(
     String workspaceId,
     AttendanceQuery query,

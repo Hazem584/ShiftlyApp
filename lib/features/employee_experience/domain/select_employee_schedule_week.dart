@@ -1,6 +1,6 @@
 import 'package:shiftly/core/utils/workspace_time.dart';
+import 'package:shiftly/features/attendance/domain/entities/shift_models.dart';
 import 'package:shiftly/features/fixed_shifts/domain/entities/eligible_shift_occurrence.dart';
-import 'package:shiftly/features/shifts/domain/entities/shift_models.dart';
 
 (int firstDay, int lastDay) scheduleWeekBounds(DateTime month, int week) {
   final maxDay = DateTime(month.year, month.month + 1, 0).day;
@@ -24,10 +24,16 @@ import 'package:shiftly/features/shifts/domain/entities/shift_models.dart';
         day.day <= lastDay;
   }
 
+  final orderedEntries = entries.where((entry) => visible(entry.operationalDate)).toList()
+    ..sort((a, b) {
+      final dateCmp = a.operationalDate.compareTo(b.operationalDate);
+      if (dateCmp != 0) return dateCmp;
+      return a.scheduledStartAt.compareTo(b.scheduledStartAt);
+    });
   final orderedShifts = [...shifts]
     ..sort((a, b) => a.startsAt.compareTo(b.startsAt));
   return (
-    entries.where((entry) => visible(entry.operationalDate)).toList(),
+    orderedEntries,
     orderedShifts
         .where(
           (shift) => visible(WorkspaceTime.dateKey(shift.startsAt, timezone)),

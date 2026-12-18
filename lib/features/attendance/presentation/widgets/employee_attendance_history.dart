@@ -2,17 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shiftly/core/localization/app_localizations.dart';
-import 'package:shiftly/core/offline/read_sync_banner.dart';
-import 'package:shiftly/core/offline/read_sync_state.dart';
 import 'package:shiftly/core/theme/app_palette.dart';
 import 'package:shiftly/core/theme/app_theme.dart';
 import 'package:shiftly/core/widgets/app_content_loading.dart';
 import 'package:shiftly/core/widgets/empty_state.dart';
+import 'package:shiftly/features/attendance/domain/entities/attendance_review_status.dart';
 import 'package:shiftly/features/attendance/presentation/cubit/employee_attendance_cubit.dart';
 import 'package:shiftly/features/attendance/presentation/widgets/attendance_records_list.dart';
 import 'package:shiftly/features/fixed_shifts/presentation/cubit/fixed_shifts_cubit.dart';
 import 'package:shiftly/features/fixed_shifts/presentation/widgets/flexible_attendance_panel.dart';
-import 'package:shiftly/features/shifts/domain/entities/attendance_review_status.dart';
 import 'package:shiftly/features/team_work/presentation/dialogs/correction_request_dialog.dart';
 
 class EmployeeAttendanceHistory extends StatelessWidget {
@@ -41,11 +39,6 @@ class EmployeeAttendanceHistory extends StatelessWidget {
           physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.fromLTRB(18, 14, 18, 28),
           children: [
-            ReadSyncBanner(
-              category: ReadCategory.attendance,
-              onRefresh: () =>
-                  context.read<EmployeeAttendanceCubit>().load(refresh: true),
-            ),
             if (includeControls) FlexibleAttendancePanel(timezone: timezone),
             const SizedBox(height: AppSpacing.l),
             if (state.initialLoading)

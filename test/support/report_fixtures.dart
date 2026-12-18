@@ -1,9 +1,9 @@
 import 'package:shiftly/core/models/employee.dart';
 import 'package:shiftly/core/session/feature_scope.dart';
+import 'package:shiftly/features/attendance/domain/entities/shift_models.dart';
 import 'package:shiftly/features/attendance/domain/repositories/attendance_repository.dart';
 import 'package:shiftly/features/auth/domain/entities/current_user.dart';
 import 'package:shiftly/features/reports/domain/attendance_report.dart';
-import 'package:shiftly/features/shifts/domain/entities/shift_models.dart';
 
 const reportScope = FeatureSessionScope(
   userId: 'user',

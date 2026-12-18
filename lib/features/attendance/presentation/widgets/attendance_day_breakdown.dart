@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:shiftly/core/localization/app_localizations.dart';
 import 'package:shiftly/features/attendance/domain/entities/attendance_record_api.dart';
-import 'package:shiftly/features/shifts/domain/entities/attendance_review_status.dart';
+import 'package:shiftly/features/attendance/domain/entities/attendance_review_status.dart';
 
 class AttendanceDayBreakdown extends StatelessWidget {
   const AttendanceDayBreakdown({required this.record, super.key});

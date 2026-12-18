@@ -1,8 +1,8 @@
 import 'package:shiftly/core/error/api_exception.dart';
 import 'package:shiftly/core/error/failure.dart';
+import 'package:shiftly/features/attendance/domain/entities/shift_models.dart';
 import 'package:shiftly/features/attendance/domain/repositories/attendance_repository.dart';
 import 'package:shiftly/features/attendance/presentation/cubit/manager_attendance_state.dart';
-import 'package:shiftly/features/shifts/domain/entities/shift_models.dart';
 
 Failure attendanceFailure(Object error, String fallback) =>
     error is ApiException ? error.toFailure() : Failure(message: fallback);

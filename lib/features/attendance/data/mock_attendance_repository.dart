@@ -15,12 +15,6 @@ class MockAttendanceRepository implements AttendanceRepository {
   );
 
   @override
-  Future<AttendanceRecordApi> clockIn(String shiftId) =>
-      throw UnsupportedError('No preview attendance');
-  @override
-  Future<AttendanceRecordApi> clockOut(String shiftId) =>
-      throw UnsupportedError('No preview attendance');
-  @override
   Future<AttendanceRecordApi> getWorkspaceAttendance(
     String workspaceId,
     String attendanceId,

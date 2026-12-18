@@ -18,12 +18,8 @@ class ManagerActionLinks extends StatelessWidget {
     builder: (context, constraints) {
       final colors = Theme.of(context).colorScheme;
       const gap = 10.0;
-      final twoColumns =
-          constraints.maxWidth >= 310 &&
-          MediaQuery.textScalerOf(context).scale(14) <= 21;
-      final width = twoColumns
-          ? (constraints.maxWidth - gap) / 2
-          : constraints.maxWidth;
+      final twoCols = constraints.maxWidth >= 300;
+      final width = twoCols ? (constraints.maxWidth - gap) / 2 : constraints.maxWidth;
       return Wrap(
         spacing: gap,
         runSpacing: gap,
@@ -31,40 +27,44 @@ class ManagerActionLinks extends StatelessWidget {
           for (final (label, tab, icon) in _links)
             SizedBox(
               width: width,
-              child: ActionChip(
-                key: ValueKey('manager-action-$tab'),
-                backgroundColor: colors.surface,
-                side: BorderSide(color: colors.outlineVariant),
-                shape: RoundedRectangleBorder(
+              child: Material(
+                color: colors.surfaceContainerLow,
+                borderRadius: BorderRadius.circular(14),
+                child: InkWell(
+                  key: ValueKey('manager-action-$tab'),
                   borderRadius: BorderRadius.circular(14),
-                ),
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 8,
-                  vertical: 10,
-                ),
-                onPressed: () => context.push(
-                  tab == 'attendance'
-                      ? AppRoutes.teamRecords
-                      : '/work?tab=$tab',
-                ),
-                label: ConstrainedBox(
-                  constraints: const BoxConstraints(minHeight: 28),
-                  child: Row(
-                    children: [
-                      Icon(icon, size: 20, color: colors.primary),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Text(
-                          context.tr(label),
-                          style: Theme.of(context).textTheme.labelLarge,
+                  onTap: () => context.push(
+                    tab == 'attendance' ? AppRoutes.teamRecords : '/work?tab=$tab',
+                  ),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(
+                        color: colors.outlineVariant.withValues(alpha: 0.6),
+                      ),
+                    ),
+                    child: Row(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.all(8),
+                          decoration: BoxDecoration(
+                            color: colors.primary.withValues(alpha: 0.12),
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: Icon(icon, size: 18, color: colors.primary),
                         ),
-                      ),
-                      Icon(
-                        Icons.chevron_right,
-                        size: 16,
-                        color: colors.onSurfaceVariant,
-                      ),
-                    ],
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text(
+                            context.tr(label),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: Theme.of(context).textTheme.labelLarge,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),

@@ -4,7 +4,7 @@ import 'package:shiftly/core/error/api_error_parser.dart';
 import 'package:shiftly/core/localization/app_localizations.dart';
 import 'package:shiftly/core/services/toast_service.dart';
 import 'package:shiftly/features/employees/domain/repositories/employee_documents_repository.dart';
-import 'package:url_launcher/url_launcher.dart';
+import 'package:shiftly/features/employees/presentation/widgets/employee_document_preview_dialog.dart';
 
 typedef PickedDocumentFile = ({List<int> bytes, String name, String mimeType});
 
@@ -57,8 +57,8 @@ Future<void> openEmployeeDocumentFile(
 }) async {
   try {
     final url = await repo.getFileUrl(workspaceId, membershipId, documentId);
-    if (url.isNotEmpty) {
-      await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication, webOnlyWindowName: '_blank');
+    if (url.isNotEmpty && context.mounted) {
+      await showEmployeeDocumentPreviewDialog(context, url: url);
     }
   } catch (e) {
     if (context.mounted) ToastService.error(context, message: ApiErrorParser.parse(e).message);

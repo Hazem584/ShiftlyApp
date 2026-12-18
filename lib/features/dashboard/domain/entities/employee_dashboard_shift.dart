@@ -1,7 +1,7 @@
 import 'package:equatable/equatable.dart';
 import 'package:shiftly/core/serialization/api_model_parser.dart';
+import 'package:shiftly/features/attendance/domain/entities/shift_models.dart';
 import 'package:shiftly/features/dashboard/domain/entities/dashboard_models_parsers.dart';
-import 'package:shiftly/features/shifts/domain/entities/shift_models.dart';
 
 class EmployeeDashboardShift extends Equatable {
   const EmployeeDashboardShift({

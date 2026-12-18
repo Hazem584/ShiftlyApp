@@ -5,8 +5,8 @@ import 'dart:typed_data';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shiftly/core/error/api_exception.dart';
+import 'package:shiftly/features/attendance/domain/entities/shift_models.dart';
 import 'package:shiftly/features/dashboard/data/api_dashboard_repository.dart';
-import 'package:shiftly/features/shifts/domain/entities/shift_models.dart';
 
 import 'dashboard_fixtures.dart';
 

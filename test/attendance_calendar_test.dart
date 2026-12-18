@@ -11,6 +11,7 @@ import 'package:shiftly/features/attendance/data/api_attendance_calendar_reposit
 import 'package:shiftly/features/attendance/data/api_attendance_repository.dart';
 import 'package:shiftly/features/attendance/data/api_leave_request_repository.dart';
 import 'package:shiftly/features/attendance/domain/entities/attendance_month_control.dart';
+import 'package:shiftly/features/attendance/domain/entities/shift_models.dart';
 import 'package:shiftly/features/attendance/domain/repositories/attendance_calendar_repository.dart';
 import 'package:shiftly/features/attendance/domain/repositories/attendance_repository.dart';
 import 'package:shiftly/features/attendance/domain/repositories/leave_request_repository.dart';
@@ -25,7 +26,6 @@ import 'package:shiftly/features/attendance/presentation/widgets/attendance_dail
 import 'package:shiftly/features/attendance/presentation/widgets/attendance_month_summary.dart';
 import 'package:shiftly/features/auth/domain/entities/current_user.dart';
 import 'package:shiftly/features/fixed_shifts/domain/entities/fixed_shift_models.dart';
-import 'package:shiftly/features/shifts/domain/entities/shift_models.dart';
 
 const _workspace = 'workspace';
 

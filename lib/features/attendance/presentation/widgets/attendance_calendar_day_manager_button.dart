@@ -5,11 +5,11 @@ import 'package:shiftly/core/localization/app_localizations.dart';
 import 'package:shiftly/core/session/session_coordinator.dart';
 import 'package:shiftly/features/attendance/domain/entities/attendance_calendar_entry.dart';
 import 'package:shiftly/features/attendance/domain/entities/calendar_attendance_status.dart';
+import 'package:shiftly/features/attendance/domain/entities/shift_employee_summary.dart';
 import 'package:shiftly/features/attendance/domain/repositories/attendance_controls_repository.dart';
 import 'package:shiftly/features/attendance/presentation/refresh_attendance_views.dart';
 import 'package:shiftly/features/auth/domain/entities/current_user.dart';
 import 'package:shiftly/features/employees/domain/repositories/employee_repository.dart';
-import 'package:shiftly/features/shifts/domain/entities/shift_employee_summary.dart';
 import 'package:shiftly/features/team_work/domain/team_work_repository.dart';
 import 'package:shiftly/features/team_work/presentation/dialogs/edit_attendance_day_dialog.dart';
 

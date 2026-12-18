@@ -5,13 +5,13 @@ import 'package:shiftly/core/error/api_exception.dart';
 import 'package:shiftly/core/models/employee.dart';
 import 'package:shiftly/core/serialization/api_model_parser.dart';
 import 'package:shiftly/core/session/feature_scope.dart';
+import 'package:shiftly/features/attendance/domain/entities/attendance_review_status.dart';
 import 'package:shiftly/features/attendance/domain/repositories/attendance_repository.dart';
 import 'package:shiftly/features/auth/domain/entities/current_user.dart';
 import 'package:shiftly/features/employees/domain/repositories/employee_repository.dart';
 import 'package:shiftly/features/reports/data/api_attendance_report_repository.dart';
 import 'package:shiftly/features/reports/domain/attendance_report.dart';
 import 'package:shiftly/features/reports/presentation/attendance_reports_cubit.dart';
-import 'package:shiftly/features/shifts/domain/entities/attendance_review_status.dart';
 
 import 'support/report_fixtures.dart';
 

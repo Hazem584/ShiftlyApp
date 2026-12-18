@@ -23,6 +23,15 @@ class ReportEmployeeRow {
   int get absentDays => payrollDays?.absent ?? metrics.absentDays;
   double get hourlyRate => employee.hourlyRate ?? 0;
 
+  double get effectiveHourlyRate {
+    if (hourlyRate > 0) return hourlyRate;
+    final salary = employee.monthlySalary ?? 0;
+    final stdHours = policy.standardMonthlyHours <= 0
+        ? 176
+        : policy.standardMonthlyHours;
+    return salary > 0 ? salary / stdHours : 0;
+  }
+
   double get basePay {
     final salary = employee.monthlySalary;
     if (salary != null) {
@@ -54,7 +63,7 @@ class ReportEmployeeRow {
       absenceDeduction + lateDeduction + penalties + advances;
 
   double get overtimePay =>
-      (metrics.extraMinutes + metrics.excessMinutes) / 60 * hourlyRate;
+      (metrics.extraMinutes + metrics.excessMinutes) / 60 * effectiveHourlyRate;
 
   double get netPay =>
       (basePay + overtimePay + bonuses - deductions).clamp(0.0, double.infinity);

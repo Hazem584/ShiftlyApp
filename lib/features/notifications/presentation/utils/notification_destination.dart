@@ -62,18 +62,31 @@ NotificationDestination? resolveNotificationDestination(
         location: '/attendance?tab=leaveRequests',
         kind: NotificationDestinationKind.managerLeave,
       ),
-    NotificationType.supportReply => NotificationDestination(
-      id: readNotificationId(data, 'supportTicketId'),
-      location: '/support/${readNotificationId(data, 'supportTicketId')}',
-      kind: NotificationDestinationKind.support,
-    ),
-    NotificationType.chatMessage => NotificationDestination(
-      id: readNotificationId(data, 'groupId'),
-      location: scope.isManager
-          ? '/chat/${readNotificationId(data, 'groupId')}'
-          : '/employee/chat/${readNotificationId(data, 'groupId')}',
-      kind: NotificationDestinationKind.chatGroup,
-    ),
+    NotificationType.supportReply => _supportDestination(data),
+    NotificationType.chatMessage => _chatDestination(scope, data),
     _ => resolveEmployeeDestination(scope, notification.type, data),
   };
+}
+
+NotificationDestination? _supportDestination(Map<String, Object?> data) {
+  final id = readNotificationId(data, 'supportTicketId');
+  if (id.isEmpty) return null;
+  return NotificationDestination(
+    id: id,
+    location: '/support/$id',
+    kind: NotificationDestinationKind.support,
+  );
+}
+
+NotificationDestination? _chatDestination(
+  FeatureSessionScope scope,
+  Map<String, Object?> data,
+) {
+  final id = readNotificationId(data, 'groupId');
+  if (id.isEmpty) return null;
+  return NotificationDestination(
+    id: id,
+    location: scope.isManager ? '/chat/$id' : '/employee/chat/$id',
+    kind: NotificationDestinationKind.chatGroup,
+  );
 }
