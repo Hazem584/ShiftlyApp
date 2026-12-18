@@ -2,9 +2,8 @@ import 'package:shiftly/features/dashboard/domain/entities/employee_dashboard_su
 import 'package:shiftly/features/payroll/domain/payroll_models.dart';
 import 'package:shiftly/features/payroll/domain/payslip_input.dart';
 
+import 'report_employee_payslip.dart';
 import 'report_metrics.dart';
-
-part 'report_employee_payslip.dart';
 
 class ReportEmployeeRow {
   const ReportEmployeeRow(

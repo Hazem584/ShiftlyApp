@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:shiftly/features/employees/domain/entities/employee_document.dart';
 
 abstract interface class EmployeeDocumentsRepository {
@@ -35,6 +37,12 @@ abstract interface class EmployeeDocumentsRepository {
     required String fileName,
     required String mimeType,
   });
+
+  Future<Uint8List> getPreviewBytes(
+    String workspaceId,
+    String membershipId,
+    String documentId,
+  );
 
   Future<String> getFileUrl(
     String workspaceId,

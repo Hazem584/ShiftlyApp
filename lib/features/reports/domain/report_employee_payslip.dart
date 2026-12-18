@@ -1,4 +1,6 @@
-part of 'report_employee_row.dart';
+import 'package:shiftly/features/payroll/domain/payslip_input.dart';
+
+import 'report_employee_row.dart';
 
 PayslipInput buildReportEmployeePayslip(
   ReportEmployeeRow row, {

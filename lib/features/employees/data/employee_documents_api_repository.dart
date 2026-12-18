@@ -1,9 +1,13 @@
+import 'dart:typed_data';
+
 import 'package:dio/dio.dart';
 import 'package:shiftly/core/network/short_ttl_cache.dart';
 import 'package:shiftly/features/employees/data/api_workforce_base.dart';
 import 'package:shiftly/features/employees/data/workforce_json_parser.dart';
 import 'package:shiftly/features/employees/domain/entities/employee_document.dart';
 import 'package:shiftly/features/employees/domain/repositories/employee_documents_repository.dart';
+
+import 'employee_document_preview_bytes.dart';
 
 class EmployeeDocumentsApiRepository extends ApiWorkforceBase
     implements EmployeeDocumentsRepository {
@@ -62,6 +66,16 @@ class EmployeeDocumentsApiRepository extends ApiWorkforceBase
       data: form,
     );
   });
+
+  @override
+  Future<Uint8List> getPreviewBytes(
+    String workspaceId,
+    String membershipId,
+    String documentId,
+  ) async {
+    final url = await getFileUrl(workspaceId, membershipId, documentId);
+    return fetchEmployeeDocumentPreviewBytes(url);
+  }
 
   @override
   Future<String> getFileUrl(String workspaceId, String membershipId, String documentId) => request(() async {

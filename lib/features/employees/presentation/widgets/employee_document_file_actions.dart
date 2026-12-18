@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:shiftly/core/error/api_error_parser.dart';
 import 'package:shiftly/core/localization/app_localizations.dart';
 import 'package:shiftly/core/services/toast_service.dart';
-import 'package:shiftly/features/employees/data/employee_document_preview_bytes.dart';
 import 'package:shiftly/features/employees/domain/repositories/employee_documents_repository.dart';
 import 'package:shiftly/features/employees/presentation/widgets/employee_document_preview_dialog.dart';
 
@@ -76,13 +75,10 @@ Future<void> openEmployeeDocumentFile(
   required String documentId,
 }) async {
   try {
-    final url = await repo.getFileUrl(workspaceId, membershipId, documentId);
-    if (url.isNotEmpty && context.mounted) {
-      await showEmployeeDocumentPreviewDialog(
-        context,
-        bytes: fetchEmployeeDocumentPreviewBytes(url),
-      );
-    }
+    await showEmployeeDocumentPreviewDialog(
+      context,
+      bytes: repo.getPreviewBytes(workspaceId, membershipId, documentId),
+    );
   } catch (e) {
     if (context.mounted) {
       ToastService.error(context, message: ApiErrorParser.parse(e).message);
