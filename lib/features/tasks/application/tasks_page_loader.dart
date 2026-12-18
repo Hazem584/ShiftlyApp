@@ -18,7 +18,7 @@ Future<void> loadTasksPageIntoState({
       (page != null && page != current.page);
   emitState(
     current.copy(
-      loading: true,
+      loading: changed || (current.items.isEmpty && !current.totalsAvailable),
       completed: completed,
       page: page,
       items: changed ? [] : null,

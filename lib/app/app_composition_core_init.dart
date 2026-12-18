@@ -78,11 +78,7 @@ void initializeCoreComposition(
   final dio = registered<Dio>();
   final calendar =
       registered<AttendanceCalendarRepository>() ??
-      ApiAttendanceCalendarRepository(
-        c.attendance,
-        c.leaveRequests,
-        dio: dio,
-      );
+      ApiAttendanceCalendarRepository(c.attendance, c.leaveRequests, dio: dio);
   c.attendanceCalendarCubit = AttendanceCalendarCubit(calendar);
   c.employeeAttendanceCalendarCubit = EmployeeAttendanceCalendarCubit(
     ApiAttendanceCalendarRepository(
@@ -98,6 +94,7 @@ void initializeCoreComposition(
       c.employees,
       calendar: calendar,
       payroll: registered<PayrollRepository>(),
+      dio: dio,
     ),
   );
 }

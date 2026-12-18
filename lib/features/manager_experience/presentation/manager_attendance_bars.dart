@@ -10,9 +10,10 @@ List<Widget> buildManagerAttendanceBars(
   final sched = s.scheduledToday;
   final attended = s.clockedInNow + s.completedToday;
   final onTime = (attended - s.lateToday).clamp(0, sched);
-  final onTimePct = sched > 0 ? (onTime / sched) : 0.0;
-  final latePct = sched > 0 ? (s.lateToday / sched) : 0.0;
-  final absentPct = sched > 0 ? (s.missedToday / sched) : 0.0;
+  double? rate(int count) => sched > 0 ? (count / sched).clamp(0.0, 1.0) : null;
+  final onTimePct = rate(onTime);
+  final latePct = rate(s.lateToday);
+  final absentPct = rate(s.missedToday);
   return [
     const SizedBox(height: 16),
     _bar(context, 'On-time rate', onTimePct, const Color(0xFF6EE7B7)),
@@ -23,7 +24,7 @@ List<Widget> buildManagerAttendanceBars(
   ];
 }
 
-Widget _bar(BuildContext ctx, String label, double ratio, Color color) => Row(
+Widget _bar(BuildContext ctx, String label, double? ratio, Color color) => Row(
   children: [
     SizedBox(
       width: 110,
@@ -36,7 +37,7 @@ Widget _bar(BuildContext ctx, String label, double ratio, Color color) => Row(
       child: ClipRRect(
         borderRadius: BorderRadius.circular(4),
         child: LinearProgressIndicator(
-          value: ratio.clamp(0.0, 1.0),
+          value: ratio ?? 0,
           minHeight: 6,
           color: color,
           backgroundColor: const Color(0xFF414966),
@@ -45,7 +46,7 @@ Widget _bar(BuildContext ctx, String label, double ratio, Color color) => Row(
     ),
     const SizedBox(width: 8),
     Text(
-      '${(ratio * 100).toStringAsFixed(0)}%',
+      ratio == null ? '—' : '${(ratio * 100).toStringAsFixed(0)}%',
       style: const TextStyle(color: Colors.white, fontSize: 12),
     ),
   ],

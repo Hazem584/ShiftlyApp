@@ -1,4 +1,5 @@
 import 'package:shiftly/features/attendance/domain/entities/attendance_record_api.dart';
+import 'package:shiftly/features/dashboard/domain/entities/employee_dashboard_summary.dart';
 import 'package:shiftly/features/payroll/domain/payroll_models.dart';
 import 'package:shiftly/features/reports/domain/report_metrics.dart';
 import 'package:shiftly/features/reports/domain/report_metrics_calculator.dart';
@@ -17,6 +18,7 @@ class AttendanceReport {
     required List<ReportEmployee> employees,
     required List<AttendanceRecordApi> records,
     this.payrollDays,
+    this.monthlyPayroll = const {},
     this.policy = const WorkspacePayrollPolicy(),
     this.payrollLedger,
   }) : employees = List.unmodifiable(employees),
@@ -28,6 +30,7 @@ class AttendanceReport {
   final List<ReportEmployee> employees;
   final List<AttendanceRecordApi> records;
   final Map<String, ({int absent, int leave})>? payrollDays;
+  final Map<String, EmployeeDashboardSummary> monthlyPayroll;
   final WorkspacePayrollPolicy policy;
   final Map<String, ({double advances, double bonuses, double penalties})>?
   payrollLedger;
@@ -47,6 +50,7 @@ class AttendanceReport {
               : payrollDays![e.id] ?? (absent: 0, leave: 0),
           policy: policy,
           ledger: payrollLedger?[e.id],
+          monthly: monthlyPayroll[e.id],
           fullMonth:
               range.start.day == 1 &&
               range.end ==

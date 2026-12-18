@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'package:shiftly/features/attendance/domain/repositories/attendance_calendar_repository.dart';
 import 'package:shiftly/features/attendance/domain/repositories/attendance_repository.dart';
 import 'package:shiftly/features/employees/domain/repositories/employee_repository.dart';
@@ -5,6 +6,7 @@ import 'package:shiftly/features/payroll/domain/payroll_repository.dart';
 import 'package:shiftly/features/reports/data/report_data_fetchers.dart';
 import 'package:shiftly/features/reports/domain/attendance_report.dart';
 
+import 'report_monthly_payroll_source.dart';
 import 'report_payroll_days.dart';
 import 'report_preparation.dart';
 
@@ -15,6 +17,7 @@ class ApiAttendanceReportRepository implements AttendanceReportRepository {
     DateTime Function()? now,
     this.calendar,
     this.payroll,
+    this.dio,
   }) : _now = now ?? DateTime.now;
 
   final AttendanceRepository _attendance;
@@ -22,6 +25,7 @@ class ApiAttendanceReportRepository implements AttendanceReportRepository {
   final DateTime Function() _now;
   final AttendanceCalendarRepository? calendar;
   final PayrollRepository? payroll;
+  final Dio? dio;
 
   @override
   Future<AttendanceReport> load({
@@ -66,6 +70,14 @@ class ApiAttendanceReportRepository implements AttendanceReportRepository {
       );
       ReportPageValidator.checkCurrent(isCurrent);
     }
+    final monthlyPayroll = await fetchMonthlyReportPayroll(
+      dio,
+      workspaceId,
+      range,
+      employees,
+      isCurrent,
+    );
+    ReportPageValidator.checkCurrent(isCurrent);
     final report = await prepareAttendanceReport(
       ReportPreparation(
         workspaceId: workspaceId,
@@ -76,6 +88,7 @@ class ApiAttendanceReportRepository implements AttendanceReportRepository {
         employees: employees,
         records: records,
         payrollDays: payrollDays,
+        monthlyPayroll: monthlyPayroll,
         policy: payrollBundle?.policy ?? const WorkspacePayrollPolicy(),
         payrollLedger: payrollBundle?.totalsByEmployee(),
       ),

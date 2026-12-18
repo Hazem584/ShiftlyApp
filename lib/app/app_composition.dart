@@ -65,6 +65,7 @@ class AppComposition extends AppCompositionState {
     dashboardCubit.invalidate();
     attendanceCalendarCubit.invalidate();
     employeeAttendanceCalendarCubit.invalidate();
+    unawaited(employeeAttendanceCubit.load(refresh: true));
     if (reports) attendanceReportsCubit.invalidate();
   }
 

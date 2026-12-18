@@ -5,8 +5,8 @@ import 'package:shiftly/features/fixed_shifts/presentation/cubit/fixed_shifts_cu
 
 import '../domain/select_employee_schedule_week.dart';
 import 'employee_attendance_gate.dart';
+import 'employee_ordered_schedule_tiles.dart';
 import 'employee_schedule_status.dart';
-import 'employee_schedule_tiles.dart';
 import 'employee_schedule_week_header.dart';
 
 class EmployeeScheduleContent extends StatelessWidget {
@@ -67,17 +67,11 @@ class EmployeeScheduleContent extends StatelessWidget {
           const SizedBox(height: 16),
         ],
         ...employeeScheduleStatus(context, calendar, onRetry: onRetry),
-        ...buildScheduleOccurrenceTiles(
+        ...buildOrderedEmployeeScheduleTiles(
           context: context,
           entries: entries,
+          shifts: visibleShifts,
           month: month,
-          locale: locale,
-          timezone: timezone,
-        ),
-        ...buildScheduledShiftTiles(
-          context: context,
-          visibleShifts: visibleShifts,
-          entries: entries,
           locale: locale,
           timezone: timezone,
         ),

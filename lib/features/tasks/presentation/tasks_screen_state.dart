@@ -1,0 +1,59 @@
+part of 'tasks_screen.dart';
+
+class _TasksScreenState extends State<TasksScreen> {
+  Timer? _refresh;
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final cubit = context.read<TasksCubit>();
+      if (!cubit.state.loading &&
+          !cubit.state.totalsAvailable &&
+          cubit.state.items.isEmpty) {
+        unawaited(cubit.load());
+      }
+      unawaited(_openInitial());
+    });
+    _refresh = Timer.periodic(const Duration(seconds: 30), (_) {
+      if (mounted &&
+          TickerMode.valuesOf(context).enabled &&
+          WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed) {
+        unawaited(context.read<TasksCubit>().load());
+      }
+    });
+  }
+
+  Future<void> _openInitial() async {
+    if (widget.taskId == null) return;
+    final cubit = context.read<TasksCubit>(), owner = cubit.scope?.userId;
+    if (owner == null) return;
+    final task = await cubit.resolveTap(owner, widget.taskId!);
+    if (!mounted) return;
+    if (task != null) {
+      await showTaskDetails(context, task);
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(context.tr('Task is no longer available.'))),
+      );
+    }
+  }
+
+  @override
+  void dispose() {
+    _refresh?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      CollaborationAppearance(child: Builder(builder: _body));
+
+  Widget _body(BuildContext context) => BlocConsumer<TasksCubit, TasksState>(
+    listenWhen: (b, a) => a.error != null && b.error != a.error,
+    listener: (context, state) =>
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(context.tr(state.error!)))),
+    builder: (context, state) => TasksScreenBody(state: state),
+  );
+}

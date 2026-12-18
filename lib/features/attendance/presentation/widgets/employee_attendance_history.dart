@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shiftly/core/localization/app_localizations.dart';
-import 'package:shiftly/core/theme/app_palette.dart';
 import 'package:shiftly/core/theme/app_theme.dart';
 import 'package:shiftly/core/widgets/app_content_loading.dart';
 import 'package:shiftly/core/widgets/empty_state.dart';
@@ -28,12 +27,11 @@ class EmployeeAttendanceHistory extends StatelessWidget {
   ) => BlocBuilder<EmployeeAttendanceCubit, EmployeeAttendanceState>(
     builder: (context, state) {
       return RefreshIndicator(
-        onRefresh: () async {
-          await Future.wait([
-            context.read<EmployeeAttendanceCubit>().load(refresh: true),
+        onRefresh: () => Future.wait([
+          context.read<EmployeeAttendanceCubit>().load(refresh: true),
+          if (includeControls)
             context.read<FlexibleAttendanceCubit>().load(refresh: true),
-          ]);
-        },
+        ]),
         child: ListView(
           key: const Key('employee-attendance-list'),
           physics: const AlwaysScrollableScrollPhysics(),
@@ -54,20 +52,7 @@ class EmployeeAttendanceHistory extends StatelessWidget {
                 message:
                     state.failure?.message ??
                     'Your clock-in and clock-out records will appear here.',
-                action: state.failure == null
-                    ? null
-                    : FilledButton(
-                        onPressed: context.read<EmployeeAttendanceCubit>().load,
-                        child: Text(context.tr('Retry')),
-                      ),
               ),
-            if (state.failure != null && state.records.isNotEmpty) ...[
-              Text(
-                state.failure!.message,
-                style: TextStyle(color: AppPalette.of(context).error),
-              ),
-              const SizedBox(height: AppSpacing.s),
-            ],
             if (state.records.isNotEmpty)
               AttendanceRecordsList(
                 records: state.records,

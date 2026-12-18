@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:shiftly/features/attendance/domain/entities/attendance_record_api.dart';
+import 'package:shiftly/features/dashboard/domain/entities/employee_dashboard_summary.dart';
 import 'package:shiftly/features/payroll/domain/payroll_models.dart';
 import 'package:shiftly/features/reports/domain/attendance_report.dart';
 
@@ -13,6 +14,7 @@ class ReportPreparation {
     required this.employees,
     required this.records,
     this.payrollDays,
+    this.monthlyPayroll = const {},
     this.policy = const WorkspacePayrollPolicy(),
     this.payrollLedger,
   });
@@ -22,6 +24,7 @@ class ReportPreparation {
   final List<ReportEmployee> employees;
   final List<AttendanceRecordApi> records;
   final Map<String, ({int absent, int leave})>? payrollDays;
+  final Map<String, EmployeeDashboardSummary> monthlyPayroll;
   final WorkspacePayrollPolicy policy;
   final Map<String, ({double advances, double bonuses, double penalties})>?
   payrollLedger;
@@ -62,6 +65,7 @@ AttendanceReport buildAttendanceReport(ReportPreparation input) {
     employees: sorted,
     records: records,
     payrollDays: input.payrollDays,
+    monthlyPayroll: input.monthlyPayroll,
     policy: input.policy,
     payrollLedger: input.payrollLedger,
   );

@@ -22,7 +22,7 @@ class ManagerTasksHubScreen extends StatelessWidget {
           bottom: TabBar(
             tabs: [
               Tab(text: context.tr('Team tasks')),
-              Tab(text: context.tr('Personal')),
+              Tab(text: context.tr('My personal tasks')),
             ],
           ),
         ),

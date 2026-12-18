@@ -27,14 +27,6 @@ class OfflinePunchQueueBanner extends StatelessWidget {
                 context.tr('Offline punches waiting to sync'),
                 style: TextStyle(color: colors.onSurface),
               ),
-              TextButton(
-                onPressed: state.refreshing
-                    ? null
-                    : () => context.read<FlexibleAttendanceCubit>().load(
-                        refresh: true,
-                      ),
-                child: Text(context.tr('Sync now')),
-              ),
             ],
             if (state.offlineRejected > 0) ...[
               Text(
@@ -47,8 +39,8 @@ class OfflinePunchQueueBanner extends StatelessWidget {
                 onPressed: state.refreshing
                     ? null
                     : () => context
-                        .read<FlexibleAttendanceCubit>()
-                        .dismissRejectedOfflinePunches(),
+                          .read<FlexibleAttendanceCubit>()
+                          .dismissRejectedOfflinePunches(),
                 child: Text(context.tr('Dismiss')),
               ),
             ],

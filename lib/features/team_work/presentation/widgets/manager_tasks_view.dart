@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:shiftly/core/di/service_locator.dart';
 import 'package:shiftly/core/localization/app_localizations.dart';
 import 'package:shiftly/core/network/short_ttl_cache.dart';
@@ -61,6 +62,11 @@ class ManagerTasksView extends StatelessWidget {
       spacing: 16,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        OutlinedButton.icon(
+          onPressed: () => context.push('/work?tab=personal'),
+          icon: const Icon(Icons.task_alt_outlined),
+          label: Text(context.tr('Tasks')),
+        ),
         const ManagerActionLinks(),
         Padding(
           padding: const EdgeInsets.only(bottom: 12),
