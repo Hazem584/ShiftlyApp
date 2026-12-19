@@ -78,10 +78,7 @@ Widget buildLeaveRequestFormFields({
       controller: reasonController,
       maxLength: 1000,
       maxLines: 4,
-      decoration: InputDecoration(labelText: context.tr('Reason')),
-      validator: (value) => value?.trim().isEmpty != false
-          ? context.tr('A reason is required')
-          : null,
+      decoration: InputDecoration(labelText: context.tr('Reason (optional)')),
     ),
     const SizedBox(height: 20),
     EmployeeNotice(

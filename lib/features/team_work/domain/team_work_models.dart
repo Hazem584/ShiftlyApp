@@ -1,8 +1,9 @@
 import 'package:shiftly/core/serialization/api_model_parser.dart';
 
-import 'team_announcement_models.dart';
+import 'work_feed_models.dart';
 
-export 'team_announcement_models.dart';
+export 'work_feed_models.dart';
+export 'work_task.dart';
 
 class CorrectionRequest {
   CorrectionRequest.fromJson(Map<String, Object?> json)

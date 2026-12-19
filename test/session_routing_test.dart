@@ -319,7 +319,8 @@ void main() {
     await tester.tap(find.byKey(const Key('work-destination-tasks')));
     await tester.pumpAndSettle();
     final shortcut = find.text('View attendance and shifts');
-    await tester.ensureVisible(shortcut);
+    await tester.drag(find.byType(ListView).first, const Offset(0, -300));
+    await tester.pumpAndSettle();
     await tester.tap(shortcut);
     await tester.pumpAndSettle();
     expect(find.text('Team records'), findsOneWidget);
@@ -348,7 +349,6 @@ void main() {
         ('tasks', 'Action inbox'),
         ('shifts', 'Shift templates'),
         ('personal', 'Tasks'),
-        ('announcements', 'Team announcements'),
         ('reports', 'Attendance summary'),
       ]) {
         final destination = find.byKey(Key('work-destination-$section'));

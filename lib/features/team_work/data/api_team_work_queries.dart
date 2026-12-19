@@ -51,21 +51,6 @@ Future<WorkPage<CorrectionRequest>> fetchCorrectionsPage(
   ),
 );
 
-Future<WorkPage<TeamAnnouncement>> fetchAnnouncementsPage(
-  Dio dio,
-  String workspaceId, {
-  required int page,
-  required bool pendingOnly,
-}) => runTeamWorkRequest(
-  () async => WorkPage.fromJson(
-    (await dio.get<Object?>(
-      '${teamWorkBasePath(workspaceId)}/announcements',
-      queryParameters: {'page': page, if (pendingOnly) 'pendingOnly': true},
-    )).data,
-    TeamAnnouncement.fromJson,
-  ),
-);
-
 Future<List<AssignedTeamTask>> fetchAssignedTasks(
   Dio dio,
   String workspaceId, {

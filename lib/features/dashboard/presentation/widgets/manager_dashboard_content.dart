@@ -9,7 +9,6 @@ import 'package:shiftly/features/manager_experience/presentation/manager_expirin
 import 'package:shiftly/features/manager_experience/presentation/manager_punctuality_card.dart';
 import 'package:shiftly/features/manager_experience/presentation/manager_review_summary.dart';
 import 'package:shiftly/features/manager_experience/presentation/manager_setup_wizard_card.dart';
-import 'package:shiftly/features/manager_experience/presentation/manager_team_update.dart';
 
 class ManagerDashboardContent extends StatelessWidget {
   const ManagerDashboardContent({
@@ -58,12 +57,6 @@ class ManagerDashboardContent extends StatelessWidget {
           const SizedBox(height: 28),
           ManagerReviewSummary(
             key: ValueKey(('reviews', scope)),
-            refreshToken: data.generatedAt,
-            workspaceId: scope?.workspaceId ?? '',
-          ),
-          const SizedBox(height: 28),
-          ManagerTeamUpdate(
-            key: ValueKey(('announcements', scope)),
             refreshToken: data.generatedAt,
             workspaceId: scope?.workspaceId ?? '',
           ),

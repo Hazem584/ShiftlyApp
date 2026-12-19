@@ -35,4 +35,11 @@ const arabicMissingUiTranslations = <String, String>{
   'h': 'س',
   'Personal': 'شخصية',
   'Team tasks': 'مهام الفريق',
+  'Reason (optional)': 'السبب (اختياري)',
+  'Late hours': 'ساعات التأخير',
+  'Overtime hours': 'ساعات الإضافي',
+  'Attendance logs': 'سجلات الحضور',
+  'Leave & off days': 'الإجازات والعطلات',
+  'Correction requests': 'طلبات التصحيح',
+  'Monthly overview': 'عرض الشهر',
 };

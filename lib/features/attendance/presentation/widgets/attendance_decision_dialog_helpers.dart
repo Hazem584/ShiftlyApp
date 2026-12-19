@@ -104,10 +104,7 @@ List<Widget> buildAttendanceDecisionContent({
     minLines: 2,
     maxLines: 4,
     maxLength: 1000,
-    decoration: InputDecoration(labelText: context.tr('Reason')),
-    validator: (v) => (v?.trim().length ?? 0) < 3
-        ? context.tr('Enter a reason of at least 3 characters.')
-        : null,
+    decoration: InputDecoration(labelText: context.tr('Reason (optional)')),
   ),
   if (error != null)
     Text(

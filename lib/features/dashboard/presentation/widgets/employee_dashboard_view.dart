@@ -11,7 +11,6 @@ import 'package:shiftly/features/employee_experience/presentation/employee_punct
 import 'package:shiftly/features/employee_experience/presentation/employee_tasks_preview.dart';
 import 'package:shiftly/features/employee_experience/presentation/employee_tile.dart';
 import 'package:shiftly/features/fixed_shifts/presentation/cubit/fixed_shifts_cubit.dart';
-import 'package:shiftly/features/team_work/presentation/widgets/dashboard_announcements.dart';
 
 class EmployeeDashboardView extends StatelessWidget {
   const EmployeeDashboardView({
@@ -65,14 +64,6 @@ class EmployeeDashboardView extends StatelessWidget {
             dashboard: data,
           ),
         ),
-        const SizedBox(height: 14),
-        EmployeeTile(
-          icon: Icons.campaign_outlined,
-          title: context.tr('Team announcements'),
-          subtitle: context.tr('Read the latest updates from your team'),
-          onTap: () => context.push('/team-work?tab=announcements'),
-        ),
-        DashboardAnnouncements(refreshToken: data),
       ],
     ),
   );

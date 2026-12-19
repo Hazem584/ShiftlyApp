@@ -56,11 +56,7 @@ class _RejectionDialogState extends State<LeaveRequestRejectionDialog> {
         key: const Key('confirm-reject'),
         onPressed: () {
           final reason = _controller.text.trim();
-          if (reason.isEmpty) {
-            setState(() => _error = 'A reason is required');
-            return;
-          }
-          Navigator.pop(context, reason);
+          Navigator.pop(context, reason.isEmpty ? 'Declined by manager' : reason);
         },
         child: Text(context.tr('Reject')),
       ),

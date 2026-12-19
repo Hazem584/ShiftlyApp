@@ -78,11 +78,8 @@ class EditAttendanceDayForm extends StatelessWidget {
               maxLines: 4,
               maxLength: 1000,
               decoration: InputDecoration(
-                labelText: context.tr('Explain what happened'),
+                labelText: context.tr('Reason (optional)'),
               ),
-              validator: (value) => (value?.trim().length ?? 0) < 5
-                  ? context.tr('Please add a reason of at least 5 characters.')
-                  : null,
             ),
           ],
           if (error != null)

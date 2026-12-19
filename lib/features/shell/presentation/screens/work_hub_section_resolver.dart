@@ -17,9 +17,7 @@ Widget? resolveWorkHubSection(String section, WorkspaceMembership? member) {
     'attendance' => AttendanceScreen(timezone: tz),
     'leave' => AttendanceScreen(timezone: tz, initialTab: 1),
     'calendar' => AttendanceScreen(timezone: tz, initialTab: 2),
-    'tasks' ||
-    'corrections' ||
-    'announcements' => TeamWorkScreen(initialTab: section),
+    'tasks' || 'corrections' => TeamWorkScreen(initialTab: section),
     'personal' => const ManagerTasksHubScreen(),
     'reports' => const AttendanceReportsScreen(),
     'holidays' => const HolidaysScreen(),

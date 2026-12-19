@@ -32,15 +32,12 @@ class _AttendanceRejectionDialogState extends State<AttendanceRejectionDialog> {
 
   Future<void> _submit() async {
     if (_submitting || ModalRoute.of(context)?.isCurrent != true) return;
-    final reason = _controller.text.trim();
-    if (reason.isEmpty || reason.length > 1000) {
-      setState(() {
-        _error = reason.isEmpty
-            ? 'A rejection reason is required.'
-            : 'Rejection reason is too long.';
-      });
+    final raw = _controller.text.trim();
+    if (raw.length > 1000) {
+      setState(() => _error = 'Rejection reason is too long.');
       return;
     }
+    final reason = raw.isEmpty ? 'Declined by manager' : raw;
     setState(() {
       _submitting = true;
       _error = null;

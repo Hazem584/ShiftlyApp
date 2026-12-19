@@ -8,7 +8,7 @@ import 'package:shiftly/features/team_work/domain/team_work_repository.dart';
 import 'widgets/team_work_body.dart';
 
 class TeamWorkScreen extends StatelessWidget {
-  const TeamWorkScreen({super.key, this.initialTab = 'announcements'});
+  const TeamWorkScreen({super.key, this.initialTab = 'corrections'});
   final String initialTab;
   @override
   Widget build(BuildContext context) {
@@ -24,7 +24,7 @@ class TeamWorkScreen extends StatelessWidget {
       manager: membership.role == WorkspaceRole.manager,
       initialTab:
           membership.role != WorkspaceRole.manager && initialTab == 'tasks'
-          ? 'announcements'
+          ? 'corrections'
           : initialTab,
       repository: getIt<TeamWorkRepository>(),
     );

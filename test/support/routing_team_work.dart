@@ -22,12 +22,5 @@ class RoutingTeamWork implements TeamWorkRepository {
   }) async => const WorkPage([], 0);
 
   @override
-  Future<WorkPage<TeamAnnouncement>> announcements(
-    String workspaceId, {
-    int page = 1,
-    bool pendingOnly = false,
-  }) async => const WorkPage([], 0);
-
-  @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }

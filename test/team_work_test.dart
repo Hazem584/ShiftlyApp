@@ -13,11 +13,8 @@ import 'package:shiftly/features/chat/domain/repositories/chat_repository.dart';
 import 'package:shiftly/features/chat/presentation/dialogs/chat_search_dialog.dart';
 import 'package:shiftly/features/team_work/data/api_team_work_repository.dart';
 import 'package:shiftly/features/team_work/domain/team_work_models.dart';
-import 'package:shiftly/features/team_work/domain/team_work_repository.dart';
 import 'package:shiftly/features/team_work/presentation/cubit/work_feed_cubit.dart';
-import 'package:shiftly/features/team_work/presentation/widgets/announcements_view.dart';
 import 'package:shiftly/features/team_work/presentation/widgets/correction_request_card.dart';
-import 'package:shiftly/features/team_work/presentation/widgets/pending_announcements.dart';
 
 final correctionJson = <String, Object?>{
   'id': 'correction',
@@ -68,54 +65,6 @@ class _Adapter implements HttpClientAdapter {
   void close({bool force = false}) {}
 }
 
-class _Announcements implements TeamWorkRepository {
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
-  int reads = 0, confirms = 0;
-  bool failRead = false;
-  bool failRefreshAfterRead = false;
-  bool requiresAcknowledgment = true;
-  final dismissed = <String>{};
-  final pendingQueries = <bool>[];
-  @override
-  Future<WorkPage<TeamAnnouncement>> announcements(
-    String workspaceId, {
-    int page = 1,
-    bool pendingOnly = false,
-  }) async {
-    pendingQueries.add(pendingOnly);
-    if (failRefreshAfterRead && dismissed.contains(workspaceId)) {
-      throw const ApiException(message: 'Try again');
-    }
-    return WorkPage(
-      dismissed.contains(workspaceId)
-          ? []
-          : [
-              TeamAnnouncement.fromJson({
-                ...announcementJson,
-                'requiresAcknowledgment': requiresAcknowledgment,
-              }),
-            ],
-      dismissed.contains(workspaceId) ? 0 : 1,
-    );
-  }
-
-  @override
-  Future<void> markAnnouncement(
-    String workspaceId,
-    String id, {
-    bool acknowledge = false,
-  }) async {
-    if (failRead) throw const ApiException(message: 'Try again');
-    dismissed.add(workspaceId);
-    if (acknowledge) {
-      confirms++;
-    } else {
-      reads++;
-    }
-  }
-}
-
 class _Search extends ChatRepository {
   final queries = <String?>[];
   @override
@@ -146,69 +95,6 @@ class _Search extends ChatRepository {
 }
 
 void main() {
-  test(
-    'dashboard announcements request server filtering before pagination',
-    () async {
-      final adapter = _Adapter()..response = {'data': [], 'total': 0};
-      final dio = Dio()..httpClientAdapter = adapter;
-      await ApiTeamWorkRepository(dio)
-          .announcements('workspace', pendingOnly: true, page: 2);
-      expect(adapter.requests.single.queryParameters, {
-        'page': 2,
-        'pendingOnly': true,
-      });
-    },
-  );
-
-  for (final dark in [false, true]) {
-    testWidgets(
-      'announcement read retries and acknowledgment stays explicit (dark: $dark)',
-      (tester) async {
-        final repository = _Announcements()
-          ..requiresAcknowledgment = true
-          ..failRead = true;
-        await tester.pumpWidget(
-          MaterialApp(
-            theme: dark ? AppTheme.darkTheme() : AppTheme.lightTheme(),
-            home: Scaffold(
-              body: PendingAnnouncements(
-                repository: repository,
-                workspaceId: 'one',
-                timezone: 'Africa/Cairo',
-              ),
-            ),
-          ),
-        );
-        await tester.pumpAndSettle();
-        await tester.tap(find.text('Open update'));
-        await tester.pumpAndSettle();
-        expect(find.text('Try again'), findsOneWidget);
-        expect(repository.reads, 0);
-        repository.failRead = false;
-        await tester.tap(find.text('Retry'));
-        await tester.pumpAndSettle();
-        expect(repository.reads, 1);
-        expect(repository.confirms, 0);
-        await tester.tap(find.byKey(const Key('acknowledge-announcement')));
-        await tester.pumpAndSettle();
-        await tester.tap(find.text('Cancel'));
-        await tester.pumpAndSettle();
-        expect(repository.confirms, 0);
-        await tester.tap(find.byKey(const Key('acknowledge-announcement')));
-        await tester.pumpAndSettle();
-        await tester.tap(
-          find.byKey(const Key('confirm-announcement-acknowledgment')),
-        );
-        await tester.pumpAndSettle();
-        expect(repository.confirms, 1);
-        expect(find.text('Acknowledgment saved.'), findsOneWidget);
-        await tester.tap(find.text('Back to announcements'));
-        await tester.pumpAndSettle();
-        expect(find.text('Open update'), findsNothing);
-        expect(tester.takeException(), isNull);
-      },
-    );
-  }
   test('correction times remain UTC and requester/reviewer are parsed', () {
     final request = CorrectionRequest.fromJson(correctionJson);
     expect(request.name, 'Sam');
@@ -240,28 +126,6 @@ void main() {
     });
     dio.close();
   });
-  test(
-    'announcement publish carries stable request ID and acknowledgment choice',
-    () async {
-      final adapter = _Adapter();
-      final dio = Dio()..httpClientAdapter = adapter;
-      final repository = ApiTeamWorkRepository(dio);
-      await repository.publish(
-        'workspace',
-        clientId: 'stable-id',
-        title: ' Schedule ',
-        body: ' New schedule ',
-        acknowledgment: true,
-      );
-      expect(adapter.requests.single.data, {
-        'clientId': 'stable-id',
-        'title': 'Schedule',
-        'body': 'New schedule',
-        'requiresAcknowledgment': true,
-      });
-      dio.close();
-    },
-  );
   test('an older feed response cannot replace a later refresh', () async {
     final old = Completer<WorkPage<int>>(), latest = Completer<WorkPage<int>>();
     var calls = 0;
@@ -367,53 +231,6 @@ void main() {
       },
     );
   }
-  testWidgets(
-    'opening the full announcement records read, but requires a separate confirmation',
-    (tester) async {
-      final repository = _Announcements();
-      final cubit = WorkFeedCubit<TeamAnnouncement>(
-        (_) async => WorkPage([
-          TeamAnnouncement.fromJson({
-            ...announcementJson,
-            'receipt': {
-              'readAt': repository.reads == 0 ? null : '2026-10-11T08:00:00Z',
-              'acknowledgedAt': null,
-            },
-          }),
-        ], 1),
-      );
-      await cubit.load();
-      addTearDown(cubit.close);
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: AnnouncementsView(
-              repository: repository,
-              cubit: cubit,
-              workspaceId: 'workspace',
-              timezone: 'Etc/UTC',
-              manager: false,
-            ),
-          ),
-        ),
-      );
-      expect(repository.reads, 0);
-      expect(find.text('I have read and understood'), findsNothing);
-      await tester.tap(
-        find.byKey(Key('announcement-${announcementJson['id']}')),
-      );
-      await tester.pumpAndSettle();
-      expect(repository.reads, 1);
-      expect(repository.confirms, 0);
-      await tester.tap(find.byKey(const Key('acknowledge-announcement')));
-      await tester.pumpAndSettle();
-      await tester.tap(
-        find.byKey(const Key('confirm-announcement-acknowledgment')),
-      );
-      await tester.pumpAndSettle();
-      expect(repository.confirms, 1);
-    },
-  );
   testWidgets(
     'chat search asks the repository for history and opens the original message',
     (tester) async {

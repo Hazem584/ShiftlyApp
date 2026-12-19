@@ -132,7 +132,7 @@ void main() {
     expect(fixtureReport(records: records).totalsFor(null).attendanceDays, 1);
   });
   testWidgets(
-    'month approval requires a reason and sends the expected revision',
+    'month approval allows optional reason and sends the expected revision',
     (tester) async {
       final dio = Dio();
       addTearDown(dio.close);
@@ -158,13 +158,6 @@ void main() {
             ),
           ),
         ),
-      );
-      await tester.tap(find.text('Save decision'));
-      await tester.pump();
-      expect(requests, isEmpty);
-      expect(
-        find.text('Enter a reason of at least 3 characters.'),
-        findsOneWidget,
       );
       await tester.enterText(
         find.byType(TextFormField),

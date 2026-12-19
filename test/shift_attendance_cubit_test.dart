@@ -94,7 +94,7 @@ class _AttendanceFake implements AttendanceRepository {
 
 void main() {
   test(
-    'attendance review requires a reason and removes approved request',
+    'attendance review allows blank reason and removes approved request',
     () async {
       final repository = _AttendanceFake();
       var dashboardRefreshes = 0;
@@ -105,15 +105,6 @@ void main() {
       addTearDown(cubit.close);
       cubit.bindSession(_managerScope);
       await cubit.stream.firstWhere((state) => !state.initialLoading);
-
-      final invalid = await cubit.review(
-        'attendance-id',
-        AttendanceReviewDecision.rejected,
-        rejectionReason: '   ',
-      );
-      expect(invalid, AttendanceMutationResult.failure);
-      expect(repository.reviewCalls, 0);
-      expect(dashboardRefreshes, 0);
 
       final approved = await cubit.review(
         'attendance-id',

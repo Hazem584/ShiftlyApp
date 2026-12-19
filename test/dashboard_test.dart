@@ -97,17 +97,6 @@ void main() {
     }
     expect(find.textContaining('%'), findsNWidgets(3));
     expect(find.byKey(const Key('notification-bell')), findsNothing);
-    await tester.scrollUntilVisible(
-      find.text('Team update'),
-      300,
-      scrollable: find
-          .descendant(
-            of: find.byKey(const Key('dashboard-content')),
-            matching: find.byType(Scrollable),
-          )
-          .first,
-    );
-    expect(find.text('Team update'), findsOneWidget);
     expect(find.text('Quick actions'), findsNothing);
     expect(find.byKey(const Key('today-at-a-glance-card')), findsNothing);
   });

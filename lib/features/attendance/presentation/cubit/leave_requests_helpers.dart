@@ -7,13 +7,6 @@ Failure leaveFailure(Object error, String fallback) =>
     error is ApiException ? error.toFailure() : Failure(message: fallback);
 
 Failure? validateLeaveReview(LeaveReviewDecision decision, String? reason) {
-  if (decision == LeaveReviewDecision.rejected &&
-      (reason == null || reason.isEmpty)) {
-    return const Failure(
-      message: 'A rejection reason is required.',
-      kind: FailureKind.validation,
-    );
-  }
   if ((reason?.length ?? 0) > 1000) {
     return const Failure(
       message: 'Rejection reason is too long.',

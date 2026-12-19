@@ -32,11 +32,7 @@ NotificationDestination? resolveNotificationDestination(
     return null;
   }
   return switch (notification.type) {
-    NotificationType.teamAnnouncement => NotificationDestination(
-      id: readNotificationId(data, 'announcementId'),
-      location: '/team-work?tab=announcements',
-      kind: NotificationDestinationKind.teamWork,
-    ),
+    NotificationType.teamAnnouncement => null,
     NotificationType.attendanceCorrectionCreated ||
     NotificationType.attendanceCorrectionReviewed => NotificationDestination(
       id: readNotificationId(data, 'correctionId'),

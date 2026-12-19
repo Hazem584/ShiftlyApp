@@ -221,16 +221,10 @@ void main() {
   }
 
   testWidgets(
-    'blank reason is invalid and request failure retains retry input',
+    'request failure retains retry input on rejection dialog',
     (tester) async {
       final repository = _Repository();
       final cubit = await _mount(tester, repository);
-      await tester.enterText(find.byKey(_reasonKey), '   ');
-      await tester.tap(find.byKey(_confirmKey));
-      await tester.pump();
-      expect(find.text('A rejection reason is required.'), findsOneWidget);
-      expect(repository.requests, isEmpty);
-
       await tester.enterText(find.byKey(_reasonKey), 'Needs correction');
       // Both taps occur before the disabled button is rebuilt.
       await tester.tap(find.byKey(_confirmKey));

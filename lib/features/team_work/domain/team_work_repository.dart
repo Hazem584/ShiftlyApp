@@ -48,24 +48,6 @@ abstract interface class TeamWorkRepository {
     required DateTime clockOut,
     required String reason,
   });
-  Future<WorkPage<TeamAnnouncement>> announcements(
-    String workspaceId, {
-    int page = 1,
-    bool pendingOnly = false,
-  });
-  Future<void> publish(
-    String workspaceId, {
-    required String clientId,
-    required String title,
-    required String body,
-    required bool acknowledgment,
-  });
-  Future<void> markAnnouncement(
-    String workspaceId,
-    String id, {
-    bool acknowledge = false,
-  });
-  Future<List<AnnouncementReader>> readers(String workspaceId, String id);
   Future<List<AssignedTeamTask>> assignedTasks(
     String workspaceId, {
     String? status,

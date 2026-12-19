@@ -30,21 +30,11 @@ class SectionRepository implements TeamWorkRepository {
   }
 
   @override
-  Future<WorkPage<TeamAnnouncement>> announcements(
-    String w, {
-    int page = 1,
-    bool pendingOnly = false,
-  }) async {
-    calls.add('announcements');
-    return const WorkPage([], 0);
-  }
-
-  @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
 void main() {
-  for (final section in ['tasks', 'corrections', 'announcements']) {
+  for (final section in ['tasks', 'corrections']) {
     testWidgets('$section is a standalone screen and only loads its own feed', (
       tester,
     ) async {

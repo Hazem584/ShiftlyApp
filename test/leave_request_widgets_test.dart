@@ -141,7 +141,7 @@ void main() {
   );
 
   testWidgets(
-    'request form validates a missing reason and prevents submission',
+    'request form treats reason as optional',
     (tester) async {
       final cubit = EmployeeLeaveRequestsCubit(_Repository())
         ..bindSession(_scope);
@@ -159,10 +159,8 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('request-leave')));
       await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const Key('submit-leave-request')));
-      await tester.pump();
-      expect(find.text('A reason is required'), findsOneWidget);
-      expect(find.text('Request leave'), findsWidgets);
+      expect(find.text('Reason (optional)'), findsOneWidget);
+      expect(find.text('A reason is required'), findsNothing);
     },
   );
 }

@@ -16,13 +16,6 @@ WorkPage<WorkTask> parseWorkTasksPage(Object? raw) {
   );
 }
 
-List<AnnouncementReader> parseAnnouncementReaders(Object? raw) {
-  final json = workMap(raw);
-  return (json['data'] as List)
-      .map((e) => AnnouncementReader.fromJson(workMap(e)))
-      .toList();
-}
-
 Map<String, Object?> buildRecordAttendanceDayPayload({
   required String employeeMembershipId,
   int? overtimeOverrideMinutes,

@@ -11,13 +11,6 @@ Failure? validateAttendanceReview(
   AttendanceReviewDecision decision,
   String? normalizedReason,
 ) {
-  if (decision == AttendanceReviewDecision.rejected &&
-      (normalizedReason == null || normalizedReason.isEmpty)) {
-    return const Failure(
-      message: 'A rejection reason is required.',
-      kind: FailureKind.validation,
-    );
-  }
   if ((normalizedReason?.length ?? 0) > 1000) {
     return const Failure(
       message: 'Rejection reason is too long.',

@@ -33,7 +33,7 @@ ReportExportFile buildExcelReport(ExportSheetData data) {
     header: true,
   );
   for (var col = 0; col < ExportSheetData.detailHeaders.length; col++) {
-    detailSheet.setColumnWidth(col, col == 1 ? 40 : 28);
+    detailSheet.setColumnWidth(col, 24);
   }
   for (final row in data.details) {
     _append(detailSheet, row);

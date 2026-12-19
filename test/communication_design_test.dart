@@ -15,58 +15,10 @@ import 'package:shiftly/core/theme/theme_cubit.dart';
 import 'package:shiftly/features/device_sessions/presentation/device_sessions_screen.dart';
 import 'package:shiftly/features/profile/data/mock_profile_repository.dart';
 import 'package:shiftly/features/settings/presentation/communication_actions.dart';
-import 'package:shiftly/features/settings/presentation/communication_page.dart';
 import 'package:shiftly/features/settings/presentation/notification_unavailable_screen.dart';
 import 'package:shiftly/features/settings/presentation/preference_editor_screen.dart';
-import 'package:shiftly/features/team_work/domain/team_work_models.dart';
-import 'package:shiftly/features/team_work/domain/team_work_repository.dart';
-import 'package:shiftly/features/team_work/presentation/announcements/announcement_detail_screen.dart';
-import 'package:shiftly/features/team_work/presentation/cubit/work_feed_cubit.dart';
-import 'package:shiftly/features/team_work/presentation/dialogs/publish_announcement_dialog.dart';
-import 'package:shiftly/features/team_work/presentation/widgets/announcements_view.dart';
 
 import 'support/communication_repositories.dart';
-
-class _Updates implements TeamWorkRepository {
-  final item = TeamAnnouncement.fromJson({
-    'id': 'daily-update',
-    'title': 'Morning team briefing',
-    'body': 'Please review the updated opening checklist before your next shift. Ask your manager if you need help.',
-    'author': {
-      'profile': {'fullName': 'Sarah Hassan'},
-    },
-    'createdAt': '2026-11-14T07:00:00Z',
-    'requiresAcknowledgment': true,
-    'receipt': {'readAt': null, 'acknowledgedAt': null},
-  });
-  @override
-  Future<void> markAnnouncement(
-    String workspaceId,
-    String id, {
-    bool acknowledge = false,
-  }) async {}
-  @override
-  Future<List<AnnouncementReader>> readers(
-    String workspaceId,
-    String id,
-  ) async => [
-    AnnouncementReader.fromJson({
-      'membership': {
-        'profile': {'fullName': 'Omar Adel'},
-      },
-      'readAt': '2026-11-14T07:05:00Z',
-      'acknowledgedAt': '2026-11-14T07:06:00Z',
-    }),
-    AnnouncementReader.fromJson({
-      'membership': {
-        'profile': {'fullName': 'Mona Ali'},
-      },
-      'readAt': '2026-11-14T07:10:00Z',
-    }),
-  ];
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
-}
 
 Future<void> _capture(WidgetTester tester, String name) async {
   expect(tester.takeException(), isNull);
@@ -172,86 +124,10 @@ void main() {
         await _capture(tester, 'service-$suffix');
         await _back(tester);
         await tester.pumpAndSettle();
-        final updates = _Updates();
-        final feed = WorkFeedCubit<TeamAnnouncement>(
-          (_) async => WorkPage([updates.item], 1),
-        );
-        await feed.load();
-        addTearDown(feed.close);
         void open(Widget page) {
           openCommunicationPage(context, page);
         }
 
-        open(
-          CommunicationPage(
-            title: 'Pending updates',
-            child: AnnouncementsView(
-              repository: updates,
-              cubit: feed,
-              workspaceId: 'workspace',
-              timezone: 'Africa/Cairo',
-              manager: false,
-            ),
-          ),
-        );
-        await tester.pumpAndSettle();
-        await _capture(tester, 'pending-updates-$suffix');
-        await tester.tap(find.byKey(const Key('announcements-archive')));
-        await tester.pumpAndSettle();
-        await _capture(tester, 'archive-$suffix');
-        await _back(tester);
-        await tester.pumpAndSettle();
-        open(
-          AnnouncementDetailScreen(
-            item: updates.item,
-            repository: updates,
-            workspaceId: 'workspace',
-            timezone: 'Africa/Cairo',
-            manager: true,
-          ),
-        );
-        await tester.pumpAndSettle();
-        await _capture(tester, 'announcement-$suffix');
-        await tester.tap(
-          find.byKey(const Key('announcement-recipient-progress')),
-        );
-        await tester.pumpAndSettle();
-        expect(find.byType(LinearProgressIndicator), findsNWidgets(2));
-        final bars = tester
-            .widgetList<LinearProgressIndicator>(
-              find.byType(LinearProgressIndicator),
-            )
-            .toList();
-        expect(bars[0].value, 1);
-        expect(bars[1].value, .5);
-        await _capture(tester, 'recipient-progress-$suffix');
-        await tester.tap(find.text('Omar Adel'));
-        await tester.pumpAndSettle();
-        await _capture(tester, 'recipient-detail-$suffix');
-        await _back(tester);
-        await tester.pumpAndSettle();
-        await _back(tester);
-        await tester.pumpAndSettle();
-        await tester.tap(find.byKey(const Key('acknowledge-announcement')));
-        await tester.pumpAndSettle();
-        await _capture(tester, 'acknowledge-confirmation-$suffix');
-        await tester.tap(
-          find.byKey(const Key('confirm-announcement-acknowledgment')),
-        );
-        await tester.pumpAndSettle();
-        await _capture(tester, 'acknowledged-$suffix');
-        await _back(tester);
-        await tester.pumpAndSettle();
-        open(
-          PublishAnnouncementDialog(
-            repository: updates,
-            workspaceId: 'workspace',
-          ),
-        );
-        await tester.pumpAndSettle();
-        await _capture(tester, 'publish-update-$suffix');
-        await _back(tester);
-        await tester.pumpAndSettle();
         for (final page in <(String, Widget)>[
           ('unavailable', const NotificationUnavailableScreen()),
         ]) {

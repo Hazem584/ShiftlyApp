@@ -46,8 +46,16 @@ void main() {
       final details = workbook.tables['Details']!.rows;
       expect(details.length, 2);
       expect((details[1][0]!.value as TextCellValue).value.text, 'منى');
-      expect((details[1][1]!.value as TextCellValue).value.text, 'other');
-      expect(details[1][7]!.value, isA<IntCellValue>());
+      final worked = details[1][6]!.value;
+      expect(switch (worked) {
+        IntCellValue() => worked.value,
+        DoubleCellValue() => worked.value,
+        _ => null,
+      }, 1);
+      expect(
+        details[1][7]!.value,
+        anyOf(isA<IntCellValue>(), isA<DoubleCellValue>()),
+      );
       final summary = workbook.tables['Summary']!.rows;
       final hours = summary.last[8]!.value;
       expect(switch (hours) {

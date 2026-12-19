@@ -4,7 +4,6 @@ import 'package:shiftly/features/team_work/domain/team_work_models.dart';
 import 'package:shiftly/features/team_work/domain/team_work_repository.dart';
 
 import 'api_team_work_corrections.dart';
-import 'api_team_work_payloads.dart';
 import 'api_team_work_queries.dart';
 
 class ApiTeamWorkRepository
@@ -13,13 +12,11 @@ class ApiTeamWorkRepository
   ApiTeamWorkRepository(this._dio);
   final Dio _dio;
   final _tasksCache = ShortTtlCache<WorkPage<WorkTask>>();
-  final _announcementsCache = ShortTtlCache<WorkPage<TeamAnnouncement>>();
   String _base(String id) => teamWorkBasePath(id);
   @override
   Future<void> postWorkRequest(String path, [Map<String, Object?>? data]) async {
     await runTeamWorkRequest(() => _dio.post<Object?>(path, data: data));
     _tasksCache.clear();
-    _announcementsCache.clear();
   }
 
   @override
@@ -34,50 +31,6 @@ class ApiTeamWorkRepository
     int page = 1,
     String? status,
   }) => fetchCorrectionsPage(_dio, workspaceId, page: page, status: status);
-  @override
-  Future<WorkPage<TeamAnnouncement>> announcements(
-    String workspaceId, {
-    int page = 1,
-    bool pendingOnly = false,
-  }) => _announcementsCache.getOrFetch(
-    '$workspaceId:$page:$pendingOnly',
-    () => fetchAnnouncementsPage(
-      _dio,
-      workspaceId,
-      page: page,
-      pendingOnly: pendingOnly,
-    ),
-  );
-  @override
-  Future<void> publish(
-    String workspaceId, {
-    required String clientId,
-    required String title,
-    required String body,
-    required bool acknowledgment,
-  }) => postWorkRequest('${_base(workspaceId)}/announcements', {
-    'clientId': clientId,
-    'title': title.trim(),
-    'body': body.trim(),
-    'requiresAcknowledgment': acknowledgment,
-  });
-  @override
-  Future<void> markAnnouncement(
-    String workspaceId,
-    String id, {
-    bool acknowledge = false,
-  }) => postWorkRequest(
-    '${_base(workspaceId)}/announcements/$id/${acknowledge ? 'acknowledge' : 'read'}',
-  );
-  @override
-  Future<List<AnnouncementReader>> readers(String workspaceId, String id) =>
-      runTeamWorkRequest(
-        () async => parseAnnouncementReaders(
-          (await _dio.get<Object?>(
-            '${_base(workspaceId)}/announcements/$id/receipts',
-          )).data,
-        ),
-      );
   @override
   Future<List<AssignedTeamTask>> assignedTasks(
     String workspaceId, {

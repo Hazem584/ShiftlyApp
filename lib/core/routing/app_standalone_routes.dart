@@ -70,7 +70,7 @@ List<RouteBase> buildStandaloneAppRoutes(
   GoRoute(
     path: '/team-work',
     builder: (_, state) => TeamWorkScreen(
-      initialTab: state.uri.queryParameters['tab'] ?? 'announcements',
+      initialTab: state.uri.queryParameters['tab'] ?? 'corrections',
     ),
   ),
 ];
