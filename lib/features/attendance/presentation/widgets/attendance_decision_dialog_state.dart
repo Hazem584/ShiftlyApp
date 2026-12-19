@@ -49,6 +49,8 @@ class AttendanceDecisionDialogState extends State<AttendanceDecisionDialog> {
         final d = widget.date!;
         await getIt<TeamWorkRepository>().recordAttendanceDay(
           widget.workspaceId, employeeMembershipId: widget.entry!.employeeMembershipId,
+          assignmentId: widget.entry!.shift?.assignmentId,
+          extraAuthorizationId: widget.entry!.shift?.extraAuthorizationId,
           operationalDate: WorkspaceTime.localDateKey(year: d.year, month: d.month, day: d.day),
           reasonKind: 'OTHER', clockIn: _start, clockOut: _end, reason: reasonText,
         );
