@@ -66,7 +66,7 @@ class AttendanceCalendarSelectedDay extends StatelessWidget {
                     timezone: timezone,
                   ),
               ],
-            if (editable && !closed)
+            if (editable && !closed && entries.isEmpty)
               AttendanceCalendarDayManagerButton(
                 date: date!,
                 timezone: timezone,

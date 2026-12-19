@@ -39,7 +39,8 @@ class AttendanceDayEntryActions extends StatelessWidget {
     return Align(
       alignment: AlignmentDirectional.centerStart,
       child: Wrap(
-        spacing: 8,
+        spacing: 10,
+        runSpacing: 10,
         children: [
           if (canEditTimes)
             OutlinedButton.icon(
