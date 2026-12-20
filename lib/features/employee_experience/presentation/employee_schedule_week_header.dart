@@ -23,27 +23,37 @@ class EmployeeScheduleWeekHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final locale = Localizations.localeOf(context).toString();
-    return Row(
-      children: [
-        Expanded(
-          child: Text(
-            '$firstDay–$lastDay ${DateFormat.yMMMM(locale).format(month)}',
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
+    final colors = Theme.of(context).colorScheme;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      decoration: BoxDecoration(
+        color: colors.primaryContainer.withValues(alpha: .4),
+        borderRadius: BorderRadius.circular(18),
+      ),
+      child: Row(
+        children: [
+          Icon(Icons.date_range_rounded, color: colors.primary),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              '$firstDay–$lastDay ${DateFormat.yMMMM(locale).format(month)}',
+              style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
             ),
           ),
-        ),
-        IconButton(
-          tooltip: context.tr('Previous week'),
-          onPressed: busy ? null : () => onMove(-1),
-          icon: const Icon(Icons.chevron_left),
-        ),
-        IconButton(
-          tooltip: context.tr('Next week'),
-          onPressed: busy ? null : () => onMove(1),
-          icon: const Icon(Icons.chevron_right),
-        ),
-      ],
+          IconButton.filledTonal(
+            tooltip: context.tr('Previous week'),
+            onPressed: busy ? null : () => onMove(-1),
+            icon: const Icon(Icons.chevron_left),
+          ),
+          IconButton.filledTonal(
+            tooltip: context.tr('Next week'),
+            onPressed: busy ? null : () => onMove(1),
+            icon: const Icon(Icons.chevron_right),
+          ),
+        ],
+      ),
     );
   }
 }

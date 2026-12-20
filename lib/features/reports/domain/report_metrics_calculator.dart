@@ -1,7 +1,7 @@
 import 'package:shiftly/core/utils/workspace_time.dart';
 import 'package:shiftly/features/attendance/domain/entities/attendance_record_api.dart';
 import 'package:shiftly/features/attendance/domain/entities/attendance_review_status.dart';
-import 'package:shiftly/features/attendance/domain/services/attendance_overtime.dart';
+import 'package:shiftly/features/attendance/domain/services/payable_overtime.dart';
 import 'package:shiftly/features/reports/domain/report_metrics.dart';
 
 ReportMetrics calculateEmployeeMetrics(
@@ -64,17 +64,8 @@ ReportMetrics _approvedRecordMetrics(AttendanceRecordApi r) {
     lateMinutes: r.dayStatus == 'PRESENT' ? 0 : r.minutesLate,
     earlyLeaveMinutes: earlyLeave,
     workMinutes: work,
-    extraMinutes: extra ? work : 0,
-    excessMinutes: !extra && closed
-        ? r.netWorkedMinutes != null || r.overtimeOverrideMinutes != null
-              ? r.overtimeMinutes
-              : attendanceOvertimeMinutes(
-                  clockIn: r.clockInAt,
-                  clockOut: r.clockOutAt!,
-                  scheduledStart: start,
-                  scheduledEnd: end,
-                )
-        : 0,
+    extraMinutes: extra ? payableOvertime(r) : 0,
+    excessMinutes: extra ? 0 : payableOvertime(r),
     missingSchedule: closed && !extra && (scheduled == null || scheduled <= 0)
         ? 1
         : 0,

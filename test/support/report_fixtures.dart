@@ -35,6 +35,7 @@ AttendanceRecordApi reportRecord({
   Map<String, Object?>? calculation,
   int? netWork,
   int overtime = 0,
+  int? overrideMinutes,
   DateTime? clockIn,
 }) {
   final start = clockIn ?? DateTime.utc(2026, 10, 1, 7);
@@ -44,6 +45,7 @@ AttendanceRecordApi reportRecord({
     calculation: calculation,
     netWorkedMinutes: netWork,
     overtimeMinutes: overtime,
+    overtimeOverrideMinutes: overrideMinutes,
     id: id,
     workspaceId: workspaceId,
     shiftId: null,

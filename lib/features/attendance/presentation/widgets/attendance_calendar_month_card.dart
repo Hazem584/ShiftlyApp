@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:shiftly/core/localization/app_localizations.dart';
 import 'package:shiftly/core/theme/app_theme.dart';
 import 'package:shiftly/core/widgets/app_content_loading.dart';
 import 'package:shiftly/features/attendance/presentation/cubit/attendance_calendar_cubit.dart';
@@ -23,16 +22,20 @@ class AttendanceCalendarMonthCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(
-              context.tr('Attendance Calendar'),
-              style: Theme.of(context).textTheme.titleLarge,
-            ),
-            const SizedBox(height: AppSpacing.m),
-            AttendanceCalendarMonthHeader(
-              year: data.year,
-              month: data.month,
-              onPrevious: context.read<AttendanceCalendarCubit>().previousMonth,
-              onNext: context.read<AttendanceCalendarCubit>().nextMonth,
+            DecoratedBox(
+              decoration: BoxDecoration(
+                color: Theme.of(context).colorScheme.primaryContainer
+                    .withValues(alpha: .36),
+                borderRadius: BorderRadius.circular(16),
+              ),
+              child: AttendanceCalendarMonthHeader(
+                year: data.year,
+                month: data.month,
+                onPrevious: context
+                    .read<AttendanceCalendarCubit>()
+                    .previousMonth,
+                onNext: context.read<AttendanceCalendarCubit>().nextMonth,
+              ),
             ),
             const SizedBox(height: AppSpacing.s),
             AttendanceCalendarGrid(
@@ -40,8 +43,10 @@ class AttendanceCalendarMonthCard extends StatelessWidget {
               selectedDate: state.selectedDate,
               onSelected: context.read<AttendanceCalendarCubit>().selectDate,
             ),
-            const SizedBox(height: AppSpacing.m),
-            const AttendanceCalendarLegend(),
+            const Divider(height: 28),
+            AttendanceCalendarLegend(
+              entries: data.days.values.expand((items) => items),
+            ),
             if (state.refreshing) ...[
               const SizedBox(height: AppSpacing.s),
               const AppContentLoading(key: Key('calendar-refreshing'), rows: 1),

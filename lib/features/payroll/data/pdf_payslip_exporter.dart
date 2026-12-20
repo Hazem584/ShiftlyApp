@@ -14,7 +14,7 @@ const _payslipLabelKeys = <String>[
   'Daily rate',
   'Overtime hourly rate',
   'Worked hours',
-  'Extra shift hours',
+  'Overtime hours',
   'Absent days',
   'Late minutes',
   'Earnings',

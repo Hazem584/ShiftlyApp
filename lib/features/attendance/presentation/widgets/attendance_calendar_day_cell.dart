@@ -14,96 +14,69 @@ Widget buildAttendanceCalendarDayCell({
   required ValueChanged<DateTime> onSelected,
 }) {
   final entries = data.days[key] ?? const [];
-  final statuses = entries.map((item) => item.status).toSet();
-  final label = statuses.map(calendarStatusLabel).join(', ');
-  final primary = Theme.of(context).colorScheme.primary;
+  final colors = Theme.of(context).colorScheme;
+  final counts = <CalendarAttendanceStatus, int>{};
+  for (final entry in entries) {
+    counts.update(entry.status, (n) => n + 1, ifAbsent: () => 1);
+  }
+  final labels = [
+    for (final pair in counts.entries)
+      '${context.tr(calendarStatusLabel(pair.key))} · ${pair.value}',
+    if (counts.isEmpty && data.scheduledDates.contains(key))
+      context.tr('Scheduled shift'),
+  ];
+  final tint = counts.length == 1
+      ? calendarStatusColor(counts.keys.first)
+      : colors.primary;
+  final background = counts.isEmpty
+      ? colors.surfaceContainerLow
+      : tint.withValues(alpha: .12);
+  final description = [key, ...labels].join(', ');
   return Semantics(
-    button: true,
     selected: selected,
-    label: context.tr('{value1}{value2}', {
-      'value1': key,
-      'value2': label.isEmpty ? '' : ', $label',
-    }),
-    child: InkWell(
-      key: Key('calendar-day-$key'),
-      onTap: () => onSelected(date),
-      borderRadius: BorderRadius.circular(10),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 150),
-        padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 2),
-        decoration: BoxDecoration(
-          color: selected ? primary : Colors.transparent,
-          borderRadius: BorderRadius.circular(10),
-          border: today && !selected ? Border.all(color: primary) : null,
-        ),
-        child: _buildDayCellChildren(
-          context: context,
-          day: day,
-          date: date,
-          key: key,
-          selected: selected,
-          today: today,
-          isEmpty: entries.isEmpty,
-          scheduledDates: data.scheduledDates,
-          statuses: statuses,
+    button: true,
+    label: description,
+    child: Tooltip(
+      message: description,
+      excludeFromSemantics: true,
+      child: InkWell(
+        key: Key('calendar-day-$key'),
+        onTap: () => onSelected(date),
+        borderRadius: BorderRadius.circular(12),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 150),
+          decoration: BoxDecoration(
+            color: selected ? colors.primary : background,
+            borderRadius: BorderRadius.circular(12),
+            border: today ? Border.all(color: colors.primary, width: 2) : null,
+          ),
+          padding: const EdgeInsets.all(4),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Flexible(
+                child: FittedBox(
+                  child: Text(
+                    day.toString(),
+                    style: TextStyle(
+                      color: selected ? colors.onPrimary : colors.onSurface,
+                      fontWeight: today || selected
+                          ? FontWeight.w800
+                          : FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 5),
+              calendarStatusBar(
+                counts,
+                data.scheduledDates.contains(key),
+                selected ? colors.onPrimary : colors.primary,
+              ),
+            ],
+          ),
         ),
       ),
     ),
   );
 }
-
-Widget _buildDayCellChildren({
-  required BuildContext context,
-  required int day,
-  required DateTime date,
-  required String key,
-  required bool selected,
-  required bool today,
-  required bool isEmpty,
-  required Set<String> scheduledDates,
-  required Set<CalendarAttendanceStatus> statuses,
-}) => Column(
-  mainAxisAlignment: MainAxisAlignment.center,
-  children: [
-    Flexible(
-      child: FittedBox(
-        child: Text(
-          context.tr('{value1}', {'value1': '$day'}),
-          style: TextStyle(
-            color: selected ? Theme.of(context).colorScheme.onPrimary : null,
-            fontWeight: today || selected ? FontWeight.w700 : null,
-          ),
-        ),
-      ),
-    ),
-    if (date.weekday == DateTime.friday &&
-        isEmpty &&
-        !scheduledDates.contains(key))
-      Text(
-        context.tr('Off'),
-        style: TextStyle(
-          fontSize: 9,
-          color: Theme.of(context).colorScheme.onSurfaceVariant,
-        ),
-      ),
-    if (statuses.isNotEmpty) ...[
-      const SizedBox(height: 3),
-      Wrap(
-        alignment: WrapAlignment.center,
-        spacing: 2,
-        runSpacing: 2,
-        children: [
-          for (final status in statuses)
-            Container(
-              width: 5,
-              height: 5,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: calendarStatusColor(status),
-              ),
-            ),
-        ],
-      ),
-    ],
-  ],
-);

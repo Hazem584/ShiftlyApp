@@ -19,6 +19,7 @@ class AttendanceCalendarGrid extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const weekdays = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
+    final colors = Theme.of(context).colorScheme;
     final first = DateTime(data.year, data.month);
     final daysInMonth = DateTime(data.year, data.month + 1, 0).day;
     final leading = first.weekday % 7;
@@ -36,7 +37,8 @@ class AttendanceCalendarGrid extends StatelessWidget {
                 child: Center(
                   child: Text(
                     context.tr(day),
-                    style: Theme.of(context).textTheme.labelSmall,
+                    style: Theme.of(context).textTheme.labelMedium
+                        ?.copyWith(color: colors.onSurfaceVariant),
                   ),
                 ),
               ),
@@ -46,12 +48,13 @@ class AttendanceCalendarGrid extends StatelessWidget {
         GridView.builder(
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
-          itemCount: 42,
+          padding: EdgeInsets.zero,
+          itemCount: ((leading + daysInMonth + 6) ~/ 7) * 7,
           gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
             crossAxisCount: 7,
-            childAspectRatio: .82,
-            crossAxisSpacing: 2,
-            mainAxisSpacing: 2,
+            mainAxisExtent: 50,
+            crossAxisSpacing: 4,
+            mainAxisSpacing: 4,
           ),
           itemBuilder: (context, index) {
             final day = index - leading + 1;

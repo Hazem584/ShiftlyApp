@@ -6,8 +6,8 @@ import 'package:shiftly/features/attendance/domain/entities/shift_models.dart';
 import 'package:shiftly/features/fixed_shifts/domain/entities/eligible_shift_occurrence.dart';
 
 import 'employee_scheduled_shift_screen.dart';
+import 'employee_shift_card.dart';
 import 'employee_shift_details_screen.dart';
-import 'employee_tile.dart';
 
 List<Widget> buildScheduleOccurrenceTiles({
   required BuildContext context,
@@ -21,18 +21,21 @@ List<Widget> buildScheduleOccurrenceTiles({
         DateTime.parse(e.operationalDate).month == month.month &&
         DateTime.parse(e.operationalDate).year == month.year,
   )) ...[
-    EmployeeTile(
+    EmployeeShiftCard(
       key: Key('schedule-occurrence-${e.identity}'),
-      title:
-          '${DateFormat.MMMEd(locale).format(DateTime.parse(e.operationalDate))} · ${e.template.name}',
-      subtitle:
-          '${WorkspaceTime.time(e.scheduledStartAt, timezone, locale: locale)}–${WorkspaceTime.time(e.scheduledEndAt, timezone, locale: locale)} · ${context.tr(e.alreadyUsed
-              ? 'Recorded'
-              : e.scheduleExceptionId != null
-              ? 'Date-specific change'
-              : e.occurrenceKind == 'EXTRA'
-              ? 'Authorized extra'
-              : 'Baseline assignment')}',
+      date: DateFormat.MMMEd(locale).format(DateTime.parse(e.operationalDate)),
+      title: e.template.name,
+      hours:
+          '${WorkspaceTime.time(e.scheduledStartAt, timezone, locale: locale)}–${WorkspaceTime.time(e.scheduledEndAt, timezone, locale: locale)}',
+      label: context.tr(
+        e.alreadyUsed
+            ? 'Recorded'
+            : e.scheduleExceptionId != null
+            ? 'Date-specific change'
+            : e.occurrenceKind == 'EXTRA'
+            ? 'Authorized extra'
+            : 'Baseline assignment',
+      ),
       icon: e.occurrenceKind == 'EXTRA'
           ? Icons.add
           : Icons.calendar_today_outlined,
@@ -64,11 +67,19 @@ List<Widget> buildScheduledShiftTiles({
                   e.extraAuthorizationId == s.extraAuthorizationId)),
     ),
   )) ...[
-    EmployeeTile(
-      title:
-          '${DateFormat.MMMEd(locale).format(WorkspaceTime.inWorkspace(shift.startsAt, timezone))} · ${shift.notes?.trim().isNotEmpty == true ? shift.notes : context.tr('Scheduled shift')}',
-      subtitle:
-          '${WorkspaceTime.time(shift.startsAt, timezone, locale: locale)}–${WorkspaceTime.time(shift.endsAt, timezone, locale: locale)} · ${context.tr(shift.extraAuthorizationId != null ? 'Authorized extra' : 'Baseline assignment')}',
+    EmployeeShiftCard(
+      date: DateFormat.MMMEd(locale)
+          .format(WorkspaceTime.inWorkspace(shift.startsAt, timezone)),
+      title: shift.notes?.trim().isNotEmpty == true
+          ? shift.notes!
+          : context.tr('Scheduled shift'),
+      hours:
+          '${WorkspaceTime.time(shift.startsAt, timezone, locale: locale)}–${WorkspaceTime.time(shift.endsAt, timezone, locale: locale)}',
+      label: context.tr(
+        shift.extraAuthorizationId != null
+            ? 'Authorized extra'
+            : 'Baseline assignment',
+      ),
       onTap: () => Navigator.push(
         context,
         MaterialPageRoute<void>(
