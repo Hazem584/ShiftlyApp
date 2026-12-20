@@ -44,8 +44,9 @@ void main() {
         ),
       ),
     );
-    expect(find.text('2026-11-29 · Morning'), findsOneWidget);
-    expect(find.textContaining('8:39 AM'), findsOneWidget);
+    expect(find.text('Sun, Nov 29, 2026'), findsOneWidget);
+    expect(find.text('Morning'), findsOneWidget);
+    expect(find.text('8:39 AM–5:53 PM'), findsOneWidget);
     expect(find.textContaining(_operationalTimestamp), findsNothing);
   });
 
