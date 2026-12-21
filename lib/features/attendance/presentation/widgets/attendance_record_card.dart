@@ -25,7 +25,11 @@ class AttendanceRecordCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (EmployeeDesign.applies(context) && !ManagerDesign.applies(context)) {
-      return EmployeeRecordTile(record: record, timezone: timezone);
+      return EmployeeRecordTile(
+        record: record,
+        timezone: timezone,
+        trailing: trailing,
+      );
     }
     final savedTimezone = record.workspaceTimezone ?? timezone;
     final date = WorkspaceTime.inWorkspace(

@@ -37,6 +37,16 @@ Future<void> loadTasksPageIntoState({
       await reloadPage(page: ((result.total - 1) ~/ 30 + 1).clamp(1, 100000));
       return;
     }
+    // Show the selected page before the optional count request completes.
+    emitState(
+      getState().copy(
+        items: result.items,
+        total: result.total,
+        loading: false,
+        openTotal: selected ? null : result.total,
+        doneTotal: selected ? result.total : null,
+      ),
+    );
     int? otherTotal;
     try {
       otherTotal = (await repository.list(completed: !selected, page: 1)).total;
@@ -44,9 +54,6 @@ Future<void> loadTasksPageIntoState({
     if (!isValidRequest()) return;
     emitState(
       getState().copy(
-        items: result.items,
-        total: result.total,
-        loading: false,
         totalsAvailable: otherTotal != null,
         openTotal: selected ? otherTotal : result.total,
         doneTotal: selected ? result.total : otherTotal,

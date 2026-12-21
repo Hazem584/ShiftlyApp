@@ -15,11 +15,15 @@ class AppShimmer extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final dark = Theme.of(context).brightness == Brightness.dark;
+    final animate =
+        TickerMode.valuesOf(context).enabled &&
+        !MediaQuery.disableAnimationsOf(context);
     return Semantics(
       label: context.tr(label),
       liveRegion: true,
       child: ExcludeSemantics(
         child: Shimmer.fromColors(
+          enabled: animate,
           baseColor: dark
               ? colors.surfaceContainerHighest
               : colors.outlineVariant,
@@ -28,9 +32,6 @@ class AppShimmer extends StatelessWidget {
               ? ShimmerDirection.rtl
               : ShimmerDirection.ltr,
           period: const Duration(milliseconds: 1400),
-          enabled:
-              TickerMode.valuesOf(context).enabled &&
-              !MediaQuery.disableAnimationsOf(context),
           child: IgnorePointer(child: child),
         ),
       ),

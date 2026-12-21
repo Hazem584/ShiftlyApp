@@ -24,30 +24,46 @@ List<Widget> buildManagerAttendanceBars(
   ];
 }
 
-Widget _bar(BuildContext ctx, String label, double? ratio, Color color) => Row(
-  children: [
-    SizedBox(
-      width: 110,
-      child: Text(
-        ctx.tr(label),
-        style: const TextStyle(color: EmployeeDesign.heroText, fontSize: 12),
-      ),
-    ),
-    Expanded(
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(4),
-        child: LinearProgressIndicator(
-          value: ratio ?? 0,
-          minHeight: 6,
-          color: color,
-          backgroundColor: const Color(0xFF414966),
+Widget _bar(BuildContext ctx, String label, double? ratio, Color color) {
+  final percentage = ratio == null
+      ? '—'
+      : '${(ratio * 100).toStringAsFixed(0)}%';
+  return Semantics(
+    label: ctx.tr(label),
+    value: percentage,
+    excludeSemantics: true,
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                ctx.tr(label),
+                style: const TextStyle(
+                  color: EmployeeDesign.heroText,
+                  fontSize: 13,
+                ),
+              ),
+            ),
+            const SizedBox(width: 8),
+            Text(
+              percentage,
+              style: const TextStyle(color: Colors.white, fontSize: 13),
+            ),
+          ],
         ),
-      ),
+        const SizedBox(height: 4),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(4),
+          child: LinearProgressIndicator(
+            value: ratio ?? 0,
+            minHeight: 6,
+            color: color,
+            backgroundColor: const Color(0xFF414966),
+          ),
+        ),
+      ],
     ),
-    const SizedBox(width: 8),
-    Text(
-      ratio == null ? '—' : '${(ratio * 100).toStringAsFixed(0)}%',
-      style: const TextStyle(color: Colors.white, fontSize: 12),
-    ),
-  ],
-);
+  );
+}

@@ -10,6 +10,15 @@ Color calendarStatusColor(CalendarAttendanceStatus status) => switch (status) {
   CalendarAttendanceStatus.weekOff => const Color(0xFF78909C),
 };
 
+IconData calendarStatusIcon(CalendarAttendanceStatus status) =>
+    switch (status) {
+      CalendarAttendanceStatus.present => Icons.check_circle_outline_rounded,
+      CalendarAttendanceStatus.absent => Icons.cancel_outlined,
+      CalendarAttendanceStatus.late => Icons.schedule_rounded,
+      CalendarAttendanceStatus.leave => Icons.beach_access_outlined,
+      CalendarAttendanceStatus.weekOff => Icons.weekend_outlined,
+    };
+
 String calendarStatusLabel(CalendarAttendanceStatus status) => switch (status) {
   CalendarAttendanceStatus.present => 'Present',
   CalendarAttendanceStatus.absent => 'Absent',
@@ -33,66 +42,40 @@ class AttendanceCalendarLegend extends StatelessWidget {
       spacing: 10,
       runSpacing: 8,
       children: CalendarAttendanceStatus.values
-          .map(
-            (status) => Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-              decoration: BoxDecoration(
-                color: calendarStatusColor(status).withValues(alpha: .1),
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Container(
-                    width: 10,
-                    height: 10,
-                    decoration: BoxDecoration(
-                      color: calendarStatusColor(status),
-                      borderRadius: BorderRadius.circular(3),
+          .map((status) {
+            final color = calendarStatusColor(status);
+            return MergeSemantics(
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 6,
+                ),
+                decoration: BoxDecoration(
+                  color: color.withValues(alpha: .1),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(calendarStatusIcon(status), size: 14, color: color),
+                    const SizedBox(width: 6),
+                    Flexible(
+                      child: Text(
+                        context.tr(calendarStatusLabel(status)),
+                        style: Theme.of(context).textTheme.labelMedium,
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: 6),
-                  Flexible(
-                    child: Text(
-                      context.tr(calendarStatusLabel(status)),
-                      style: Theme.of(context).textTheme.labelMedium,
+                    const SizedBox(width: 6),
+                    Text(
+                      (totals[status] ?? 0).toString(),
+                      style: Theme.of(context).textTheme.labelLarge,
                     ),
-                  ),
-                  const SizedBox(width: 6),
-                  Text(
-                    (totals[status] ?? 0).toString(),
-                    style: Theme.of(context).textTheme.labelLarge,
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
-          )
+            );
+          })
           .toList(growable: false),
     );
   }
 }
-
-Widget calendarStatusBar(
-  Map<CalendarAttendanceStatus, int> counts,
-  bool scheduled,
-  Color accent,
-) => SizedBox(
-  height: 5,
-  width: 38,
-  child: ClipRRect(
-    borderRadius: BorderRadius.circular(4),
-    child: Row(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        for (final status in CalendarAttendanceStatus.values)
-          if (counts.containsKey(status))
-            Expanded(
-              flex: counts[status]!,
-              child: ColoredBox(color: calendarStatusColor(status)),
-            ),
-        if (counts.isEmpty && scheduled)
-          Expanded(child: ColoredBox(color: accent)),
-      ],
-    ),
-  ),
-);

@@ -5,7 +5,9 @@ import 'package:shiftly/core/widgets/empty_state.dart';
 import 'package:shiftly/features/dashboard/domain/repositories/dashboard_repository.dart';
 import 'package:shiftly/features/dashboard/presentation/cubit/dashboard_cubit.dart';
 import 'package:shiftly/features/dashboard/presentation/widgets/dashboard_loading.dart';
+import 'package:shiftly/features/dashboard/presentation/widgets/employee_dashboard_attendance_section.dart';
 import 'package:shiftly/features/dashboard/presentation/widgets/employee_dashboard_view.dart';
+import 'package:shiftly/features/fixed_shifts/presentation/cubit/flexible_attendance_cubit.dart';
 
 class EmployeeDashboardScreen extends StatelessWidget {
   const EmployeeDashboardScreen({super.key});
@@ -14,7 +16,7 @@ class EmployeeDashboardScreen extends StatelessWidget {
   Widget build(BuildContext context) =>
       BlocBuilder<DashboardCubit, DashboardState>(
         builder: (context, state) => switch (state) {
-          DashboardLoading() => const DashboardLoadingView(employee: true),
+          DashboardLoading() => _pending(context),
           DashboardLoaded(:final data) when data is EmployeeDashboardData =>
             EmployeeDashboardView(data: data, state: state),
           DashboardLoaded() => const SizedBox.shrink(),
@@ -30,4 +32,14 @@ class EmployeeDashboardScreen extends StatelessWidget {
           ),
         },
       );
+  Widget _pending(BuildContext context) {
+    final scope = context.read<DashboardCubit>().scope;
+    final shifts = context.watch<FlexibleAttendanceCubit?>();
+    return DashboardLoadingView(
+      employee: true,
+      attendance: scope != null && scope == shifts?.scope
+          ? EmployeeDashboardAttendanceSection(timezone: scope.timezone)
+          : null,
+    );
+  }
 }

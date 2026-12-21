@@ -14,10 +14,12 @@ class EmployeeRecordTile extends StatelessWidget {
   const EmployeeRecordTile({
     required this.record,
     required this.timezone,
+    this.trailing,
     super.key,
   });
   final AttendanceRecordApi record;
   final String timezone;
+  final Widget? trailing;
   @override
   Widget build(BuildContext context) {
     final zone = record.workspaceTimezone ?? timezone;
@@ -42,6 +44,7 @@ class EmployeeRecordTile extends StatelessWidget {
         }),
     ];
     return EmployeeShiftCard(
+      trailing: trailing,
       date: DateFormat.yMMMEd(locale)
           .format(DateTime.parse(date.split('T').first)),
       title: record.templateName ?? context.tr('Scheduled shift'),

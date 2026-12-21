@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:shiftly/core/localization/app_localizations.dart';
+import 'package:shiftly/core/widgets/busy_indicator.dart';
 
 class AuthSubmitButton extends StatelessWidget {
   const AuthSubmitButton({
@@ -19,13 +20,7 @@ class AuthSubmitButton extends StatelessWidget {
     key: buttonKey,
     onPressed: loading ? null : onSubmit,
     child: loading
-        ? const SizedBox.square(
-            dimension: 22,
-            child: CircularProgressIndicator(
-              strokeWidth: 2.5,
-              color: Colors.white,
-            ),
-          )
+        ? const SizedBox.square(dimension: 22, child: BusyIndicator())
         : Text(context.tr(label)),
   );
 }

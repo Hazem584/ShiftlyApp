@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shiftly/core/localization/app_localizations.dart';
+import 'package:shiftly/core/widgets/refresh_progress_bar.dart';
 import 'package:shiftly/features/dashboard/domain/repositories/dashboard_repository.dart';
 import 'package:shiftly/features/dashboard/presentation/cubit/dashboard_cubit.dart';
 import 'package:shiftly/features/dashboard/presentation/widgets/manager_dashboard_header.dart';
@@ -42,11 +43,15 @@ class ManagerDashboardContent extends StatelessWidget {
           if (state.failure != null)
             Padding(
               padding: const EdgeInsets.only(bottom: 16),
-              child: Text(
-                context.tr(state.failure!.message),
-                style: TextStyle(color: Theme.of(context).colorScheme.error),
+              child: Semantics(
+                liveRegion: true,
+                child: Text(
+                  context.tr(state.failure!.message),
+                  style: TextStyle(color: Theme.of(context).colorScheme.error),
+                ),
               ),
             ),
+          RefreshProgressBar(visible: state.refreshing),
           ManagerAttendanceOverview(summary: data.summary),
           if (data.summary.totalCheckInsMonth > 0) ...[
             const SizedBox(height: 16),

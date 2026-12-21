@@ -15,7 +15,7 @@ ThemeData employeeControlsTheme(
       style: FilledButton.styleFrom(
         backgroundColor: primary,
         foregroundColor: scheme.onPrimary,
-        minimumSize: const Size(0, 52),
+        minimumSize: const Size(48, 52),
         shape: shape,
         textStyle: TextStyle(
           fontFamily: fontFamily,
@@ -27,16 +27,21 @@ ThemeData employeeControlsTheme(
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
         foregroundColor: primary,
-        minimumSize: const Size(0, 48),
+        minimumSize: const Size(48, 48),
         shape: shape,
         side: BorderSide(color: border),
       ),
     ),
     textButtonTheme: TextButtonThemeData(
-      style: TextButton.styleFrom(foregroundColor: primary),
+      style: TextButton.styleFrom(
+        foregroundColor: primary,
+        minimumSize: const Size(48, 48),
+      ),
     ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
+      errorMaxLines: 4,
+      helperMaxLines: 4,
       fillColor: surface,
       contentPadding: const EdgeInsets.all(16),
       labelStyle: TextStyle(color: muted),
@@ -74,3 +79,22 @@ DatePickerThemeData employeeDatePickerTheme(ColorScheme scheme) =>
       weekdayStyle: TextStyle(color: scheme.onSurfaceVariant),
       yearForegroundColor: WidgetStatePropertyAll(scheme.onSurface),
     );
+
+ChipThemeData employeeChips(
+  ChipThemeData base,
+  ColorScheme colors,
+  String family,
+) => base.copyWith(
+  backgroundColor: colors.surface,
+  selectedColor: colors.primaryContainer,
+  side: BorderSide.none,
+  labelStyle: TextStyle(
+    color: colors.primary,
+    fontFamily: family,
+    fontSize: 13,
+    fontWeight: FontWeight.w600,
+  ),
+  showCheckmark: true,
+  checkmarkColor: colors.primary,
+  shape: const StadiumBorder(),
+);

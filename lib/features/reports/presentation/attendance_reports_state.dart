@@ -19,6 +19,32 @@ class AttendanceReportsState {
   final bool loading;
   final Failure? failure;
 
+  AttendanceReportsState pending(ReportRange next, ReportPeriod selected) =>
+      AttendanceReportsState(
+        range: next,
+        period: selected,
+        employeeId: employeeId,
+        loading: true,
+        report: range?.startKey == next.startKey && range?.endKey == next.endKey
+            ? report
+            : null,
+      );
+
+  AttendanceReportsState loaded(AttendanceReport result) =>
+      AttendanceReportsState(
+        range: range,
+        period: period,
+        report: result,
+        employeeId: result.employees.any((e) => e.id == employeeId)
+            ? employeeId
+            : null,
+      );
+
+  bool acceptsEmployee(String? id) =>
+      !loading &&
+      report != null &&
+      (id == null || report!.employees.any((e) => e.id == id));
+
   AttendanceReportsState copyWithEmployee(String? id) => AttendanceReportsState(
     range: range,
     period: period,

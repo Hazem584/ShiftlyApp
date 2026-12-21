@@ -25,11 +25,14 @@ class TasksScreenState extends State<TasksScreen> {
       }
       unawaited(_openInitial());
     });
-    _refresh = Timer.periodic(const Duration(seconds: 30), (_) {
+    _refresh = Timer.periodic(const Duration(minutes: 1), (_) {
       if (mounted &&
           TickerMode.valuesOf(context).enabled &&
           WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed) {
-        unawaited(context.read<TasksCubit>().load());
+        final tasks = context.read<TasksCubit>();
+        if (!tasks.state.loading && !tasks.state.saving) {
+          unawaited(tasks.load());
+        }
       }
     });
   }

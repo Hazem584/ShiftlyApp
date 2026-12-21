@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import 'package:shiftly/core/localization/app_localizations.dart';
 import 'package:shiftly/core/session/session_coordinator.dart';
 import 'package:shiftly/core/theme/app_palette.dart';
+import 'package:shiftly/core/widgets/refresh_progress_bar.dart';
 import 'package:shiftly/features/dashboard/domain/repositories/dashboard_repository.dart';
 import 'package:shiftly/features/dashboard/presentation/cubit/dashboard_cubit.dart';
 
@@ -59,8 +60,15 @@ class EmployeeDashboardHeader extends StatelessWidget {
         ),
         if (state.failure != null) ...[
           const SizedBox(height: 12),
-          Text(state.failure!.message, style: TextStyle(color: colors.error)),
+          Semantics(
+            liveRegion: true,
+            child: Text(
+              context.tr(state.failure!.message),
+              style: TextStyle(color: colors.error),
+            ),
+          ),
         ],
+        RefreshProgressBar(visible: state.refreshing),
       ],
     );
   }

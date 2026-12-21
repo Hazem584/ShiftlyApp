@@ -56,6 +56,12 @@ const arabicWorkdayTranslations = <String, String>{
   'Check attendance records and the team calendar':
       'راجع سجلات الحضور وتقويم الفريق',
 
+  'Loading calendar': 'جارٍ تحميل التقويم',
+  'Loading employees': 'جارٍ تحميل الموظفين',
+  'Loading tasks': 'جارٍ تحميل المهام',
+  'Loading attendance': 'جارٍ تحميل الحضور',
+  'Loading conversations': 'جارٍ تحميل المحادثات',
+  'Loading report': 'جارٍ تحميل التقرير',
   'Loading content': 'جارٍ تحميل المحتوى',
   'Your team. Every shift. In sync.': 'فريقك وشيفتاتك… في مكان واحد',
   'Tasks': 'المهام',

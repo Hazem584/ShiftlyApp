@@ -2,7 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shiftly/core/localization/app_localizations.dart';
 import 'package:shiftly/core/network/short_ttl_cache.dart';
+import 'package:shiftly/core/widgets/animated_fade_switch.dart';
 import 'package:shiftly/core/widgets/app_content_loading.dart';
+import 'package:shiftly/core/widgets/empty_state.dart';
+import 'package:shiftly/core/widgets/refresh_progress_bar.dart';
 import 'package:shiftly/features/team_work/presentation/cubit/work_feed_cubit.dart';
 
 class WorkFeedView<T> extends StatelessWidget {
@@ -11,62 +14,80 @@ class WorkFeedView<T> extends StatelessWidget {
     required this.cubit,
     required this.itemBuilder,
     this.header,
+    this.itemFilter,
   });
   final WorkFeedCubit<T> cubit;
   final Widget Function(BuildContext, T, bool) itemBuilder;
   final Widget? header;
+  final bool Function(T)? itemFilter;
+
   @override
   Widget build(BuildContext context) =>
       BlocBuilder<WorkFeedCubit<T>, WorkFeedState<T>>(
         bloc: cubit,
-        builder: (context, state) => RefreshIndicator(
-          onRefresh: () {
-            ShortTtlCache.clearAll();
-            return cubit.load();
-          },
-          child: ListView(
-            physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.all(16),
-            children: [
-              ?header,
-              if (state.notice != null)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 12),
-                  child: Text(context.tr(state.notice!)),
-                ),
-              if (state.loading) const AppContentLoading(rows: 1),
-              if (state.error != null)
-                MaterialBanner(
-                  content: Text(context.tr(state.error!)),
-                  actions: [
-                    TextButton(
-                      onPressed: cubit.load,
-                      child: Text(context.tr('Retry')),
-                    ),
+        builder: (context, state) {
+          final visible = itemFilter == null
+              ? state.items
+              : state.items.where(itemFilter!).toList();
+          final body = state.loading && visible.isEmpty
+              ? const AppContentLoading(key: ValueKey('feed-loading'), rows: 2)
+              : visible.isEmpty && state.error == null
+              ? const EmptyState(
+                  key: ValueKey('feed-empty'),
+                  icon: Icons.check_circle_outline_rounded,
+                  title: 'All caught up',
+                  message: 'Nothing to follow up here.',
+                )
+              : Column(
+                  key: const ValueKey('feed-content'),
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (final item in visible)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 12),
+                        child: itemBuilder(context, item, state.busyId != null),
+                      ),
+                    if (state.hasMore)
+                      TextButton(
+                        onPressed: state.loadingMore
+                            ? null
+                            : () => cubit.load(more: true),
+                        child: Text(context.tr('Load more')),
+                      ),
                   ],
-                ),
-              if (!state.loading && state.items.isEmpty && state.error == null)
-                Padding(
-                  padding: const EdgeInsets.all(32),
-                  child: Text(
-                    context.tr('Nothing to follow up here.'),
-                    textAlign: TextAlign.center,
+                );
+          return RefreshIndicator(
+            onRefresh: () {
+              ShortTtlCache.clearAll();
+              return cubit.load();
+            },
+            child: ListView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: const EdgeInsets.all(16),
+              children: [
+                ?header,
+                if (state.notice != null)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 12),
+                    child: Text(context.tr(state.notice!)),
                   ),
+                if (state.error != null)
+                  MaterialBanner(
+                    content: Text(context.tr(state.error!)),
+                    actions: [
+                      TextButton(
+                        onPressed: cubit.load,
+                        child: Text(context.tr('Retry')),
+                      ),
+                    ],
+                  ),
+                RefreshProgressBar(
+                  visible: state.loading && visible.isNotEmpty,
                 ),
-              for (final item in state.items)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 12),
-                  child: itemBuilder(context, item, state.busyId != null),
-                ),
-              if (state.hasMore)
-                TextButton(
-                  onPressed: state.loadingMore
-                      ? null
-                      : () => cubit.load(more: true),
-                  child: Text(context.tr('Load more')),
-                ),
-            ],
-          ),
-        ),
+                AnimatedFadeSwitch(child: body),
+              ],
+            ),
+          );
+        },
       );
 }

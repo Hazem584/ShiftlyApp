@@ -9,6 +9,7 @@ class EmployeeShiftCard extends StatelessWidget {
     required this.label,
     required this.onTap,
     this.detail,
+    this.trailing,
     this.statusColor,
     this.statusSurface,
     this.icon = Icons.schedule_rounded,
@@ -19,6 +20,7 @@ class EmployeeShiftCard extends StatelessWidget {
   final String? detail;
   final Color? statusColor, statusSurface;
   final IconData icon;
+  final Widget? trailing;
   final VoidCallback onTap;
 
   @override
@@ -63,6 +65,7 @@ class EmployeeShiftCard extends StatelessWidget {
           Row(
             children: [
               Expanded(child: Text(title, style: theme.textTheme.titleMedium)),
+              ?trailing,
               Icon(Icons.chevron_right_rounded, color: colors.onSurfaceVariant),
             ],
           ),

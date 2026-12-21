@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shiftly/core/localization/app_localizations.dart';
 import 'package:shiftly/core/widgets/app_content_loading.dart';
+import 'package:shiftly/core/widgets/empty_state.dart';
 
 import '../../application/tasks_cubit.dart';
 import '../task_actions.dart';
@@ -32,7 +33,8 @@ class TasksListContent extends StatelessWidget {
           ],
           buildTasksFilterChips(context, state),
           const SizedBox(height: 20),
-          if (state.loading && state.items.isEmpty) const AppContentLoading(),
+          if (state.loading && state.items.isEmpty)
+            const AppContentLoading(compact: true, label: 'Loading tasks'),
           if (state.error != null) ...[
             Text(
               context.tr(state.error!),
@@ -63,30 +65,14 @@ class TasksListContent extends StatelessWidget {
     );
   }
 
-  Widget _buildEmpty(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: 44),
-    child: Column(
-      children: [
-        const Icon(Icons.task_alt_outlined, size: 48),
-        const SizedBox(height: 16),
-        Text(
-          context.tr(
-            state.completed
-                ? 'Completed tasks will appear here.'
-                : 'A clear start.',
-          ),
-          style: Theme.of(context).textTheme.titleLarge,
-        ),
-        const SizedBox(height: 8),
-        Text(
-          context.tr(
-            state.completed
-                ? 'A good day’s work. Open a completed task to reopen it.'
-                : 'No open tasks yet. Add one for your next small win.',
-          ),
-        ),
-      ],
-    ),
+  Widget _buildEmpty(BuildContext context) => EmptyState(
+    icon: Icons.task_alt_outlined,
+    title: state.completed
+        ? 'Completed tasks will appear here.'
+        : 'A clear start.',
+    message: state.completed
+        ? 'A good day’s work. Open a completed task to reopen it.'
+        : 'No open tasks yet. Add one for your next small win.',
   );
 
   Widget _buildPager(BuildContext context, TasksCubit cubit) => Row(

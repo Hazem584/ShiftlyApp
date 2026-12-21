@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'app_dimensions.dart';
 import 'employee_controls_theme.dart';
 import 'employee_navigation_theme.dart';
 import 'employee_typography.dart';
@@ -21,7 +22,7 @@ class EmployeeDesign extends ThemeExtension<EmployeeDesign> {
   static ThemeData theme(ThemeData base, {required bool arabic}) {
     final dark = base.brightness == Brightness.dark;
     final ink = dark ? const Color(0xFFF2F4FC) : const Color(0xFF17213C);
-    final muted = dark ? const Color(0xFFB2BDD4) : const Color(0xFF657087);
+    final muted = dark ? const Color(0xFFB2BDD4) : const Color(0xFF58647C);
     final canvas = dark ? const Color(0xFF101426) : const Color(0xFFF7F8FC);
     final surface = dark ? const Color(0xFF1C233A) : Colors.white;
     final primary = dark ? const Color(0xFFB1A7FF) : const Color(0xFF4338CA);
@@ -43,10 +44,15 @@ class EmployeeDesign extends ThemeExtension<EmployeeDesign> {
     final fontFamily = arabic ? 'Cairo' : 'InterTight';
     final text = employeeTypography(base.textTheme, ink, muted, fontFamily);
     final shape = RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(16),
+      borderRadius: BorderRadius.circular(AppRadii.l),
     );
     final themed = base.copyWith(
       colorScheme: scheme,
+      focusColor: primary.withValues(alpha: .20),
+      progressIndicatorTheme: ProgressIndicatorThemeData(
+        color: primary,
+        linearTrackColor: selected,
+      ),
       scaffoldBackgroundColor: canvas,
       textTheme: text,
       extensions: [
@@ -79,19 +85,7 @@ class EmployeeDesign extends ThemeExtension<EmployeeDesign> {
         titleTextStyle: text.titleLarge,
         contentTextStyle: text.bodyMedium,
       ),
-      chipTheme: base.chipTheme.copyWith(
-        backgroundColor: surface,
-        selectedColor: selected,
-        side: BorderSide.none,
-        labelStyle: TextStyle(
-          color: primary,
-          fontFamily: fontFamily,
-          fontSize: 13,
-          fontWeight: FontWeight.w600,
-        ),
-        showCheckmark: false,
-        shape: const StadiumBorder(),
-      ),
+      chipTheme: employeeChips(base.chipTheme, scheme, fontFamily),
     );
     return employeeControlsTheme(themed, shape, fontFamily);
   }

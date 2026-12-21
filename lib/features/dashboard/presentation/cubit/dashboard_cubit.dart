@@ -13,7 +13,7 @@ class DashboardCubit extends Cubit<DashboardState> {
   final DashboardRepository _repository;
   FeatureSessionScope? _scope;
   var _generation = 0;
-  var _inFlight = false;
+  Completer<void>? _inFlight;
   var _queuedRefresh = false;
 
   FeatureSessionScope? get scope => _scope;
@@ -25,7 +25,7 @@ class DashboardCubit extends Cubit<DashboardState> {
     if (_scope == authorized) return;
     _scope = authorized;
     _generation += 1;
-    _inFlight = false;
+    _inFlight = null;
     _queuedRefresh = false;
     emit(const DashboardLoading());
     if (authorized != null) unawaited(load());
@@ -34,11 +34,13 @@ class DashboardCubit extends Cubit<DashboardState> {
   Future<void> load({bool refresh = false, bool background = false}) async {
     final scope = _scope;
     if (scope == null) return;
-    if (_inFlight) {
-      if (refresh || background) _queuedRefresh = true;
-      return;
+    final running = _inFlight;
+    if (running != null) {
+      if (background) _queuedRefresh = true;
+      return running.future;
     }
-    _inFlight = true;
+    final done = Completer<void>();
+    _inFlight = done;
     final generation = _generation;
     final previous = state;
     if (previous case DashboardLoaded()) {
@@ -62,8 +64,9 @@ class DashboardCubit extends Cubit<DashboardState> {
         emit(DashboardError(failure));
       }
     } finally {
+      done.complete();
       if (_current(scope, generation)) {
-        _inFlight = false;
+        _inFlight = null;
         if (_queuedRefresh) {
           _queuedRefresh = false;
           unawaited(load(background: true));

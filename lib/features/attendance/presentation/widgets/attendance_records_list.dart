@@ -26,9 +26,16 @@ class AttendanceRecordsList extends StatelessWidget {
     builder: (context, constraints) => Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(context.tr(title), style: Theme.of(context).textTheme.titleLarge),
+        Semantics(
+          header: true,
+          child: Text(
+            context.tr(title),
+            style: Theme.of(context).textTheme.titleLarge,
+          ),
+        ),
         const SizedBox(height: AppSpacing.s),
-        if (constraints.maxWidth >= 680)
+        if (constraints.maxWidth >= 680 &&
+            MediaQuery.textScalerOf(context).scale(14) < 20)
           AttendanceRecordsDataTable(
             records: records,
             timezone: timezone,

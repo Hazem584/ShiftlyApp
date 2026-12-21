@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:shiftly/core/widgets/busy_indicator.dart';
 import 'package:shiftly/features/chat/presentation/widgets/chat_date_separator.dart';
 
 import 'chat_message_list_scroll_mixin.dart';
@@ -19,10 +20,7 @@ int? findChatMessageChildIndex(ShiftlyChatMessageList widget, Key key) {
       messageIndex;
 }
 
-Widget buildChatMessageListItem(
-  ChatMessageListScrollMixin state,
-  int index,
-) {
+Widget buildChatMessageListItem(ChatMessageListScrollMixin state, int index) {
   final widget = state.widget;
   if (index < widget.trailingMessages.length) {
     return widget.trailingMessages[widget.trailingMessages.length - 1 - index];
@@ -31,20 +29,19 @@ Widget buildChatMessageListItem(
       widget.messages.length - 1 - (index - widget.trailingMessages.length);
   if (messageIndex < 0) {
     return const Center(
-      child: Padding(
-        padding: EdgeInsets.all(12),
-        child: CircularProgressIndicator(strokeWidth: 2),
-      ),
+      child: Padding(padding: EdgeInsets.all(12), child: BusyIndicator()),
     );
   }
   final message = widget.messages[messageIndex];
   final previous = messageIndex == 0 ? null : widget.messages[messageIndex - 1];
-  final showDate = previous == null ||
+  final showDate =
+      previous == null ||
       !DateUtils.isSameDay(
         previous.createdAt.toLocal(),
         message.createdAt.toLocal(),
       );
-  final showSender = previous == null ||
+  final showSender =
+      previous == null ||
       previous.sender.membershipId != message.sender.membershipId ||
       showDate;
   return KeyedSubtree(

@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shiftly/core/theme/app_theme.dart';
-import 'package:shiftly/core/widgets/app_content_loading.dart';
 import 'package:shiftly/features/attendance/presentation/cubit/attendance_calendar_cubit.dart';
 import 'package:shiftly/features/attendance/presentation/widgets/attendance_calendar_grid.dart';
 import 'package:shiftly/features/attendance/presentation/widgets/attendance_calendar_legend.dart';
@@ -47,10 +46,6 @@ class AttendanceCalendarMonthCard extends StatelessWidget {
             AttendanceCalendarLegend(
               entries: data.days.values.expand((items) => items),
             ),
-            if (state.refreshing) ...[
-              const SizedBox(height: AppSpacing.s),
-              const AppContentLoading(key: Key('calendar-refreshing'), rows: 1),
-            ],
           ],
         ),
       ),

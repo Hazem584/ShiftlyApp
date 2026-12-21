@@ -5,6 +5,7 @@ import 'package:shiftly/core/services/toast_service.dart';
 import 'package:shiftly/core/theme/app_palette.dart';
 import 'package:shiftly/core/theme/app_theme.dart';
 import 'package:shiftly/core/widgets/app_content_loading.dart';
+import 'package:shiftly/core/widgets/refresh_progress_bar.dart';
 import 'package:shiftly/features/attendance/domain/entities/shift_models.dart';
 import 'package:shiftly/features/attendance/domain/repositories/attendance_repository.dart';
 import 'package:shiftly/features/attendance/presentation/cubit/manager_attendance_cubit.dart';
@@ -25,8 +26,8 @@ class ManagerAttendancePanel extends StatelessWidget {
         builder: (context, state) {
           if (state.initialLoading) {
             return const Padding(
-              padding: EdgeInsets.symmetric(vertical: 64),
-              child: AppContentLoading(),
+              padding: EdgeInsets.symmetric(vertical: 16),
+              child: AppContentLoading(label: 'Loading attendance'),
             );
           }
           if (state.records.isEmpty && state.pending.isEmpty) {
@@ -35,6 +36,7 @@ class ManagerAttendancePanel extends StatelessWidget {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              RefreshProgressBar(visible: state.refreshing),
               OutlinedButton.icon(
                 key: const Key('attendance-date-employee-filters'),
                 onPressed: () =>

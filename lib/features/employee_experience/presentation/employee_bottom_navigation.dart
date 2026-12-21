@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:shiftly/core/utils/app_haptics.dart';
 import 'package:shiftly/features/chat/presentation/cubit/chat_groups_cubit.dart';
 
 import 'employee_navigation_destinations.dart';
@@ -28,7 +29,10 @@ class EmployeeBottomNavigation extends StatelessWidget {
             key: const Key('employee-bottom-navigation'),
             selectedIndex: selectedIndex,
             labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
-            onDestinationSelected: onSelected,
+            onDestinationSelected: (index) {
+              hapticSelection();
+              onSelected(index);
+            },
             destinations: buildEmployeeDestinations(context, chat.unreadCount),
           ),
         ),

@@ -34,14 +34,7 @@ class AttendanceReportsCubit extends Cubit<AttendanceReportsState> {
     final request = ++_request, chosenPeriod = period ?? state.period;
     final chosenRange = range ?? state.range ?? _defaultRange(chosenPeriod);
     final empId = state.employeeId;
-    emit(
-      AttendanceReportsState(
-        range: chosenRange,
-        period: chosenPeriod,
-        employeeId: empId,
-        loading: true,
-      ),
-    );
+    emit(state.pending(chosenRange, chosenPeriod));
     bool current() => !isClosed && _scope == scope && _request == request;
     try {
       final report = await _repository.load(
@@ -53,14 +46,7 @@ class AttendanceReportsCubit extends Cubit<AttendanceReportsState> {
       );
       if (!current()) return;
       validateAttendanceReportScope(report, scope, chosenRange);
-      emit(
-        AttendanceReportsState(
-          range: chosenRange,
-          period: chosenPeriod,
-          report: report,
-          employeeId: report.employees.any((e) => e.id == empId) ? empId : null,
-        ),
-      );
+      emit(state.loaded(report));
     } catch (error) {
       if (!current()) return;
       emit(
@@ -92,13 +78,7 @@ class AttendanceReportsCubit extends Cubit<AttendanceReportsState> {
   }
 
   void selectEmployee(String? id) {
-    final report = state.report;
-    if (state.loading ||
-        report == null ||
-        (id != null && !report.employees.any((e) => e.id == id))) {
-      return;
-    }
-    emit(state.copyWithEmployee(id));
+    if (state.acceptsEmployee(id)) emit(state.copyWithEmployee(id));
   }
 
   void invalidate() {

@@ -3,6 +3,8 @@ import 'package:shiftly/core/localization/app_localizations.dart';
 import 'package:shiftly/features/attendance/domain/repositories/attendance_calendar_repository.dart';
 import 'package:shiftly/features/attendance/presentation/widgets/attendance_calendar_legend.dart';
 
+import 'calendar_status_bar.dart';
+
 Widget buildAttendanceCalendarDayCell({
   required BuildContext context,
   required AttendanceCalendarMonth data,

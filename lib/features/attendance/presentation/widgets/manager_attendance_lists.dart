@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shiftly/core/localization/app_localizations.dart';
 import 'package:shiftly/core/theme/app_theme.dart';
+import 'package:shiftly/core/widgets/busy_indicator.dart';
 import 'package:shiftly/core/widgets/empty_state.dart';
 import 'package:shiftly/features/attendance/presentation/cubit/manager_attendance_cubit.dart';
 import 'package:shiftly/features/attendance/presentation/widgets/attendance_records_list.dart';
@@ -50,10 +51,7 @@ List<Widget> buildManagerAttendanceListSections(
       title: context.tr('Pending attendance requests'),
       onTap: (r) => showManagerAttendanceDetails(context, r.id, timezone),
       trailing: (record) => state.reviewingIds.contains(record.id)
-          ? const SizedBox.square(
-              dimension: 20,
-              child: CircularProgressIndicator(strokeWidth: 2),
-            )
+          ? const SizedBox.square(dimension: 20, child: BusyIndicator())
           : const Icon(Icons.chevron_right_rounded),
     ),
     if (state.hasMorePending)

@@ -21,6 +21,8 @@ AppBarTheme buildAppBarTheme(AppPalette colors) => AppBarTheme(
 InputDecorationTheme buildInputDecorationTheme(AppPalette colors) =>
     InputDecorationTheme(
       filled: true,
+      helperMaxLines: 4,
+      errorMaxLines: 4,
       fillColor: colors.surface,
       contentPadding: const EdgeInsets.symmetric(
         horizontal: AppSpacing.m,

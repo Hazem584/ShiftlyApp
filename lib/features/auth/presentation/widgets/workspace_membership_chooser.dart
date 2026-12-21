@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:shiftly/core/localization/app_localizations.dart';
 import 'package:shiftly/core/theme/app_theme.dart';
+import 'package:shiftly/core/widgets/busy_indicator.dart';
 import 'package:shiftly/features/auth/domain/entities/current_user.dart';
 
 class WorkspaceMembershipChooser extends StatelessWidget {
@@ -77,10 +78,7 @@ class WorkspaceMembershipChooser extends StatelessWidget {
     required bool switching,
     required bool current,
   }) => switching
-      ? const SizedBox.square(
-          dimension: 22,
-          child: CircularProgressIndicator(strokeWidth: 2),
-        )
+      ? const SizedBox.square(dimension: 22, child: BusyIndicator())
       : current
       ? Row(
           mainAxisSize: MainAxisSize.min,

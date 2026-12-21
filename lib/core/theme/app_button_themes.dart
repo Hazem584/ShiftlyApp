@@ -20,7 +20,7 @@ SegmentedButtonThemeData buildSegmentedButtonTheme(AppPalette colors) =>
 
 ElevatedButtonThemeData buildElevatedButtonTheme() => ElevatedButtonThemeData(
   style: ElevatedButton.styleFrom(
-    minimumSize: const Size.fromHeight(48),
+    minimumSize: const Size(48, 52),
     shape: const RoundedRectangleBorder(borderRadius: _radius),
   ),
 );
@@ -34,7 +34,7 @@ FilledButtonThemeData buildFilledButtonTheme(
     foregroundColor: colorScheme.onPrimary,
     disabledBackgroundColor: colors.field,
     disabledForegroundColor: colors.textSecondary,
-    minimumSize: const Size(48, 48),
+    minimumSize: const Size(48, 52),
     shape: const RoundedRectangleBorder(borderRadius: _radius),
     padding: const EdgeInsets.symmetric(horizontal: AppSpacing.m),
     textStyle: const TextStyle(

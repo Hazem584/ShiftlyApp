@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:shiftly/core/widgets/app_content_loading.dart';
+import 'package:shiftly/core/widgets/dashboard_card_loading.dart';
 import 'package:shiftly/core/widgets/failure_notice.dart';
-import 'package:shiftly/core/widgets/surface_card.dart';
 import 'package:shiftly/features/fixed_shifts/presentation/cubit/fixed_shifts_cubit.dart';
 import 'package:shiftly/features/fixed_shifts/presentation/widgets/active_attendance_card.dart';
 import 'package:shiftly/features/fixed_shifts/presentation/widgets/attendance_status_card.dart';
@@ -57,9 +56,7 @@ class FlexibleAttendancePanel extends StatelessWidget {
       return SavedScheduleList(templates: state.templates);
     }
     if (state.loading) {
-      return const SurfaceCard(
-        child: SizedBox(height: 116, child: AppContentLoading()),
-      );
+      return const DashboardCardLoading(kind: DashboardCardKind.attendance);
     }
     if (state.recovery != null) {
       return state.offlinePending > 0
