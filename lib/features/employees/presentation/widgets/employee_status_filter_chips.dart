@@ -1,20 +1,27 @@
 import 'package:flutter/material.dart';
 import 'package:shiftly/core/localization/app_localizations.dart';
+import 'package:shiftly/core/utils/app_haptics.dart';
 import 'package:shiftly/features/employees/domain/repositories/employee_repository.dart';
 
 class EmployeeStatusFilterChips extends StatelessWidget {
   const EmployeeStatusFilterChips({
-    required this.onShift,
+    this.attendanceFilter,
     this.status,
-    this.onShiftChanged,
+    this.onAttendanceChanged,
     this.onStatusChanged,
     super.key,
   });
 
-  final bool onShift;
+  final EmployeeAttendanceFilter? attendanceFilter;
   final EmployeeStatusFilter? status;
-  final ValueChanged<bool>? onShiftChanged;
+  final ValueChanged<EmployeeAttendanceFilter?>? onAttendanceChanged;
   final ValueChanged<EmployeeStatusFilter?>? onStatusChanged;
+
+  void _pickAttendance(EmployeeAttendanceFilter? filter) {
+    hapticSelection();
+    onAttendanceChanged?.call(filter);
+    onStatusChanged?.call(null);
+  }
 
   @override
   Widget build(BuildContext context) => Wrap(
@@ -24,25 +31,30 @@ class EmployeeStatusFilterChips extends StatelessWidget {
     children: [
       ChoiceChip(
         label: Text(context.tr('All')),
-        selected: status == null && !onShift,
-        onSelected: (_) {
-          onShiftChanged?.call(false);
-          onStatusChanged?.call(null);
-        },
+        selected: status == null && attendanceFilter == null,
+        onSelected: (_) => _pickAttendance(null),
       ),
       ChoiceChip(
         label: Text(context.tr('On shift')),
-        selected: onShift,
-        onSelected: (value) {
-          onShiftChanged?.call(value);
-          onStatusChanged?.call(null);
-        },
+        selected: attendanceFilter == EmployeeAttendanceFilter.onShift,
+        onSelected: (_) => _pickAttendance(EmployeeAttendanceFilter.onShift),
+      ),
+      ChoiceChip(
+        label: Text(context.tr('Late')),
+        selected: attendanceFilter == EmployeeAttendanceFilter.late,
+        onSelected: (_) => _pickAttendance(EmployeeAttendanceFilter.late),
+      ),
+      ChoiceChip(
+        label: Text(context.tr('Absent')),
+        selected: attendanceFilter == EmployeeAttendanceFilter.absent,
+        onSelected: (_) => _pickAttendance(EmployeeAttendanceFilter.absent),
       ),
       ChoiceChip(
         label: Text(context.tr('Inactive')),
         selected: status == EmployeeStatusFilter.suspended,
         onSelected: (_) {
-          onShiftChanged?.call(false);
+          hapticSelection();
+          onAttendanceChanged?.call(null);
           onStatusChanged?.call(EmployeeStatusFilter.suspended);
         },
       ),

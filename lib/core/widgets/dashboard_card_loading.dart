@@ -3,7 +3,7 @@ import 'package:shiftly/core/widgets/app_shimmer.dart';
 
 import 'dashboard_skeleton.dart';
 
-enum DashboardCardKind { attendance, tile, announcement }
+enum DashboardCardKind { attendance, tile, review }
 
 class DashboardCardLoading extends StatelessWidget {
   const DashboardCardLoading({super.key, required this.kind});
@@ -42,15 +42,27 @@ class DashboardCardLoading extends StatelessWidget {
               ),
             ],
           ),
-          DashboardCardKind.announcement => const Column(
+          DashboardCardKind.review => const Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              DashboardSkeleton(height: 17, width: 152),
-              SizedBox(height: 10),
-              DashboardSkeleton(height: 12),
-              SizedBox(height: 8),
-              DashboardSkeleton(height: 12, width: 175),
-              SizedBox(height: 14),
-              DashboardSkeleton(height: 22, width: 105),
+              DashboardSkeleton(height: 18, width: 156),
+              SizedBox(height: 18),
+              Row(
+                children: [
+                  DashboardSkeleton(height: 28, width: 28),
+                  SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        DashboardSkeleton(height: 15, width: 160),
+                        SizedBox(height: 8),
+                        DashboardSkeleton(height: 12),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
             ],
           ),
         },

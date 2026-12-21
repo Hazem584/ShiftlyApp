@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:go_router/go_router.dart';
 import 'package:shiftly/core/localization/app_localizations.dart';
 import 'package:shiftly/features/fixed_shifts/presentation/cubit/fixed_shifts_cubit.dart';
 
-import 'employee_attendance_actions.dart';
+import 'employee_attendance_footer.dart';
 import 'employee_attendance_gate.dart';
 import 'employee_attendance_hero.dart';
 import 'employee_break_panel.dart';
 import 'employee_completed_shift_body.dart';
 import 'employee_page.dart';
+import 'employee_pending_checkout.dart';
 
 class EmployeeActiveAttendanceScreen extends StatelessWidget {
   const EmployeeActiveAttendanceScreen({
@@ -31,32 +31,22 @@ class EmployeeActiveAttendanceScreen extends StatelessWidget {
           child: EmployeeAttendanceGate(state: state, timezone: timezone),
         );
       }
+      if (state.clockOutQueued) return EmployeePendingCheckout(state: state);
       final complete = !a.isOpen;
       final safe =
           !state.clockingOut && !state.recoveryBlocked && state.failure == null;
       return EmployeePage(
         title: complete ? 'Shift complete' : 'Active attendance',
-        footer: complete
-            ? FilledButton(
-                onPressed: () => context.push('/employee?tab=history'),
-                child: Text(context.tr('View attendance history')),
-              )
-            : FilledButton(
-                key: const Key('employee-check-out'),
-                onPressed: safe ? () => employeeClockOut(context) : null,
-                child: Text(
-                  context.tr(
-                    state.clockingOut
-                        ? 'Confirming your clock-out'
-                        : 'Check out',
-                  ),
-                ),
-              ),
+        footer: attendanceFooter(context, state, safe),
         child: ListView(
           padding: const EdgeInsets.all(24),
           children: [
             Text(
-              '${a.operationalDate ?? ''} · ${a.templateName ?? ''}',
+              [
+                if (a.operationalDate != null)
+                  a.operationalDate!.split('T').first,
+                ?a.templateName,
+              ].join(' · '),
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                 color: Theme.of(context).colorScheme.onSurfaceVariant,
               ),
@@ -70,7 +60,7 @@ class EmployeeActiveAttendanceScreen extends StatelessWidget {
                 timezone: timezone,
                 now: now,
               ),
-              const SizedBox(height: 30),
+              const SizedBox(height: 16),
               EmployeeBreakPanel(
                 attendance: a,
                 timezone: timezone,
@@ -80,7 +70,7 @@ class EmployeeActiveAttendanceScreen extends StatelessWidget {
             if (state.failure != null) ...[
               const SizedBox(height: 16),
               Text(
-                state.failure!.message,
+                context.tr(state.failure!.message),
                 style: TextStyle(color: Theme.of(context).colorScheme.error),
               ),
               OutlinedButton(

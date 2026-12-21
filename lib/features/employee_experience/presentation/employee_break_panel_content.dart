@@ -5,7 +5,7 @@ import 'package:shiftly/core/utils/workspace_time.dart';
 import 'package:shiftly/features/breaks/application/shift_break_controller.dart';
 import 'package:shiftly/features/fixed_shifts/domain/entities/flexible_attendance.dart';
 
-import 'employee_tile.dart';
+import 'employee_break_card.dart';
 
 class EmployeeBreakPanelContent extends StatelessWidget {
   const EmployeeBreakPanelContent({
@@ -26,35 +26,14 @@ class EmployeeBreakPanelContent extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final running = breaks.running;
-    final remaining = breaks.remaining;
+
     final locale = Localizations.localeOf(context);
     final arabic = locale.languageCode == 'ar';
     final deduction = attendance.breakState?.lateDeductionMinutes ?? 0;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        EmployeeTile(
-          icon: Icons.coffee_outlined,
-          title: context.tr(running ? 'Break timer' : 'A moment to recharge'),
-          subtitle: running
-              ? '${workDuration((remaining.inSeconds / 60).ceil().clamp(1, 9999), arabic: arabic)} · ${context.tr('remaining')}'
-              : context.tr('Available break: {duration}', {
-                  'duration': workDuration(
-                    breaks.availableSeconds ~/ 60,
-                    arabic: arabic,
-                  ),
-                }),
-          onTap: enabled && !breaks.busy && (running || breaks.canStart)
-              ? onToggle
-              : null,
-        ),
-        const SizedBox(height: 12),
-        if (running || breaks.canStart)
-          OutlinedButton(
-            key: const Key('employee-break-action'),
-            onPressed: !enabled || breaks.busy ? null : onToggle,
-            child: Text(context.tr(running ? 'End break' : 'Start break')),
-          ),
+        EmployeeBreakCard(breaks: breaks, enabled: enabled, onToggle: onToggle),
         if (breaks.reminderAt != null && !running)
           Padding(
             padding: const EdgeInsets.only(top: 8),

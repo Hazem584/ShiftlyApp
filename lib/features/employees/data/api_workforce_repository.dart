@@ -18,6 +18,7 @@ class ApiWorkforceRepository extends ApiWorkforceBase
     required String workspaceId,
     String search = '',
     EmployeeStatusFilter? status,
+    EmployeeAttendanceFilter? attendance,
     int page = 1,
     int limit = 20,
   }) => request(() async {
@@ -29,41 +30,42 @@ class ApiWorkforceRepository extends ApiWorkforceBase
         'limit': limit,
         if (q.isNotEmpty) 'search': q,
         if (status != null) 'status': employeeStatusValue(status),
+        if (attendance != null) 'attendance': employeeAttendanceFilterValue(attendance),
       },
     );
     final body = asJsonMap(res.data), pg = asJsonMap(body['pagination']);
+    final sm = body['summary'] is Map ? asJsonMap(body['summary']) : const <String, Object?>{};
     return EmployeePage(
-      data: asJsonList(body['data'])
-          .map((item) => parseEmployee(asJsonMap(item)))
-          .toList(growable: false),
+      data: asJsonList(body['data']).map((i) => parseEmployee(asJsonMap(i))).toList(growable: false),
       page: readInt(pg, 'page'),
       limit: readInt(pg, 'limit'),
       total: readInt(pg, 'total'),
       totalPages: readInt(pg, 'totalPages'),
+      summary: EmployeeTeamSummary(
+        present: (sm['present'] as num?)?.toInt() ?? 0,
+        late: (sm['late'] as num?)?.toInt() ?? 0,
+        absent: (sm['absent'] as num?)?.toInt() ?? 0,
+        onShift: (sm['onShift'] as num?)?.toInt() ?? 0,
+      ),
     );
   });
 
   @override
-  Future<Employee> getWorkspaceEmployee({
-    required String workspaceId,
-    required String membershipId,
-  }) => request(() async {
-    final url = ApiEndpoints.employee(workspaceId, membershipId);
-    return parseEmployee(asJsonMap((await dio.get<Object?>(url)).data));
-  });
+  Future<Employee> getWorkspaceEmployee({required String workspaceId, required String membershipId}) => request(() async => parseEmployee(
+    asJsonMap((await dio.get<Object?>(ApiEndpoints.employee(workspaceId, membershipId))).data),
+  ));
 
   @override
   Future<Employee> setEmployeeStatus({
     required String workspaceId,
     required String membershipId,
     required EmployeeStatusFilter status,
-  }) => request(() async {
-    final url = ApiEndpoints.employee(workspaceId, membershipId);
-    final data = <String, Object?>{'status': employeeStatusValue(status)};
-    return parseEmployee(
-      asJsonMap((await dio.patch<Object?>(url, data: data)).data),
-    );
-  });
+  }) => request(() async => parseEmployee(
+    asJsonMap((await dio.patch<Object?>(
+      ApiEndpoints.employee(workspaceId, membershipId),
+      data: {'status': employeeStatusValue(status)},
+    )).data),
+  ));
 
   @override
   Future<Employee> updateCompensation({
@@ -72,33 +74,25 @@ class ApiWorkforceRepository extends ApiWorkforceBase
     double? monthlySalary,
     double? hourlyRate,
     int? payrollWorkDays,
-  }) => request(() async {
-    final url = ApiEndpoints.employee(workspaceId, membershipId);
-    final data = <String, Object?>{
-      'monthlySalary': monthlySalary,
-      'hourlyRate': hourlyRate,
-      'payrollWorkDays': ?payrollWorkDays,
-    };
-    return parseEmployee(
-      asJsonMap((await dio.patch<Object?>(url, data: data)).data),
-    );
-  });
+  }) => request(() async => parseEmployee(
+    asJsonMap((await dio.patch<Object?>(
+      ApiEndpoints.employee(workspaceId, membershipId),
+      data: {
+        'monthlySalary': monthlySalary,
+        'hourlyRate': hourlyRate,
+        'payrollWorkDays': ?payrollWorkDays,
+      },
+    )).data),
+  ));
 
   @override
-  Future<List<Employee>> getEmployees({String query = ''}) async =>
-      throw UnsupportedError('A workspace scope is required');
-
+  Future<List<Employee>> getEmployees({String query = ''}) async => throw UnsupportedError('A workspace scope is required');
   @override
-  Future<Employee?> getEmployee(String id) async =>
-      throw UnsupportedError('A workspace scope is required');
-
+  Future<Employee?> getEmployee(String id) async => throw UnsupportedError('A workspace scope is required');
   @override
-  Future<void> addEmployee(Employee employee) async =>
-      throw UnsupportedError('Employees are created through invitations');
-
+  Future<void> addEmployee(Employee employee) async => throw UnsupportedError('Employees are created through invitations');
   @override
   List<Shift> get availableShifts => const [];
-
   @override
   List<WorkLocation> get availableLocations => const [];
 }

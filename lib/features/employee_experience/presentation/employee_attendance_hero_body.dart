@@ -4,6 +4,7 @@ import 'package:shiftly/core/theme/employee_design.dart';
 import 'package:shiftly/features/fixed_shifts/domain/entities/flexible_attendance.dart';
 
 import 'employee_formatters.dart';
+import 'employee_open_attendance.dart';
 
 class EmployeeAttendanceHeroBody extends StatelessWidget {
   const EmployeeAttendanceHeroBody({
@@ -46,12 +47,17 @@ class EmployeeAttendanceHeroBody extends StatelessWidget {
           ),
           const SizedBox(height: 20),
         ],
+        Text(
+          context.tr('Time worked'),
+          style: const TextStyle(color: EmployeeDesign.heroText),
+        ),
         Directionality(
           textDirection: TextDirection.ltr,
           child: FittedBox(
             fit: BoxFit.scaleDown,
             child: Text(
               clockText,
+              semanticsLabel: context.tr('Worked {time}', {'time': clockText}),
               key: const Key('employee-worked-clock'),
               style: const TextStyle(
                 color: Colors.white,
@@ -86,21 +92,7 @@ class EmployeeAttendanceHeroBody extends StatelessWidget {
         if (onOpen != null) ...[
           const SizedBox(height: 20),
           const Divider(color: Color(0xFF414966)),
-          TextButton(
-            key: const Key('view-active-attendance'),
-            onPressed: onOpen,
-            style: TextButton.styleFrom(
-              foregroundColor: EmployeeDesign.mint,
-              padding: EdgeInsets.zero,
-              alignment: AlignmentDirectional.centerStart,
-            ),
-            child: Row(
-              children: [
-                Expanded(child: Text(context.tr('View attendance'))),
-                const Icon(Icons.arrow_forward, size: 18),
-              ],
-            ),
-          ),
+          openAttendance(context, onOpen!),
         ],
       ],
     );

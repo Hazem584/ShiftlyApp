@@ -54,14 +54,10 @@ class MockEmployeeRepository implements EmployeeRepository {
     required String workspaceId,
     String search = '',
     EmployeeStatusFilter? status,
+    EmployeeAttendanceFilter? attendance,
     int page = 1,
     int limit = 20,
-  }) async => paginateMockEmployees(
-    await getEmployees(query: search),
-    status: status,
-    page: page,
-    limit: limit,
-  );
+  }) async => paginateMockEmployees(await getEmployees(query: search), status: status, page: page, limit: limit);
 
   @override
   Future<Employee> getWorkspaceEmployee({

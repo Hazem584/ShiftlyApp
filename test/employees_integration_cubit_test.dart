@@ -41,6 +41,7 @@ class _Repository implements EmployeeRepository, InvitationRepository {
     required String workspaceId,
     String search = '',
     EmployeeStatusFilter? status,
+    EmployeeAttendanceFilter? attendance,
     int page = 1,
     int limit = 20,
   }) async {

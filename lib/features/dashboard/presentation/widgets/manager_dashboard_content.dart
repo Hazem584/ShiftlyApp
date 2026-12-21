@@ -4,6 +4,7 @@ import 'package:shiftly/core/localization/app_localizations.dart';
 import 'package:shiftly/core/widgets/refresh_progress_bar.dart';
 import 'package:shiftly/features/dashboard/domain/repositories/dashboard_repository.dart';
 import 'package:shiftly/features/dashboard/presentation/cubit/dashboard_cubit.dart';
+import 'package:shiftly/features/dashboard/presentation/widgets/dashboard_actions.dart';
 import 'package:shiftly/features/dashboard/presentation/widgets/manager_dashboard_header.dart';
 import 'package:shiftly/features/manager_experience/presentation/manager_attendance_overview.dart';
 import 'package:shiftly/features/manager_experience/presentation/manager_expiring_documents_card.dart';
@@ -53,18 +54,20 @@ class ManagerDashboardContent extends StatelessWidget {
             ),
           RefreshProgressBar(visible: state.refreshing),
           ManagerAttendanceOverview(summary: data.summary),
+          const SizedBox(height: 12),
+          const DashboardActions.manager(),
+          const SizedBox(height: 20),
+          ManagerReviewSummary(
+            key: ValueKey(('reviews', scope)),
+            refreshToken: data.generatedAt,
+            workspaceId: scope?.workspaceId ?? '',
+          ),
           if (data.summary.totalCheckInsMonth > 0) ...[
             const SizedBox(height: 16),
             ManagerPunctualityCard(summary: data.summary),
           ],
           if (scope != null && scope.workspaceId.isNotEmpty)
             ManagerExpiringDocumentsCard(workspaceId: scope.workspaceId),
-          const SizedBox(height: 28),
-          ManagerReviewSummary(
-            key: ValueKey(('reviews', scope)),
-            refreshToken: data.generatedAt,
-            workspaceId: scope?.workspaceId ?? '',
-          ),
         ],
       ),
     );

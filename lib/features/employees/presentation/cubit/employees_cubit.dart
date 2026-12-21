@@ -41,6 +41,7 @@ class EmployeesCubit extends EmployeesCubitBase
         workspaceId: scope?.workspaceId ?? 'preview',
         search: current.query,
         status: current.status,
+        attendance: current.attendanceFilter,
         page: current.page + 1,
       );
       if (!isCurrent(scope, gen, reqId)) return;
@@ -52,6 +53,7 @@ class EmployeesCubit extends EmployeesCubitBase
       emit(
         current.copyWith(
           employees: merged,
+          summary: page.summary,
           page: page.page,
           total: page.total,
           totalPages: page.totalPages,

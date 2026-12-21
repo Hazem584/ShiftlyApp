@@ -99,7 +99,10 @@ void main() {
           kind: FailureKind.timeout,
         ),
       );
-      await clockOut;
+      expect(await clockOut, FixedShiftMutationResult.queued);
+      expect(cubit.state.clockOutQueued, isTrue);
+      expect(await cubit.clockOut(), FixedShiftMutationResult.queued);
+      expect(cubit.state.offlinePending, 1);
 
       expect(
         (await queue.listForScope('user', 'workspace')).single.recordedAt,

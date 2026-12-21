@@ -8,10 +8,17 @@ import 'package:shiftly/features/fixed_shifts/presentation/cubit/fixed_shifts_cu
 Future<void> employeeClockOut(BuildContext context) async {
   final cubit = context.read<FlexibleAttendanceCubit>();
   final id = cubit.state.current?.id;
-  if (id == null ||
+  final breaks = context.read<ShiftBreakController?>();
+  bool blocked() =>
+      cubit.isClosed ||
+      cubit.state.current?.id != id ||
+      cubit.state.current?.isOpen != true ||
+      cubit.state.clockOutQueued ||
+      breaks?.busy == true ||
       cubit.busy ||
       cubit.state.recoveryBlocked ||
-      cubit.state.failure != null) {
+      cubit.state.failure != null;
+  if (id == null || blocked()) {
     return;
   }
   final confirmed = await confirmAction(
@@ -23,14 +30,13 @@ Future<void> employeeClockOut(BuildContext context) async {
     action: 'Confirm check-out',
     actionKey: 'confirm-employee-clock-out',
   );
-  if (!confirmed || !context.mounted || cubit.state.current?.id != id) return;
+  if (!confirmed || !context.mounted || blocked()) return;
   final result = await cubit.clockOut();
-  if (!context.mounted) return;
   if (result == FixedShiftMutationResult.success) {
-    await context.read<ShiftBreakController?>()?.finish();
+    await breaks?.finishFor(id);
   }
   if (!context.mounted) return;
-  if (result != FixedShiftMutationResult.success) {
+  if (result == FixedShiftMutationResult.failure) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(

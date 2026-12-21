@@ -6,6 +6,7 @@ mixin EmployeesLoadMixin on EmployeesCubitBase {
   Future<void> load({
     String query = '',
     EmployeeStatusFilter? status,
+    EmployeeAttendanceFilter? attendanceFilter,
     bool refresh = false,
   }) async {
     final scope = currentScope;
@@ -22,6 +23,7 @@ mixin EmployeesLoadMixin on EmployeesCubitBase {
         workspaceId: wsId,
         search: query,
         status: status,
+        attendance: attendanceFilter,
       );
       final pending = await loadPending(wsId);
       if (!isCurrent(scope, gen, reqId)) return;
@@ -30,6 +32,8 @@ mixin EmployeesLoadMixin on EmployeesCubitBase {
           employees: page.data,
           query: query,
           status: status,
+          attendanceFilter: attendanceFilter,
+          summary: page.summary,
           page: page.page,
           total: page.total,
           totalPages: page.totalPages,

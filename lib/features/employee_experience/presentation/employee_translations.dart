@@ -2,6 +2,8 @@ import 'employee_request_translations.dart';
 
 const employeeTranslations = <String, String>{
   'No scheduled shifts in this week.': 'مفيش ورديات محددة في الأسبوع ده.',
+  'View shift': 'تفاصيل الشيفت',
+  'View schedule': 'عرض الجدول',
   'Home': 'الرئيسية',
   'View attendance': 'عرض الحضور',
   'My history': 'سجل حضوري',

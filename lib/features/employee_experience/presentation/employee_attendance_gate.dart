@@ -8,6 +8,8 @@ import 'package:shiftly/features/fixed_shifts/presentation/widgets/offline_punch
 
 import 'employee_attendance_gate_actions.dart';
 import 'employee_attendance_recovery_section.dart';
+import 'employee_gate_heading.dart';
+import 'employee_gate_surface.dart';
 
 class EmployeeAttendanceGate extends StatelessWidget {
   const EmployeeAttendanceGate({
@@ -17,7 +19,6 @@ class EmployeeAttendanceGate extends StatelessWidget {
   });
   final FlexibleAttendanceState state;
   final String timezone;
-
   @override
   Widget build(BuildContext context) {
     if (state.loading && state.current == null) {
@@ -44,74 +45,55 @@ class EmployeeAttendanceGate extends StatelessWidget {
         state.submittingTemplateId != null ||
         state.clockingOut ||
         state.refreshing;
-    return Container(
-      key: const Key('employee-attendance-gate'),
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: Theme.of(context).brightness == Brightness.dark
-            ? EmployeeDesign.heroDark
-            : EmployeeDesign.hero,
-        borderRadius: BorderRadius.circular(22),
-      ),
-      child: Theme(
-        data: Theme.of(context).copyWith(
-          textTheme: Theme.of(context).textTheme
-              .apply(bodyColor: Colors.white, displayColor: Colors.white),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Icon(
-              recovery != null
-                  ? Icons.sync
-                  : closed || dayOff
-                  ? Icons.event_busy_outlined
-                  : Icons.schedule_outlined,
-              color: EmployeeDesign.mint,
-              size: 28,
-            ),
-            const SizedBox(height: 20),
+    return gateSurface(
+      context,
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          gateHeading(
+            context.tr(title, summary.arguments),
+            busy: busy,
+            closed: closed || dayOff,
+            recovering: recovery != null,
+          ),
+          const SizedBox(height: 10),
+          Text(
+            recovery != null && state.offlinePending > 0
+                ? context.tr(
+                    'Saved offline — will sync automatically when online.',
+                  )
+                : summary.occurrence?.canClockIn == true
+                ? summary.occurrence!.template.name
+                : context.tr(summary.message, summary.arguments),
+            style: const TextStyle(color: EmployeeDesign.heroText),
+          ),
+          for (final notice in exceptions) ...[
+            const SizedBox(height: 8),
             Text(
-              context.tr(title, summary.arguments),
-              style: const TextStyle(
-                fontSize: 23,
-                fontWeight: FontWeight.w600,
-                color: Colors.white,
-              ),
-            ),
-            const SizedBox(height: 10),
-            Text(
-              context.tr(summary.message, summary.arguments),
+              '${notice.operationalDate} · ${notice.reason}',
               style: const TextStyle(color: EmployeeDesign.heroText),
             ),
-            for (final notice in exceptions) ...[
-              const SizedBox(height: 8),
-              Text(
-                '${notice.operationalDate} · ${notice.reason}',
-                style: const TextStyle(color: EmployeeDesign.heroText),
-              ),
-            ],
-            OfflinePunchQueueBanner(state: state),
-            if (recovery != null && state.offlinePending == 0)
-              EmployeeAttendanceRecoverySection(
-                clientAttendanceId: recovery.clientAttendanceId,
-                busy: busy,
-              ),
-            if (state.failure != null) ...[
-              const SizedBox(height: 10),
-              Text(
-                state.failure!.message,
-                style: const TextStyle(color: EmployeeDesign.heroText),
-              ),
-            ],
-            EmployeeAttendanceGateActions(
-              state: state,
-              summary: summary,
-              timezone: timezone,
+          ],
+          OfflinePunchQueueBanner(state: state),
+          if (recovery != null && state.offlinePending == 0)
+            EmployeeAttendanceRecoverySection(
+              clientAttendanceId: recovery.clientAttendanceId,
               busy: busy,
             ),
+          if (state.failure != null) ...[
+            const SizedBox(height: 10),
+            Text(
+              context.tr(state.failure!.message),
+              style: const TextStyle(color: EmployeeDesign.heroText),
+            ),
           ],
-        ),
+          EmployeeAttendanceGateActions(
+            state: state,
+            summary: summary,
+            timezone: timezone,
+            busy: busy,
+          ),
+        ],
       ),
     );
   }

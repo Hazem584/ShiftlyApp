@@ -30,40 +30,28 @@ class ManagerDashboardHeader extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    context.tr('WORKSPACE'),
-                    style: Theme.of(context).textTheme.labelSmall,
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    workspaceName?.isNotEmpty == true
-                        ? workspaceName!
-                        : context.tr('Workspace'),
-                    style: Theme.of(context).textTheme.titleLarge,
-                  ),
-                ],
-              ),
-            ),
-          ],
+        Text(
+          workspaceName?.isNotEmpty == true
+              ? workspaceName!
+              : context.tr('Workspace'),
+          style: Theme.of(context).textTheme.labelLarge
+              ?.copyWith(color: Theme.of(context).colorScheme.primary),
         ),
-        const SizedBox(height: 28),
+        const SizedBox(height: 10),
+        Semantics(
+          header: true,
+          child: Text(
+            context.tr(greeting, {'name': name}),
+            style: Theme.of(context).textTheme.headlineSmall,
+          ),
+        ),
+        const SizedBox(height: 6),
         Text(
           DateFormat(
             'EEEE, d MMMM',
             Localizations.localeOf(context).toString(),
           ).format(time),
           style: Theme.of(context).textTheme.bodySmall,
-        ),
-        const SizedBox(height: 8),
-        Text(
-          context.tr(greeting, {'name': name}),
-          style: Theme.of(context).textTheme.headlineSmall,
         ),
       ],
     );

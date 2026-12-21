@@ -7,4 +7,5 @@ const arabicPhase2OfflineTranslations = <String, String>{
   'Sync now': 'مزامنة الآن',
   'Saved offline — will sync automatically when online.':
       'تم الحفظ محلياً — ستتم المزامنة تلقائياً فور عودة الإنترنت.',
+  'Check-out saved offline': 'اتحفظ الانصراف على الجهاز',
 };

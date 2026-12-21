@@ -44,11 +44,12 @@ class EmployeeDashboardHeader extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 14),
-        Text(
-          context.tr('Hello, {name}', {'name': data.employee.fullName}),
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
-          style: Theme.of(context).textTheme.headlineSmall,
+        Semantics(
+          header: true,
+          child: Text(
+            context.tr('Hello, {name}', {'name': data.employee.fullName}),
+            style: Theme.of(context).textTheme.headlineSmall,
+          ),
         ),
         const SizedBox(height: 6),
         Text(

@@ -17,6 +17,7 @@ class FlexibleAttendanceState extends Equatable {
     this.clockingOut = false,
     this.failure,
     this.offlinePending = 0,
+    this.pendingClockOutIds = const {},
     this.offlineRejected = 0,
   });
   final List<LegacyClockInReview> legacyReviews;
@@ -31,8 +32,10 @@ class FlexibleAttendanceState extends Equatable {
   final String? submittingTemplateId;
   final bool clockingOut;
   final Failure? failure;
+  final Set<String> pendingClockOutIds;
+  bool get clockOutQueued =>
+      current?.isOpen == true && pendingClockOutIds.contains(current?.id);
   final int offlinePending, offlineRejected;
-
   FlexibleAttendanceState copyWith({
     List<LegacyClockInReview>? legacyReviews,
     PendingClockIn? recovery,
@@ -50,8 +53,10 @@ class FlexibleAttendanceState extends Equatable {
     Failure? failure,
     bool clearFailure = false,
     int? offlinePending,
+    Set<String>? pendingClockOutIds,
     int? offlineRejected,
   }) => FlexibleAttendanceState(
+    pendingClockOutIds: pendingClockOutIds ?? this.pendingClockOutIds,
     offlinePending: offlinePending ?? this.offlinePending,
     offlineRejected: offlineRejected ?? this.offlineRejected,
     legacyReviews: legacyReviews ?? this.legacyReviews,
@@ -68,7 +73,6 @@ class FlexibleAttendanceState extends Equatable {
     clockingOut: clockingOut ?? this.clockingOut,
     failure: clearFailure ? null : failure ?? this.failure,
   );
-
   @override
   List<Object?> get props => [
     legacyReviews,
@@ -76,6 +80,7 @@ class FlexibleAttendanceState extends Equatable {
     recoveryBlocked,
     loading,
     refreshing,
+    pendingClockOutIds,
     offlinePending,
     offlineRejected,
     eligibility?.cached,

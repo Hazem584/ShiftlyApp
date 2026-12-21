@@ -1,12 +1,10 @@
-import 'package:shiftly/core/di/service_locator.dart';
 import 'package:shiftly/features/fixed_shifts/domain/repositories/fixed_shift_repository.dart';
-import 'package:shiftly/features/fixed_shifts/domain/repositories/offline_capable_fixed_shift_repository.dart';
-import 'package:shiftly/features/fixed_shifts/domain/repositories/offline_punch_store.dart';
-import 'package:shiftly/features/fixed_shifts/domain/services/offline_punch_sync_service.dart';
 import 'package:shiftly/features/fixed_shifts/presentation/cubit/fixed_shift_cubit_helpers.dart';
 import 'package:shiftly/features/fixed_shifts/presentation/cubit/fixed_shifts_cubit.dart';
 import 'package:shiftly/features/fixed_shifts/presentation/cubit/flexible_attendance_host.dart';
 import 'package:shiftly/features/fixed_shifts/presentation/cubit/flexible_attendance_restorer.dart';
+
+import 'load_offline_attendance.dart';
 
 Future<void> loadFlexibleAttendance(
   FlexibleAttendanceHost host, {
@@ -26,42 +24,8 @@ Future<void> loadFlexibleAttendance(
     ),
   );
   try {
-    if (host.repository is OfflineCapableFixedShiftRepository &&
-        getIt.isRegistered<OfflinePunchStore>()) {
-      try {
-        await syncOfflinePunches(
-          repository: host.repository,
-          scope: scope,
-          queue: getIt<OfflinePunchStore>(),
-          isCurrent: () => host.current(scope, generation, revision),
-        );
-      } catch (error) {
-        if (host.current(scope, generation, revision)) {
-          host.emitState(
-            host.state.copyWith(
-              failure: fixedShiftFailure(
-                error,
-                'Unable to sync offline attendance.',
-              ),
-            ),
-          );
-        }
-      }
-      final items = await getIt<OfflinePunchStore>().listForScope(
-        scope.userId,
-        scope.workspaceId,
-      );
-      if (!host.current(scope, generation, revision)) return;
-      final matching = items.where(
-        (item) => item.membershipId == scope.membershipId,
-      );
-      host.emitState(
-        host.state.copyWith(
-          offlinePending: matching.where((item) => !item.rejected).length,
-          offlineRejected: matching.where((item) => item.rejected).length,
-        ),
-      );
-    }
+    await loadOfflineAttendance(host, scope, generation, revision);
+    if (!host.current(scope, generation, revision)) return;
     final values = await Future.wait<Object?>([
       restoreFlexibleAttendance(host, scope, generation, revision),
       host.repository.getEligibility(scope.workspaceId),
@@ -85,6 +49,7 @@ Future<void> loadFlexibleAttendance(
       FlexibleAttendanceState(
         loading: false,
         failure: host.state.failure,
+        pendingClockOutIds: host.state.pendingClockOutIds,
         offlinePending: host.state.offlinePending,
         offlineRejected: host.state.offlineRejected,
         recovery: host.state.recovery,

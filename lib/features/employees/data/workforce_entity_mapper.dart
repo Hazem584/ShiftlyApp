@@ -42,6 +42,12 @@ Employee parseEmployee(Map<String, Object?> json) => Employee(
     'SUSPENDED' => EmploymentStatus.suspended,
     _ => EmploymentStatus.unknown,
   },
+  attendanceStatus: switch (json['todayAttendanceStatus']) {
+    'ON_SHIFT' || 'PRESENT' => AttendanceStatus.present,
+    'LATE' => AttendanceStatus.late,
+    'ABSENT' => AttendanceStatus.absent,
+    _ => AttendanceStatus.notStarted,
+  },
   role: switch (json['role']) {
     'EMPLOYEE' => EmployeeRole.employee,
     'MANAGER' => EmployeeRole.manager,

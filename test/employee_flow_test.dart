@@ -21,10 +21,12 @@ void main() {
     await tester.pumpAndSettle();
     await _openEmployees(tester);
     await tester.enterText(find.byKey(const Key('employee-search')), 'Mariam');
+    await tester.pump(const Duration(milliseconds: 400));
     await tester.pumpAndSettle();
     expect(find.text('Mariam Hassan'), findsOneWidget);
     expect(find.text('Omar Khaled'), findsNothing);
     await tester.enterText(find.byKey(const Key('employee-search')), 'Nobody');
+    await tester.pump(const Duration(milliseconds: 400));
     await tester.pumpAndSettle();
     expect(find.text('No matching employees'), findsOneWidget);
   });

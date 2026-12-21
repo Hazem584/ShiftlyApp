@@ -14,15 +14,15 @@ Future<FixedShiftMutationResult> performFlexibleClockOut(
 ) async {
   final scope = host.scope;
   final active = host.state.current;
-  if (scope == null ||
-      active == null ||
-      !active.isActionable ||
-      !active.isOpen) {
+  if (scope == null || active == null) return FixedShiftMutationResult.failure;
+  if (!active.isActionable || !active.isOpen) {
     return FixedShiftMutationResult.failure;
   }
+  if (host.state.clockOutQueued) return FixedShiftMutationResult.queued;
   if (host.busy) return FixedShiftMutationResult.busy;
   final revision = host.beginMutation();
   final generation = host.generation;
+  bool isCurrent() => host.current(scope, generation, revision);
   host.emitState(
     host.state.copyWith(
       clockingOut: true,
@@ -32,20 +32,16 @@ Future<FixedShiftMutationResult> performFlexibleClockOut(
     ),
   );
   final recordedAt = host.now();
-  AttendanceLocationPoint? capturedLocation;
+  AttendanceLocationPoint? location;
   try {
-    final location = await host.readLocation(requiredForPunch: false);
-    capturedLocation = location;
-    if (!host.current(scope, generation, revision)) {
-      return FixedShiftMutationResult.stale;
-    }
-    final canonical = await host.repository.flexibleClockOut(
+    location = await host.readLocation(requiredForPunch: false);
+    if (!isCurrent()) return FixedShiftMutationResult.stale;
+    final repo = host.repository;
+    final canonical = await repo.flexibleClockOut(
       active.id,
       location: location,
     );
-    if (!host.current(scope, generation, revision)) {
-      return FixedShiftMutationResult.stale;
-    }
+    if (!isCurrent()) return FixedShiftMutationResult.stale;
     if (canonical.id != active.id ||
         canonical.workspaceId != scope.workspaceId ||
         canonical.employeeMembershipId != scope.membershipId ||
@@ -56,15 +52,13 @@ Future<FixedShiftMutationResult> performFlexibleClockOut(
       host.state.copyWith(
         current: canonical,
         clockingOut: false,
-        loading: false,
-        refreshing: false,
         recoveryBlocked: true,
       ),
     );
     unawaited(host.refreshAfterMutation(scope, generation, revision));
     return FixedShiftMutationResult.success;
   } catch (error) {
-    if (host.current(scope, generation, revision)) {
+    if (isCurrent()) {
       var queued = false;
       if (host.repository is OfflineCapableFixedShiftRepository) {
         try {
@@ -73,15 +67,28 @@ Future<FixedShiftMutationResult> performFlexibleClockOut(
             scope: scope,
             attendanceId: active.id,
             recordedAt: recordedAt,
-            location: capturedLocation,
+            location: location,
           );
         } catch (_) {}
       }
+      if (!isCurrent()) return FixedShiftMutationResult.stale;
       if (queued) {
-        host.emitState(host.state.copyWith(clockingOut: false, clearFailure: true, offlinePending: host.state.offlinePending + 1));
+        host.emitState(
+          host.state.copyWith(
+            clockingOut: false,
+            clearFailure: true,
+            pendingClockOutIds: {...host.state.pendingClockOutIds, active.id},
+            offlinePending: host.state.offlinePending + 1,
+          ),
+        );
         return FixedShiftMutationResult.queued;
       }
-      host.emitState(host.state.copyWith(clockingOut: false, failure: fixedShiftFailure(error, 'Unable to clock out.')));
+      host.emitState(
+        host.state.copyWith(
+          clockingOut: false,
+          failure: fixedShiftFailure(error, 'Unable to clock out.'),
+        ),
+      );
     }
     return FixedShiftMutationResult.failure;
   } finally {

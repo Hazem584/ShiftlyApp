@@ -35,19 +35,25 @@ class DashboardLoadingView extends StatelessWidget {
             ),
           ),
         ),
-        const SizedBox(height: 28),
+        const SizedBox(height: 20),
         attendance ??
             const DashboardCardLoading(kind: DashboardCardKind.attendance),
-        const SizedBox(height: 24),
+        const SizedBox(height: 12),
         const ExcludeSemantics(
-          child: DashboardCardLoading(kind: DashboardCardKind.tile),
+          child: AppShimmer(
+            child: Row(
+              children: [
+                Expanded(child: DashboardSkeleton(height: 52)),
+                SizedBox(width: 12),
+                Expanded(child: DashboardSkeleton(height: 52)),
+              ],
+            ),
+          ),
         ),
         const SizedBox(height: 16),
         ExcludeSemantics(
           child: DashboardCardLoading(
-            kind: employee
-                ? DashboardCardKind.tile
-                : DashboardCardKind.announcement,
+            kind: employee ? DashboardCardKind.tile : DashboardCardKind.review,
           ),
         ),
       ],

@@ -30,6 +30,14 @@ class EmployeeShiftDetailsFooter extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
+        if (eval.state.submittingTemplateId == e.template.id)
+          Semantics(
+            liveRegion: true,
+            child: FilledButton(
+              onPressed: null,
+              child: Text(context.tr('Confirming your clock-in')),
+            ),
+          ),
         if (eval.safe && e.canClockIn)
           FilledButton(
             key: Key('eligible-template-${e.template.id}'),
