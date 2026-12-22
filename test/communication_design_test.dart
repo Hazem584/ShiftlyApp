@@ -3,7 +3,6 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -19,6 +18,7 @@ import 'package:shiftly/features/settings/presentation/notification_unavailable_
 import 'package:shiftly/features/settings/presentation/preference_editor_screen.dart';
 
 import 'support/communication_repositories.dart';
+import 'support/design_test_fonts.dart';
 
 Future<void> _capture(WidgetTester tester, String name) async {
   expect(tester.takeException(), isNull);
@@ -44,6 +44,7 @@ Future<void> _back(WidgetTester tester) async {
 }
 
 void main() {
+  setUpAll(loadDesignTestFonts);
   for (final locale in ['en', 'ar']) {
     for (final dark in [false, true]) {
       testWidgets('communication and settings routes $locale dark=$dark', (
@@ -53,14 +54,6 @@ void main() {
         tester.view.devicePixelRatio = 1;
         addTearDown(tester.view.resetPhysicalSize);
         addTearDown(tester.view.resetDevicePixelRatio);
-        for (final name in ['InterTight', 'Cairo']) {
-          await (FontLoader(name)
-                ..addFont(rootBundle.load('assets/fonts/$name-Variable.ttf')))
-              .load();
-        }
-        await (FontLoader(
-          'MaterialIcons',
-        )..addFont(rootBundle.load('fonts/MaterialIcons-Regular.otf'))).load();
         await tester.pumpWidget(
           RepaintBoundary(
             key: const Key('communication-capture'),

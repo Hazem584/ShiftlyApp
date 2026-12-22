@@ -3,7 +3,6 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -43,6 +42,7 @@ import 'package:shiftly/features/tasks/domain/task_reminders.dart';
 
 import 'dashboard_fixtures.dart';
 import 'support/attendance_test_cubit.dart';
+import 'support/design_test_fonts.dart';
 
 final _date = DateTime.utc(2026, 11, 1, 10, 10, 38);
 FlexibleAttendance _attendance({ShiftBreakState? breaks}) => FlexibleAttendance(
@@ -146,18 +146,6 @@ Future<void> _pump(
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.resetPhysicalSize);
   addTearDown(tester.view.resetDevicePixelRatio);
-  final font = FontLoader(arabic ? 'Cairo' : 'InterTight')
-    ..addFont(
-      rootBundle.load(
-        arabic
-            ? 'assets/fonts/Cairo-Variable.ttf'
-            : 'assets/fonts/InterTight-Variable.ttf',
-      ),
-    );
-  await font.load();
-  final icons = FontLoader('MaterialIcons')
-    ..addFont(rootBundle.load('fonts/MaterialIcons-Regular.otf'));
-  await icons.load();
   await tester.pumpWidget(
     MultiBlocProvider(
       providers: [
@@ -220,6 +208,7 @@ Future<void> _capture(WidgetTester tester, String name) async {
 }
 
 void main() {
+  setUpAll(loadDesignTestFonts);
   testWidgets(
     'schedule pages through real future occurrences without creating attendance',
     (tester) async {

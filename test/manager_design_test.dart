@@ -3,7 +3,6 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -15,6 +14,7 @@ import 'package:shiftly/features/employees/data/mock_employee_repository.dart';
 import 'package:shiftly/features/fixed_shifts/presentation/dialogs/shift_template_editor_dialog.dart';
 import 'package:shiftly/features/profile/data/mock_profile_repository.dart';
 
+import 'support/design_test_fonts.dart';
 import 'support/manager_template_repository.dart';
 
 Future<void> _capture(WidgetTester tester, String name) async {
@@ -37,6 +37,7 @@ Future<void> _capture(WidgetTester tester, String name) async {
 }
 
 void main() {
+  setUpAll(loadDesignTestFonts);
   for (final locale in ['en', 'ar']) {
     for (final dark in [false, true]) {
       testWidgets(
@@ -46,14 +47,6 @@ void main() {
           tester.view.devicePixelRatio = 1;
           addTearDown(tester.view.resetPhysicalSize);
           addTearDown(tester.view.resetDevicePixelRatio);
-          for (final name in ['InterTight', 'Cairo']) {
-            await (FontLoader(name)
-                  ..addFont(rootBundle.load('assets/fonts/$name-Variable.ttf')))
-                .load();
-          }
-          await (FontLoader('MaterialIcons')
-                ..addFont(rootBundle.load('fonts/MaterialIcons-Regular.otf')))
-              .load();
           final templates = ManagerTemplateRepository();
           final employees = MockEmployeeRepository(delay: Duration.zero);
           await tester.pumpWidget(

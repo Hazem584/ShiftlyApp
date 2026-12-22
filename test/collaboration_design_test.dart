@@ -4,7 +4,6 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -23,6 +22,7 @@ import 'package:shiftly/features/tasks/data/memory_task_repository.dart';
 import 'package:shiftly/features/tasks/domain/task_reminders.dart';
 import 'package:shiftly/features/tasks/presentation/tasks_screen.dart';
 
+import 'support/design_test_fonts.dart';
 import 'tasks_feature_test.dart' as fixtures;
 
 Future<void> _host(
@@ -35,14 +35,6 @@ Future<void> _host(
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.resetPhysicalSize);
   addTearDown(tester.view.resetDevicePixelRatio);
-  for (final name in ['InterTight', 'Cairo']) {
-    await (FontLoader(
-      name,
-    )..addFont(rootBundle.load('assets/fonts/$name-Variable.ttf'))).load();
-  }
-  await (FontLoader(
-    'MaterialIcons',
-  )..addFont(rootBundle.load('fonts/MaterialIcons-Regular.otf'))).load();
   await tester.pumpWidget(
     MaterialApp(
       locale: Locale(locale),
@@ -81,6 +73,7 @@ Future<void> _capture(WidgetTester tester, String name) async {
 }
 
 void main() {
+  setUpAll(loadDesignTestFonts);
   for (final locale in ['en', 'ar']) {
     for (final dark in [false, true]) {
       testWidgets(
