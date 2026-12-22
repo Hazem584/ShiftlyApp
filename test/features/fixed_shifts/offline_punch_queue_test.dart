@@ -1,6 +1,7 @@
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:shiftly/core/error/api_exception.dart';
 import 'package:shiftly/core/session/feature_scope.dart';
 import 'package:shiftly/features/auth/domain/entities/workspace_role.dart';
 import 'package:shiftly/features/fixed_shifts/data/offline_punch_queue.dart';
@@ -109,4 +110,85 @@ void main() {
       expect(await queue.listForScope('u-1', 'ws-1'), isEmpty);
     },
   );
+
+  test(
+    '403 and 413 mark punch rejected and continue syncing subsequent items',
+    () async {
+      SharedPreferences.setMockInitialValues({});
+      FlutterSecureStorage.setMockInitialValues({});
+      final queue = OfflinePunchQueue();
+      const scope = FeatureSessionScope(
+        userId: 'u-1',
+        workspaceId: 'ws-1',
+        membershipId: 'm-1',
+        timezone: 'Africa/Cairo',
+        role: WorkspaceRole.employee,
+      );
+      for (final (id, cid, offset) in [
+        ('in_403', 'c-403', 0),
+        ('in_413', 'c-413', 1),
+        ('in_ok', 'c-ok', 2),
+      ]) {
+        await queue.enqueue(
+          OfflinePunchItem(
+            id: id,
+            kind: 'clock_in',
+            userId: 'u-1',
+            workspaceId: 'ws-1',
+            membershipId: 'm-1',
+            recordedAt: DateTime.utc(2026, 12, 6, 8, 30 + offset),
+            templateId: 'tpl-1',
+            clientAttendanceId: cid,
+          ),
+        );
+      }
+      final repo = _StatusOfflineRepo({
+        'c-403': 403,
+        'c-413': 413,
+      });
+      final synced = await syncOfflinePunches(
+        repository: repo,
+        scope: scope,
+        queue: queue,
+      );
+      expect(synced, 1);
+      final remaining = await queue.listForScope('u-1', 'ws-1');
+      expect(remaining.map((e) => (e.id, e.rejected)), [
+        ('in_403', true),
+        ('in_413', true),
+      ]);
+    },
+  );
+}
+
+class _StatusOfflineRepo extends _FakeOfflineRepo {
+  _StatusOfflineRepo(this.errorsByClientId);
+  final Map<String, int> errorsByClientId;
+
+  @override
+  Future<FlexibleAttendance> flexibleClockInOffline({
+    required String workspaceId,
+    required String shiftTemplateId,
+    required String clientAttendanceId,
+    required DateTime offlineRecordedAt,
+    String? assignmentId,
+    String? extraAuthorizationId,
+    AttendanceLocationPoint? location,
+    String? selfieBase64,
+  }) async {
+    final status = errorsByClientId[clientAttendanceId];
+    if (status != null) {
+      throw ApiException(statusCode: status, message: 'Rejected $status');
+    }
+    return super.flexibleClockInOffline(
+      workspaceId: workspaceId,
+      shiftTemplateId: shiftTemplateId,
+      clientAttendanceId: clientAttendanceId,
+      offlineRecordedAt: offlineRecordedAt,
+      assignmentId: assignmentId,
+      extraAuthorizationId: extraAuthorizationId,
+      location: location,
+      selfieBase64: selfieBase64,
+    );
+  }
 }

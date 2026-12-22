@@ -1,9 +1,10 @@
 import 'dart:async';
 
 import 'package:shiftly/core/routing/pending_join_code_store.dart';
+import 'package:shiftly/core/routing/session_route_rules.dart';
 import 'package:shiftly/core/session/session_state.dart';
 
-/// Holds a browser entry URL while authentication restores the session.
+/// Holds a browser entry URL or custom-scheme join link across redirects.
 class SessionRouteIntent {
   Uri? _destination;
   static const _public = {
@@ -17,6 +18,19 @@ class SessionRouteIntent {
     '/offline',
     '/session-error',
   };
+  static const _preWorkspace = {
+    SessionStatus.initializing,
+    SessionStatus.loadingCurrentUser,
+    SessionStatus.unauthenticated,
+    SessionStatus.sessionExpired,
+    SessionStatus.authenticating,
+    SessionStatus.registering,
+    SessionStatus.emailVerificationRequired,
+    SessionStatus.profileSetupRequired,
+  };
+
+  static bool isCustomSchemeJoin(Uri uri) =>
+      uri.scheme == 'shiftly' && uri.host == 'join';
 
   void remember(Uri uri, SessionStatus status) {
     final normalizedJoin = _normalizeJoinUri(uri);
@@ -25,14 +39,7 @@ class SessionRouteIntent {
       if (invite != null && invite.isNotEmpty) {
         unawaited(PendingJoinCodeStore.save(invite));
       }
-      if (status == SessionStatus.initializing ||
-          status == SessionStatus.loadingCurrentUser ||
-          status == SessionStatus.unauthenticated ||
-          status == SessionStatus.sessionExpired ||
-          status == SessionStatus.authenticating ||
-          status == SessionStatus.registering ||
-          status == SessionStatus.emailVerificationRequired ||
-          status == SessionStatus.profileSetupRequired) {
+      if (_preWorkspace.contains(status) || isCustomSchemeJoin(uri)) {
         _destination = normalizedJoin;
       }
       return;
@@ -49,12 +56,9 @@ class SessionRouteIntent {
   }
 
   Uri? _normalizeJoinUri(Uri uri) {
-    final isJoinPath = uri.path == '/join';
-    final isCustomSchemeJoin = uri.scheme == 'shiftly' && uri.host == 'join';
-    if (!isJoinPath && !isCustomSchemeJoin) return null;
-    final rawInvite =
-        uri.queryParameters['invite'] ?? uri.queryParameters['code'];
-    final trimmed = rawInvite?.trim().toUpperCase();
+    if (uri.path != '/join' && !isCustomSchemeJoin(uri)) return null;
+    final raw = uri.queryParameters['invite'] ?? uri.queryParameters['code'];
+    final trimmed = raw?.trim().toUpperCase();
     return Uri(
       path: '/join',
       queryParameters: trimmed != null && trimmed.isNotEmpty
@@ -77,25 +81,8 @@ class SessionRouteIntent {
     final destination = _destination;
     _destination = null;
     if (destination == null) return null;
-    final employeeRoute =
-        destination.path == '/employee' ||
-        destination.path.startsWith('/employee/chat/');
-    final sharedRoute =
-        destination.path == '/support' ||
-        destination.path.startsWith('/support/') ||
-        destination.path == '/tasks' ||
-        destination.path == '/assigned-tasks' ||
-        destination.path == '/workspaces' ||
-        destination.path == '/join' ||
-        destination.path == '/team-work';
-    if (status == SessionStatus.authenticatedEmployee &&
-        !employeeRoute &&
-        !sharedRoute) {
-      return null;
-    }
-    if (status == SessionStatus.authenticatedManager && employeeRoute) {
-      return null;
-    }
-    return destination.toString();
+    return isAllowedIntentDestination(status, destination)
+        ? destination.toString()
+        : null;
   }
 }

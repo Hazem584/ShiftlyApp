@@ -32,7 +32,7 @@ class AppComposition extends AppCompositionState {
     onboardingCubit.close();
     languageCubit.close();
     themeCubit.close();
-    readSyncCubit.close();
+    if (ownsReadSyncCubit) readSyncCubit.close();
     dashboardCubit.close();
     employeesCubit.close();
     workspacesCubit.close();

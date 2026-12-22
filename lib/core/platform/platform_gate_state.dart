@@ -5,15 +5,14 @@ import 'package:flutter/material.dart';
 import 'package:shiftly/core/platform/platform_gate.dart';
 
 import 'platform_access_interceptor.dart';
+import 'platform_gate_refresh.dart';
 import 'platform_gate_view.dart';
-import 'platform_status_parser.dart';
 
 class PlatformGateState extends State<PlatformGate>
     with WidgetsBindingObserver {
   Map<String, dynamic>? _status;
   String? _suspension;
-  bool _checking = false;
-  bool _failed = false;
+  bool _checking = false, _failed = false;
   Timer? _timer;
   StreamSubscription<Object?>? _authSubscription;
   late final Interceptor _interceptor;
@@ -33,11 +32,7 @@ class PlatformGateState extends State<PlatformGate>
       }
       unawaited(_refresh());
     });
-    _timer = Timer.periodic(const Duration(minutes: 5), (_) {
-      if (WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed) {
-        unawaited(_refresh());
-      }
-    });
+    _timer = startPlatformGateTimer(() => unawaited(_refresh()));
     unawaited(_refresh());
   }
 
@@ -60,20 +55,18 @@ class PlatformGateState extends State<PlatformGate>
     if (_checking || !mounted) return;
     setState(() => _checking = true);
     try {
-      final status = await fetchPlatformStatus(widget.statusClient);
+      final status = await loadPlatformStatus(widget.statusClient);
       if (!mounted) return;
       setState(() {
         _status = status;
         _failed = false;
       });
-      if (widget.authentication.currentSession != null) {
-        try {
-          await widget.apiClient.get<Object?>('/platform/access');
-          if (mounted) setState(() => _suspension = null);
-        } on DioException catch (error) {
-          _inspectError(error);
-        }
-      }
+      await checkPlatformAccess(
+        apiClient: widget.apiClient,
+        hasSession: widget.authentication.currentSession != null,
+        onAllowed: () => mounted ? setState(() => _suspension = null) : null,
+        onError: _inspectError,
+      );
     } catch (_) {
       if (mounted) setState(() => _failed = true);
     } finally {
@@ -87,7 +80,6 @@ class PlatformGateState extends State<PlatformGate>
     _timer?.cancel();
     unawaited(_authSubscription?.cancel());
     widget.apiClient.interceptors.remove(_interceptor);
-    widget.statusClient.close(force: true);
     super.dispose();
   }
 

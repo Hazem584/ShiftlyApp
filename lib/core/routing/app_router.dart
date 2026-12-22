@@ -23,7 +23,12 @@ GoRouter createAppRouter({
     redirect: sessionCoordinator == null
         ? null
         : (context, state) {
-            routeIntent.remember(state.uri, sessionCoordinator.state.status);
+            final status = sessionCoordinator.state.status;
+            routeIntent.remember(state.uri, status);
+            if (SessionRouteIntent.isCustomSchemeJoin(state.uri)) {
+              final joinTarget = routeIntent.takeFor(status);
+              if (joinTarget != null) return joinTarget;
+            }
             final redirect = resolveAppRedirect(
               sessionCoordinator,
               state,
@@ -31,8 +36,7 @@ GoRouter createAppRouter({
             );
             return redirect == null
                 ? null
-                : routeIntent.takeFor(sessionCoordinator.state.status) ??
-                      redirect;
+                : routeIntent.takeFor(status) ?? redirect;
           },
     errorBuilder: (context, state) =>
         RouteNotFoundScreen(routeName: state.uri.path),

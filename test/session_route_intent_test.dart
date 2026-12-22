@@ -53,4 +53,21 @@ void main() {
       );
     },
   );
+
+  test(
+    'remembers shiftly://join while already authenticated or selecting workspace',
+    () async {
+      final intent = SessionRouteIntent();
+      for (final status in [
+        SessionStatus.workspaceSelectionRequired,
+        SessionStatus.authenticatedEmployee,
+        SessionStatus.authenticatedManager,
+      ]) {
+        intent.remember(Uri.parse('shiftly://join?code=JOIN99'), status);
+        expect(await PendingJoinCodeStore.load(), 'JOIN99');
+        expect(intent.takeFor(status), '/join?invite=JOIN99');
+        expect(intent.takeFor(status), isNull);
+      }
+    },
+  );
 }

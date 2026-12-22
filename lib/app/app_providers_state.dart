@@ -7,6 +7,7 @@ import 'package:shiftly/app/app_composition.dart';
 import 'package:shiftly/app/app_lifecycle_listener.dart';
 import 'package:shiftly/app/app_material_router.dart';
 import 'package:shiftly/app/app_providers.dart';
+import 'package:shiftly/app/app_providers_helpers.dart';
 import 'package:shiftly/app/app_push_notice_handler.dart';
 import 'package:shiftly/app/app_scope_providers.dart';
 import 'package:shiftly/core/session/session_coordinator.dart';
@@ -57,6 +58,7 @@ class AppProvidersState extends State<AppProviders> {
   void dispose() {
     _offlineAttendanceSync?.cancel();
     _workspaceAccess?.dispose();
+    _platformStatusClient?.close(force: true);
     _composition.dispose();
     super.dispose();
   }
@@ -69,13 +71,8 @@ class AppProvidersState extends State<AppProviders> {
         composition: _composition,
         messengerKey: _messengerKey,
         locator: widget.locator,
-        platformStatusClient: (config) => _platformStatusClient ??= Dio(
-          BaseOptions(
-            baseUrl: config.apiBaseUrl.toString(),
-            connectTimeout: const Duration(seconds: 10),
-            receiveTimeout: const Duration(seconds: 10),
-          ),
-        ),
+        platformStatusClient: (config) =>
+            _platformStatusClient ??= createPlatformStatusClient(config),
       ),
     );
     final coordinator = _composition.sessionCoordinator;

@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shiftly/core/monitoring/app_monitor.dart';
 import 'package:shiftly/core/monitoring/monitoring_gate.dart';
+import 'package:shiftly/core/platform/platform_gate.dart';
 
 import 'support/onboarding_test_auth.dart';
 
@@ -171,4 +172,68 @@ void main() {
       isFalse,
     );
   });
+
+  testWidgets('deferring an optional update preserves PlatformGate and shared statusClient', (
+    tester,
+  ) async {
+    final auth = OnboardingTestAuth();
+    addTearDown(() => auth.events.close());
+    var statusCalls = 0;
+    final statusAdapter = _CountingStatusAdapter(() => statusCalls++);
+    final sharedStatusClient = Dio()..httpClientAdapter = statusAdapter;
+    final releaseClient = Dio()
+      ..httpClientAdapter = (_ReleaseAdapter()..release = release());
+    await tester.pumpWidget(
+      MaterialApp(
+        home: MonitoringGate(
+          apiClient: Dio(),
+          releaseClient: releaseClient,
+          authentication: auth,
+          child: PlatformGate(
+            statusClient: sharedStatusClient,
+            apiClient: Dio(),
+            authentication: auth,
+            child: const Scaffold(body: Text('Application content')),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(statusCalls, 1);
+    expect(find.text('Application content'), findsNothing);
+    await tester.ensureVisible(find.text('Later'));
+    await tester.tap(find.text('Later'));
+    await tester.pumpAndSettle();
+    expect(find.text('Application content'), findsOneWidget);
+    // Simulate app resume; shared statusClient must still be open and working.
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pumpAndSettle();
+    expect(statusCalls, greaterThanOrEqualTo(2));
+    expect(find.text('Application content'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+    sharedStatusClient.close(force: true);
+  }, variant: TargetPlatformVariant({TargetPlatform.android}));
+}
+
+class _CountingStatusAdapter implements HttpClientAdapter {
+  _CountingStatusAdapter(this.onFetch);
+  final VoidCallback onFetch;
+  @override
+  Future<ResponseBody> fetch(
+    RequestOptions options,
+    Stream<Uint8List>? stream,
+    Future<void>? cancel,
+  ) async {
+    onFetch();
+    return ResponseBody.fromString(
+      jsonEncode({'mode': 'OPERATIONAL', 'announcement': ''}),
+      200,
+      headers: {
+        Headers.contentTypeHeader: [Headers.jsonContentType],
+      },
+    );
+  }
+
+  @override
+  void close({bool force = false}) {}
 }

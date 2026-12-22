@@ -49,12 +49,10 @@ abstract class AppCompositionState {
     required this.onOpened,
     required this.onForeground,
   });
-
   final AppDependencies dependencies;
   final bool Function() isMounted;
   final Future<void> Function(PushNotice) onOpened;
   final Future<void> Function(PushNotice) onForeground;
-
   late final LanguageCubit languageCubit;
   late final ThemeCubit themeCubit;
   late final ReadSyncCubit readSyncCubit;
@@ -97,4 +95,5 @@ abstract class AppCompositionState {
   late final WorkspaceLocalCleanup workspaceRemoval;
   StreamSubscription<FlexibleAttendanceState>? breakAttendanceSubscription;
   late final AppTaskCoordinator taskCoordinator;
+  bool ownsReadSyncCubit = false;
 }

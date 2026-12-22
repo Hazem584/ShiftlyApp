@@ -20,7 +20,9 @@ Future<int> syncOfflinePunches({
     try {
       await _dispatchPunch(repository, item, queue, isCurrent);
     } on ApiException catch (error) {
-      if (!const {400, 404, 409, 422}.contains(error.statusCode)) break;
+      if (!const {400, 403, 404, 409, 413, 422}.contains(error.statusCode)) {
+        break;
+      }
       await _clearClockInIntent(repository, item);
       await queue.enqueue(
         OfflinePunchItem.fromJson({...item.toJson(), 'rejected': true}),
