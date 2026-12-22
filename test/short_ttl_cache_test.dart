@@ -4,6 +4,17 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shiftly/core/network/short_ttl_cache.dart';
 
 void main() {
+  test('bounded cache evicts old keys and resets across sessions', () async {
+    final cache = ShortTtlCache<int>();
+    for (var i = 0; i < 33; i++) {
+      await cache.getOrFetch(i.toString(), () async => i);
+    }
+    expect(await cache.getOrFetch('0', () async => 42), 42);
+    expect(await cache.getOrFetch('32', () async => -1), 32);
+    ShortTtlCache.clearAll();
+    expect(await cache.getOrFetch('32', () async => -1), -1);
+  });
+
   test('an older result cannot replace data loaded after clear', () async {
     final cache = ShortTtlCache<String>();
     final old = Completer<String>();

@@ -15,6 +15,7 @@ class ReportPageValidator {
   ) {
     if (total > limit * maxPages) {
       throw const ApiException(
+        code: 'REPORT_SIZE_LIMIT',
         message: 'This report is too large. Choose a shorter period.',
       );
     }

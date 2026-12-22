@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:shiftly/core/error/api_error_parser.dart';
+import 'package:shiftly/core/network/short_ttl_cache.dart';
 import 'package:shiftly/core/services/toast_service.dart';
 import 'package:shiftly/features/holidays/domain/holiday_models.dart';
 import 'package:shiftly/features/holidays/domain/holidays_repository.dart';
@@ -71,7 +72,10 @@ Future<void> createHolidayFlow({
   );
 }
 
+final _holidays = Expando<ShortTtlCache<HolidaysOverviewModel>>();
+
 Future<void> fetchHolidaysWithCallbacks({
+  bool refresh = false,
   required HolidaysRepository? repo,
   required String? workspaceId,
   required bool Function() isCurrent,
@@ -84,7 +88,10 @@ Future<void> fetchHolidaysWithCallbacks({
   }
   setLoading(true);
   try {
-    final data = await repo.list(workspaceId);
+    final cache = _holidays[repo] ??= ShortTtlCache(resource: 'holidays');
+    if (refresh) cache.clear();
+    final id = workspaceId;
+    final data = await cache.getOrFetch(id, () => repo.list(id));
     if (isCurrent()) onLoaded(data);
   } catch (error) {
     if (isCurrent()) setLoading(false, ApiErrorParser.parse(error).message);

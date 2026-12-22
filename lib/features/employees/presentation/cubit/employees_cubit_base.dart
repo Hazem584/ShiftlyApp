@@ -1,6 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shiftly/core/error/api_exception.dart';
 import 'package:shiftly/core/error/failure.dart';
+import 'package:shiftly/core/network/short_ttl_cache.dart';
 import 'package:shiftly/features/employees/domain/repositories/employee_repository.dart';
 import 'package:shiftly/features/employees/presentation/cubit/employees_state.dart';
 import 'package:shiftly/features/invitations/domain/repositories/invitation_repository.dart';
@@ -20,7 +21,22 @@ abstract class EmployeesCubitBase extends Cubit<EmployeesState> {
   var requestId = 0;
   var sessionBound = false;
 
-  Future<List<WorkspaceInvitation>> loadPending(String workspaceId) async {
+  final pendingInvites = ShortTtlCache<List<WorkspaceInvitation>>(
+    resource: 'invitations',
+  );
+
+  Future<List<WorkspaceInvitation>> loadPending(
+    String workspaceId, {
+    bool refresh = true,
+  }) {
+    if (refresh) pendingInvites.clear();
+    return pendingInvites.getOrFetch(
+      workspaceId,
+      () => _fetchPending(workspaceId),
+    );
+  }
+
+  Future<List<WorkspaceInvitation>> _fetchPending(String workspaceId) async {
     final invitationRepository = invitations;
     if (invitationRepository == null) return const [];
     final values = await invitationRepository.listWorkspaceInvitations(

@@ -26,7 +26,12 @@ mixin EmployeesLoadMixin on EmployeesCubitBase {
         attendance: attendanceFilter,
       );
       if (!isCurrent(scope, gen, reqId)) return;
-      final pending = await loadPending(wsId);
+      final filtering =
+          current is EmployeesLoaded &&
+          (query != current.query ||
+              status != current.status ||
+              attendanceFilter != current.attendanceFilter);
+      final pending = await loadPending(wsId, refresh: refresh || !filtering);
       if (!isCurrent(scope, gen, reqId)) return;
       emit(
         EmployeesLoaded(

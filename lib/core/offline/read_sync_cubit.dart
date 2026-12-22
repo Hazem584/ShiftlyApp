@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:shiftly/core/network/short_ttl_cache.dart';
 import 'package:shiftly/core/session/session_state.dart';
 
 import 'read_sync_state.dart';
@@ -19,12 +20,14 @@ class ReadSyncCubit extends Cubit<ReadSyncState> {
       final next =
           '${session.currentUser!.id}|${membership.workspace.id}|${membership.id}|${membership.role.name}';
       if (owner == next) return;
+      ShortTtlCache.clearAll();
       owner = next;
       workspaceId = membership.workspace.id;
       generation++;
       emit(const ReadSyncState({}));
     } else {
       final previous = owner;
+      if (previous != null) ShortTtlCache.clearAll();
       owner = null;
       workspaceId = null;
       generation++;

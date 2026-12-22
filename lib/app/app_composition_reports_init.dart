@@ -30,6 +30,7 @@ void initializeCalendarsAndReports(
       c.attendance,
       c.employees,
       calendar: calendar,
+      ledgerClient: dio,
       payroll: registered<PayrollRepository>(),
       dio: dio,
     ),

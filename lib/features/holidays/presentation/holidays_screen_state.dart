@@ -51,6 +51,7 @@ class HolidaysScreenState extends State<HolidaysScreen> {
   Future<void> _load({bool notify = true}) {
     final id = _workspace;
     return fetchHolidaysWithCallbacks(
+      refresh: notify,
       repo: _repo,
       workspaceId: id,
       isCurrent: () => mounted && _workspace == id,
@@ -78,11 +79,8 @@ class HolidaysScreenState extends State<HolidaysScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final role = context
-        .watch<SessionCoordinator?>()
-        ?.state
-        .activeMembership
-        ?.role;
+    final session = context.watch<SessionCoordinator?>();
+    final role = session?.state.activeMembership?.role;
     return buildHolidaysScreenContent(
       context: context,
       isManager: role == WorkspaceRole.manager,

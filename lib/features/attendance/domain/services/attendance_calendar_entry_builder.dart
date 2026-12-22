@@ -7,20 +7,11 @@ import 'package:shiftly/features/fixed_shifts/domain/repositories/fixed_shift_re
 
 AttendanceCalendarEntry? buildEmployeeCalendarEntry({
   required String employeeId,
-  required List<ShiftRecord> dayShifts,
-  required List<LeaveRequestRecord> dayLeave,
-  required List<AttendanceRecordApi> dayAttendance,
+  required List<ShiftRecord> employeeShifts,
+  required LeaveRequestRecord? employeeLeave,
+  required List<AttendanceRecordApi> records,
   required DateTime nowUtc,
 }) {
-  final employeeShifts = dayShifts
-      .where((item) => item.employeeMembershipId == employeeId)
-      .toList();
-  final employeeLeave = dayLeave
-      .where((item) => item.employeeMembershipId == employeeId)
-      .firstOrNull;
-  final records = dayAttendance
-      .where((item) => item.employeeMembershipId == employeeId)
-      .toList();
   final attendanceRecord = records.isEmpty ? null : records.first;
   final lateRecord = records
       .where(

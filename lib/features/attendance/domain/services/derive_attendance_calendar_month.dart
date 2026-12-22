@@ -4,9 +4,8 @@ import 'package:shiftly/features/attendance/domain/entities/attendance_calendar_
 import 'package:shiftly/features/attendance/domain/entities/shift_models.dart';
 import 'package:shiftly/features/attendance/domain/repositories/attendance_repository.dart';
 import 'package:shiftly/features/attendance/domain/repositories/leave_request_repository.dart';
-import 'package:shiftly/features/attendance/domain/services/attendance_calendar_entry_builder.dart';
 import 'package:shiftly/features/attendance/domain/services/attendance_calendar_month_inputs.dart';
-import 'package:shiftly/features/fixed_shifts/domain/repositories/fixed_shift_repository.dart';
+import 'package:shiftly/features/attendance/domain/services/calendar_day_index.dart';
 import 'package:timezone/timezone.dart' as timezone;
 
 AttendanceCalendarMonth deriveAttendanceCalendarMonth({
@@ -28,6 +27,12 @@ AttendanceCalendarMonth deriveAttendanceCalendarMonth({
     leaveRequests,
     workspaceId,
   );
+  final index = CalendarDayIndex(
+    validShifts,
+    att.attendance.values,
+    att.templateDays,
+    timezoneName,
+  );
   final days = <String, List<AttendanceCalendarEntry>>{};
   for (
     var day = monthStart;
@@ -40,87 +45,31 @@ AttendanceCalendarMonth deriveAttendanceCalendarMonth({
       month: day.month,
       day: day.day,
     );
-    final dayEntries = _buildDayEntries(
-      dayUtc: day.toUtc(),
-      nextDayUtc: nextDay.toUtc(),
-      key: key,
-      validShifts: validShifts.values,
-      approvedLeave: approvedLeave.values,
-      validAttendance: att.attendance.values,
-      templateDays: att.templateDays,
-      nowUtc: nowUtc,
+    final dayEntries = index.entries(
+      key,
+      day.toUtc(),
+      nextDay.toUtc(),
+      approvedLeave.values,
+      nowUtc,
     );
     if (dayEntries.isNotEmpty) days[key] = dayEntries;
   }
-  final upcoming =
-      validShifts.values
-          .map((e) => e.endsAt.toUtc())
-          .where((e) => e.isAfter(nowUtc))
-          .toList()
-        ..sort();
+  DateTime? nextRefresh;
+  for (final shift in validShifts.values) {
+    final end = shift.endsAt.toUtc();
+    if (end.isAfter(nowUtc) &&
+        (nextRefresh == null || end.isBefore(nextRefresh))) {
+      nextRefresh = end;
+    }
+  }
   return AttendanceCalendarMonth(
     scheduledShifts: List.unmodifiable(validShifts.values),
-    nextRefreshAt: upcoming.firstOrNull,
-    scheduledDates: Set.unmodifiable(
-      validShifts.values.map(
-        (shift) => WorkspaceTime.dateKey(shift.startsAt, timezoneName),
-      ),
-    ),
+    nextRefreshAt: nextRefresh,
+    scheduledDates: Set.unmodifiable(index.scheduledDates),
     evaluatedAt: nowUtc,
     year: year,
     month: month,
     timezone: timezoneName,
     days: Map.unmodifiable(days),
   );
-}
-
-List<AttendanceCalendarEntry> _buildDayEntries({
-  required DateTime dayUtc,
-  required DateTime nextDayUtc,
-  required String key,
-  required Iterable<ShiftRecord> validShifts,
-  required Iterable<LeaveRequestRecord> approvedLeave,
-  required Iterable<AttendanceRecordApi> validAttendance,
-  required Map<String, String> templateDays,
-  required DateTime nowUtc,
-}) {
-  final dayShifts = validShifts
-      .where((i) {
-        final s = i.startsAt.toUtc();
-        return !s.isBefore(dayUtc) && s.isBefore(nextDayUtc);
-      })
-      .toList(growable: false);
-  final dayLeave = approvedLeave
-      .where((i) => i.startsAt.isBefore(nextDayUtc) && i.endsAt.isAfter(dayUtc))
-      .toList(growable: false);
-  final dayAttendance = validAttendance
-      .where(
-        (i) => i.source == AttendanceSource.template
-            ? templateDays[i.id] == key
-            : dayShifts.any(
-                (s) =>
-                    s.id == i.shiftId &&
-                    s.employeeMembershipId == i.employeeMembershipId,
-              ),
-      )
-      .toList(growable: false);
-  final employees = <String>{
-    ...dayShifts.map((item) => item.employeeMembershipId),
-    ...dayLeave.map((item) => item.employeeMembershipId),
-    ...dayAttendance.map((item) => item.employeeMembershipId),
-  };
-  final entries = [
-    for (final employeeId in employees)
-      ?buildEmployeeCalendarEntry(
-        employeeId: employeeId,
-        dayShifts: dayShifts,
-        dayLeave: dayLeave,
-        dayAttendance: dayAttendance,
-        nowUtc: nowUtc,
-      ),
-  ];
-  entries.sort(
-    (a, b) => a.employee.displayName.compareTo(b.employee.displayName),
-  );
-  return List.unmodifiable(entries);
 }

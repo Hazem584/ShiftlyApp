@@ -19,6 +19,7 @@ class EmployeesCubit extends EmployeesCubitBase
   void bindSession(EmployeeSessionScope? scope) {
     sessionBound = true;
     if (currentScope == scope) return;
+    pendingInvites.clear();
     currentScope = scope;
     generation += 1;
     requestId += 1;

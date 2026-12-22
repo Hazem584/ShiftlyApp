@@ -30,6 +30,7 @@ class ApiAttendanceCalendarRepository implements AttendanceCalendarRepository {
     required String timezone,
     required int year,
     required int month,
+    List<AttendanceRecordApi>? reportRecords,
   }) async {
     final range = WorkspaceTime.monthUtcRange(
       year: year,
@@ -37,13 +38,15 @@ class ApiAttendanceCalendarRepository implements AttendanceCalendarRepository {
       timezoneName: timezone,
     );
     final results = await Future.wait<Object>([
-      fetchAllCalendarAttendance(
-        attendance: _attendance,
-        employeeOnly: employeeOnly,
-        workspaceId: workspaceId,
-        from: range.start.subtract(const Duration(days: 2)),
-        to: range.end.add(const Duration(days: 2)),
-      ),
+      reportRecords != null && !employeeOnly
+          ? Future.value(reportRecords)
+          : fetchAllCalendarAttendance(
+              attendance: _attendance,
+              employeeOnly: employeeOnly,
+              workspaceId: workspaceId,
+              from: range.start.subtract(const Duration(days: 2)),
+              to: range.end.add(const Duration(days: 2)),
+            ),
       fetchAllCalendarLeave(
         leaveRequests: _leaveRequests,
         employeeOnly: employeeOnly,

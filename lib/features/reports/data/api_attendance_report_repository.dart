@@ -6,6 +6,8 @@ import 'package:shiftly/features/payroll/domain/payroll_repository.dart';
 import 'package:shiftly/features/reports/data/report_data_fetchers.dart';
 import 'package:shiftly/features/reports/domain/attendance_report.dart';
 
+import 'report_attendance_window.dart';
+import 'report_ledger.dart';
 import 'report_monthly_payroll_source.dart';
 import 'report_payroll_days.dart';
 import 'report_preparation.dart';
@@ -18,6 +20,7 @@ class ApiAttendanceReportRepository implements AttendanceReportRepository {
     this.calendar,
     this.payroll,
     this.dio,
+    this.ledgerClient,
   }) : _now = now ?? DateTime.now;
 
   final AttendanceRepository _attendance;
@@ -25,7 +28,7 @@ class ApiAttendanceReportRepository implements AttendanceReportRepository {
   final DateTime Function() _now;
   final AttendanceCalendarRepository? calendar;
   final PayrollRepository? payroll;
-  final Dio? dio;
+  final Dio? dio, ledgerClient;
 
   @override
   Future<AttendanceReport> load({
@@ -35,16 +38,21 @@ class ApiAttendanceReportRepository implements AttendanceReportRepository {
     required ReportRange range,
     required bool Function() isCurrent,
   }) async {
-    final bounds = range.utcBounds(timezone);
-    final data = await Future.wait<Object>([
-      fetchAllReportAttendance(_attendance, workspaceId, bounds, isCurrent),
+    final calendar = this.calendar;
+    final inputs = await Future.wait<Object>([
+      loadAttendanceWindow(
+        _attendance,
+        calendar,
+        workspaceId,
+        timezone,
+        range,
+        isCurrent,
+      ),
       fetchAllReportEmployees(_employees, workspaceId, isCurrent),
     ]);
-    final records = data.first as List<AttendanceRecordApi>;
-    final employees = data.last as List<ReportEmployee>;
+    final window = inputs.first as ReportWindow;
+    final employees = inputs.last as List<ReportEmployee>;
     ReportPageValidator.checkCurrent(isCurrent);
-    final calendar = this.calendar;
-    final payrollRepo = payroll;
     final (payrollDays, payrollBundle, monthlyPayroll) = await (
       calendar != null && employees.any((e) => e.monthlySalary != null)
           ? fetchReportPayrollDays(
@@ -53,15 +61,10 @@ class ApiAttendanceReportRepository implements AttendanceReportRepository {
               timezone,
               range,
               isCurrent,
+              window.shared,
             )
           : Future<Map<String, ({int absent, int leave})>?>.value(null),
-      payrollRepo != null
-          ? payrollRepo.listEntries(
-              workspaceId,
-              from: range.startKey,
-              to: range.endKey,
-            )
-          : Future<PayrollEntriesBundle?>.value(null),
+      loadReportLedger(payroll, ledgerClient, workspaceId, range),
       fetchMonthlyReportPayroll(dio, workspaceId, range, employees, isCurrent),
     ).wait;
     ReportPageValidator.checkCurrent(isCurrent);
@@ -73,11 +76,11 @@ class ApiAttendanceReportRepository implements AttendanceReportRepository {
         range: range,
         generatedAt: _now().toUtc(),
         employees: employees,
-        records: records,
+        records: window.records,
         payrollDays: payrollDays,
         monthlyPayroll: monthlyPayroll,
         policy: payrollBundle?.policy ?? const WorkspacePayrollPolicy(),
-        payrollLedger: payrollBundle?.totalsByEmployee(),
+        payrollLedger: payrollBundle?.totals,
       ),
     );
     ReportPageValidator.checkCurrent(isCurrent);
