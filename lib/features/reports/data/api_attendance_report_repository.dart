@@ -49,34 +49,26 @@ class ApiAttendanceReportRepository implements AttendanceReportRepository {
     );
     ReportPageValidator.checkCurrent(isCurrent);
     final calendar = this.calendar;
-    final payrollDays =
-        calendar != null && employees.any((e) => e.monthlySalary != null)
-        ? await fetchReportPayrollDays(
-            calendar,
-            workspaceId,
-            timezone,
-            range,
-            isCurrent,
-          )
-        : null;
-    ReportPageValidator.checkCurrent(isCurrent);
     final payrollRepo = payroll;
-    PayrollEntriesBundle? payrollBundle;
-    if (payrollRepo != null) {
-      payrollBundle = await payrollRepo.listEntries(
-        workspaceId,
-        from: range.startKey,
-        to: range.endKey,
-      );
-      ReportPageValidator.checkCurrent(isCurrent);
-    }
-    final monthlyPayroll = await fetchMonthlyReportPayroll(
-      dio,
-      workspaceId,
-      range,
-      employees,
-      isCurrent,
-    );
+    final (payrollDays, payrollBundle, monthlyPayroll) = await (
+      calendar != null && employees.any((e) => e.monthlySalary != null)
+          ? fetchReportPayrollDays(
+              calendar,
+              workspaceId,
+              timezone,
+              range,
+              isCurrent,
+            )
+          : Future<Map<String, ({int absent, int leave})>?>.value(null),
+      payrollRepo != null
+          ? payrollRepo.listEntries(
+              workspaceId,
+              from: range.startKey,
+              to: range.endKey,
+            )
+          : Future<PayrollEntriesBundle?>.value(null),
+      fetchMonthlyReportPayroll(dio, workspaceId, range, employees, isCurrent),
+    ).wait;
     ReportPageValidator.checkCurrent(isCurrent);
     final report = await prepareAttendanceReport(
       ReportPreparation(
