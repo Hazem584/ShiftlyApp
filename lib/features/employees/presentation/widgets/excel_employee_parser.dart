@@ -1,10 +1,30 @@
+import 'dart:typed_data';
+
+import 'package:archive/archive.dart';
 import 'package:excel/excel.dart';
 import 'package:shiftly/features/employees/domain/entities/bulk_invite_row.dart';
 
+const maxEmployeeImportBytes = 5 * 1024 * 1024;
 final _emailRe = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
 
 List<BulkInviteRow> parseEmployeesExcelBytes(List<int> bytes) {
-  final book = Excel.decodeBytes(bytes);
+  final data = bytes is Uint8List ? bytes : Uint8List.fromList(bytes);
+  if (data.isEmpty || data.length > maxEmployeeImportBytes) {
+    throw const FormatException('Workbook exceeds import size limit');
+  }
+  final directory = ZipDirectory.read(InputStream(data));
+  final expanded = directory.fileHeaders.fold<int>(
+    0,
+    (sum, entry) => sum + (entry.uncompressedSize ?? 0),
+  );
+  if (directory.fileHeaders.length > 500 ||
+      expanded > 8 * 1024 * 1024 ||
+      directory.fileHeaders.any(
+        (entry) => (entry.uncompressedSize ?? 0) > 4 * 1024 * 1024,
+      )) {
+    throw const FormatException('Workbook exceeds import budget');
+  }
+  final book = Excel.decodeBytes(data);
   if (book.tables.isEmpty) return const [];
   final sheet = book.tables.values.first;
   if (sheet.rows.isEmpty) return const [];
@@ -20,7 +40,9 @@ List<BulkInviteRow> parseEmployeesExcelBytes(List<int> bytes) {
     if (header.contains('email') || header.contains('بريد')) {
       emailCol = i;
       startRow = 1;
-    } else if (header.contains('title') || header.contains('وظيفة') || header.contains('role')) {
+    } else if (header.contains('title') ||
+        header.contains('وظيفة') ||
+        header.contains('role')) {
       titleCol = i;
       startRow = 1;
     } else if (header.contains('salary') || header.contains('راتب')) {
@@ -35,8 +57,12 @@ List<BulkInviteRow> parseEmployeesExcelBytes(List<int> bytes) {
     if (emailCol >= row.length) continue;
     final email = row[emailCol]?.value?.toString().trim() ?? '';
     if (!_emailRe.hasMatch(email)) continue;
-    final title = titleCol < row.length ? row[titleCol]?.value?.toString().trim() : null;
-    final salaryStr = salaryCol < row.length ? row[salaryCol]?.value?.toString().trim() : null;
+    final title = titleCol < row.length
+        ? row[titleCol]?.value?.toString().trim()
+        : null;
+    final salaryStr = salaryCol < row.length
+        ? row[salaryCol]?.value?.toString().trim()
+        : null;
     final salary = salaryStr == null ? null : double.tryParse(salaryStr);
     out.add(BulkInviteRow(email: email, jobTitle: title, baseSalary: salary));
   }

@@ -64,27 +64,24 @@ Map<String, Object> auth({String membership = member}) => {
 };
 
 void main() {
-  test(
-    'disabled provider lists groups without connecting to Stream',
-    () async {
-      var requests = 0;
-      final api = apiWith((request) {
-        if (request.path.endsWith('/chat/groups')) return {'data': []};
-        requests++;
-        return {'enabled': false};
-      });
-      final connection = StreamChatConnection(api, persist: false);
-      connection.bind(session);
-      final repository = StreamChatRepository(
-        ApiChatGroupsRepository(api),
-        connection,
-      );
-      expect(await repository.listGroups(workspace), isEmpty);
-      expect(await connection.clientFor(workspace), isNull);
-      expect(requests, 1);
-      await connection.dispose();
-    },
-  );
+  test('disabled provider lists groups without connecting to Stream', () async {
+    var requests = 0;
+    final api = apiWith((request) {
+      if (request.path.endsWith('/chat/groups')) return {'data': []};
+      requests++;
+      return {'enabled': false};
+    });
+    final connection = StreamChatConnection(api, persist: false);
+    connection.bind(session);
+    final repository = StreamChatRepository(
+      ApiChatGroupsRepository(api),
+      connection,
+    );
+    expect(await repository.listGroups(workspace), isEmpty);
+    expect(await connection.clientFor(workspace), isNull);
+    expect(requests, 1);
+    await connection.dispose();
+  });
 
   test(
     'invalid membership in token response never connects a different user',
@@ -293,7 +290,8 @@ void main() {
       );
       for (final type in ['image', 'audio']) {
         for (var attempt = 0; attempt < 2; attempt++) {
-          final url = 'https://cdn.example.invalid/$type?signature=$attempt';
+          final url =
+              'https://us-east.stream-io-cdn.com/$type?signature=$attempt';
           connection.testClient.lookup = message(1).copyWith(
             extraData: {'cid': 'shiftly:$group'},
             attachments: [

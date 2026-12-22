@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
+import 'package:shiftly/core/routing/safe_route_id.dart';
 import 'package:shiftly/core/serialization/api_model_parser.dart';
 
 import '../domain/support_models.dart';
@@ -26,7 +27,11 @@ class ApiSupportRepository implements SupportRepository {
 
   @override
   Future<SupportTicket> get(String id) async => SupportTicket.fromJson(
-    ApiModelParser.map((await dio.get<Object?>('/support/$id')).data),
+    ApiModelParser.map(
+      (await dio.get<Object?>(
+        '/support/${requireSafeRouteId(id, label: 'ticket ID')}',
+      )).data,
+    ),
   );
 
   @override
@@ -56,7 +61,7 @@ class ApiSupportRepository implements SupportRepository {
     required String clientId,
     required String body,
   }) => dio.post<Object?>(
-    '/support/$id/replies',
+    '/support/${requireSafeRouteId(id, label: 'ticket ID')}/replies',
     data: {'clientId': clientId, 'body': body},
   );
 
@@ -66,14 +71,14 @@ class ApiSupportRepository implements SupportRepository {
     required Uint8List bytes,
     required String mime,
   }) => dio.post<Object?>(
-    '/support/$id/image',
+    '/support/${requireSafeRouteId(id, label: 'ticket ID')}/image',
     data: buildSupportImageForm(bytes, mime),
   );
 
   @override
   Future<Uint8List> image(String id) async {
     final r = await dio.get<List<int>>(
-      '/support/$id/image',
+      '/support/${requireSafeRouteId(id, label: 'ticket ID')}/image',
       options: Options(responseType: ResponseType.bytes),
     );
     return Uint8List.fromList(r.data!);

@@ -12,6 +12,7 @@ Future<void> startChatRecording(ChatMediaCapture capture) async {
   if (capture.recording || capture.mediaBusy) return;
   final context = capture.context;
   capture.setMediaBusy(true);
+  String? path;
   try {
     if (!await capture.recorder.hasPermission()) {
       if (context.mounted && capture.active) {
@@ -21,7 +22,7 @@ Future<void> startChatRecording(ChatMediaCapture capture) async {
       }
       return;
     }
-    final path = await chatRecordingPath();
+    path = await chatRecordingPath();
     capture.recordPath = path;
     final opus =
         kIsWeb && await capture.recorder.isEncoderSupported(AudioEncoder.opus);
@@ -40,6 +41,12 @@ Future<void> startChatRecording(ChatMediaCapture capture) async {
     });
     if (capture.active) capture.setRecording(true);
   } catch (_) {
+    if (path != null) {
+      if (capture.recordPath == path) capture.recordPath = null;
+      try {
+        await ChatLocalFile(path).delete();
+      } catch (_) {}
+    }
     if (context.mounted && capture.active) {
       Fluttertoast.showToast(
         msg: context.tr('Recording could not be started.'),

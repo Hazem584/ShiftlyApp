@@ -66,33 +66,26 @@ AuthResponse _response({required bool duplicate}) => AuthResponse(
 );
 
 void main() {
-  test(
-    'masked duplicate stays on registration with an existing-account error',
-    () async {
-      final client = _AuthClient(_response(duplicate: true));
-      final repository = _UnusedRepository();
-      final coordinator = SessionCoordinator(
-        SupabaseAuthenticationService(client),
-        repository,
-        MemoryActiveWorkspaceStorage(),
-      );
-      addTearDown(client.dispose);
-      addTearDown(coordinator.close);
-      await coordinator.initialize();
-      await coordinator.signUp(
-        email: ' Existing@Example.com ',
-        password: 'password123',
-      );
-      expect(coordinator.state.status, SessionStatus.failure);
-      expect(coordinator.state.failure?.kind, FailureKind.validation);
-      expect(
-        coordinator.state.failure?.message,
-        'An account with this email already exists. Try signing in.',
-      );
-      expect(repository.loads, 0);
-      expect(coordinator.state.verificationEmail, isNull);
-    },
-  );
+  test('masked duplicate returns neutral verification state without leaking account existence', () async {
+    final client = _AuthClient(_response(duplicate: true));
+    final repository = _UnusedRepository();
+    final coordinator = SessionCoordinator(
+      SupabaseAuthenticationService(client),
+      repository,
+      MemoryActiveWorkspaceStorage(),
+    );
+    addTearDown(client.dispose);
+    addTearDown(coordinator.close);
+    await coordinator.initialize();
+    await coordinator.signUp(
+      email: ' Existing@Example.com ',
+      password: 'password123',
+    );
+    expect(coordinator.state.status, SessionStatus.emailVerificationRequired);
+    expect(coordinator.state.failure, isNull);
+    expect(repository.loads, 0);
+    expect(coordinator.state.verificationEmail, 'existing@example.com');
+  });
 
   test(
     'new account requires confirmation and uses the standalone landing page',

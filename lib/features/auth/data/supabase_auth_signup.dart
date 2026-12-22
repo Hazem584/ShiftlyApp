@@ -18,11 +18,9 @@ Future<AuthenticationResult> runSupabaseSignUp(
       emailRedirectTo: SupabaseAuthMapper.emailRedirect,
     );
     if (res.session == null && res.user?.identities?.isEmpty == true) {
-      throw const AuthenticationException(
-        Failure(
-          message: 'An account with this email already exists. Try signing in.',
-          kind: FailureKind.validation,
-        ),
+      return const AuthenticationResult(
+        session: null,
+        emailVerificationRequired: true,
       );
     }
     return AuthenticationResult(
@@ -38,8 +36,7 @@ Future<AuthenticationResult> runSupabaseSignUp(
   } catch (_) {
     throw const AuthenticationException(
       Failure(
-        message:
-            'Unable to create your account. Check your connection and try again.',
+        message: 'Unable to create your account. Check your connection and try again.',
         kind: FailureKind.network,
       ),
     );

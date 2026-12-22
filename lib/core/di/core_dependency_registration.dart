@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:get_it/get_it.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shiftly/core/config/app_config.dart';
@@ -28,18 +29,26 @@ void registerCoreProductionDependencies(
   ChatCacheDatabase chatStorage,
 ) {
   t
-    ..registerSingleton<ChatCacheDatabase>(chatStorage, dispose: (s) => s.close())
+    ..registerSingleton<ChatCacheDatabase>(
+      chatStorage,
+      dispose: (s) => s.close(),
+    )
     ..registerSingleton<AppConfig>(config)
     ..registerSingleton<SupabaseClient>(Supabase.instance.client)
     ..registerSingleton<SharedPreferences>(prefs)
+    ..registerSingleton<FlutterSecureStorage>(const FlutterSecureStorage())
     ..registerSingleton<SavedReadStore>(SavedReadStore(prefs))
     ..registerLazySingleton<ReadSyncCubit>(
       () => ReadSyncCubit(t()),
       dispose: (c) => c.close(),
     )
     ..registerSingleton<ThemePreferenceStore>(PreferencesThemeStore(prefs))
-    ..registerSingleton<LanguagePreferenceStore>(PreferencesLanguageStore(prefs))
-    ..registerLazySingleton<OnboardingStorage>(() => PreferencesOnboardingStorage(t()))
+    ..registerSingleton<LanguagePreferenceStore>(
+      PreferencesLanguageStore(prefs),
+    )
+    ..registerLazySingleton<OnboardingStorage>(
+      () => PreferencesOnboardingStorage(t()),
+    )
     ..registerLazySingleton<ActiveWorkspaceStorage>(
       () => SharedPreferencesActiveWorkspaceStorage(t()),
     )
@@ -59,7 +68,9 @@ void registerCoreProductionDependencies(
       dispose: (client) => client.dio.close(force: true),
     )
     ..registerLazySingleton<Dio>(() => t<ApiClient>().dio)
-    ..registerLazySingleton<AuthenticationRepository>(() => AuthenticationApiRepository(t()))
+    ..registerLazySingleton<AuthenticationRepository>(
+      () => AuthenticationApiRepository(t()),
+    )
     ..registerLazySingleton<SessionCoordinator>(
       () => SessionCoordinator(t(), t(), t()),
       dispose: (c) => c.close(),

@@ -1,5 +1,19 @@
+import 'package:shiftly/core/config/app_config.dart';
+import 'package:shiftly/core/di/service_locator.dart';
 import 'package:shiftly/features/chat/domain/entities/chat_models.dart';
 import 'package:stream_chat_flutter/stream_chat_flutter.dart' as stream;
+
+bool _trustedAttachmentHost(String host) {
+  final lower = host.toLowerCase();
+  if (lower.endsWith('.stream-io-cdn.com') ||
+      lower.endsWith('.getstream.io') ||
+      lower.endsWith('.supabase.co') ||
+      lower.endsWith('.supabase.in')) {
+    return true;
+  }
+  return getIt.isRegistered<AppConfig>() &&
+      lower == getIt<AppConfig>().supabaseUrl.host.toLowerCase();
+}
 
 ChatMediaUrl streamAttachmentUrl(
   stream.GetMessageResponse response,
@@ -20,10 +34,11 @@ ChatMediaUrl streamAttachmentUrl(
       .map(Uri.tryParse)
       .whereType<Uri>()
       .where(
-        (value) =>
-            value.scheme == 'https' &&
-            value.host.isNotEmpty &&
-            value.userInfo.isEmpty,
+        (v) =>
+            v.scheme == 'https' &&
+            v.host.isNotEmpty &&
+            v.userInfo.isEmpty &&
+            _trustedAttachmentHost(v.host),
       )
       .firstOrNull;
   if (uri == null) throw const FormatException('Invalid chat attachment URL');

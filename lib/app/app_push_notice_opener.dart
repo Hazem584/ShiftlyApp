@@ -32,7 +32,12 @@ Future<void> openAppPushNotice({
       final kind = record.data?['kind'];
       if (kind == 'TEAM_TASK_ASSIGNED' || kind == 'TEAM_TASK_REMINDER') {
         if (scope.workspaceId == notice.workspaceId) {
-          composition.router.push('/assigned-tasks?taskId=${notice.taskId}');
+          composition.router.push(
+            Uri(
+              path: '/assigned-tasks',
+              queryParameters: {'taskId': notice.taskId!},
+            ).toString(),
+          );
         }
       } else {
         final task = await composition.tasksCubit.resolveTap(
@@ -40,7 +45,12 @@ Future<void> openAppPushNotice({
           notice.taskId!,
         );
         if (current() && task != null) {
-          composition.router.push('/tasks?taskId=${task.id}');
+          composition.router.push(
+            Uri(
+              path: '/tasks',
+              queryParameters: {'taskId': task.id},
+            ).toString(),
+          );
         }
       }
       return;

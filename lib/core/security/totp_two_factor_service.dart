@@ -7,18 +7,21 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 export 'package:shiftly/core/security/totp_factor_info.dart';
 
 class TotpTwoFactorService {
+  TotpTwoFactorService({GoTrueClient? Function()? clientProvider})
+    : _clientProvider = clientProvider ?? tryTotpClient;
+  final GoTrueClient? Function() _clientProvider;
   ({String userId, TotpEnrollment value})? _pending;
-  GoTrueClient? get _auth => tryTotpClient();
+  GoTrueClient? get _auth => _clientProvider();
 
   Future<bool> needsVerification() async {
     final auth = _auth;
-    if (auth == null) return false;
+    if (auth == null || auth.currentSession == null) return false;
     try {
       final aal = auth.mfa.getAuthenticatorAssuranceLevel();
       return aal.currentLevel == AuthenticatorAssuranceLevels.aal1 &&
           aal.nextLevel == AuthenticatorAssuranceLevels.aal2;
     } catch (_) {
-      return false;
+      return true;
     }
   }
 

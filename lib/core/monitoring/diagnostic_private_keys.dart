@@ -14,6 +14,12 @@ const _privateKeys = {
   'clientassertion',
   'assertion',
   'tokens',
+  'jwt',
+  'otp',
+  'totp',
+  'phone',
+  'phonenumber',
+  'sessionid',
 };
 
 bool isPrivateDiagnosticKey(String key) {

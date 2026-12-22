@@ -28,6 +28,13 @@ void bindInitialOrCoordinatorSession(AppCompositionState c) {
     c.chatGroupsCubit.bindSession(previewScope);
     c.managerTemplatesCubit.bindSession(previewScope);
   } else {
+    coordinator.beforeSignOut = () async {
+      final push = c.pushNotifications;
+      if (push != null && !push.isClosed) {
+        await push.initialization;
+        await push.revoke();
+      }
+    };
     c.sessionSubscription = coordinator.stream.listen(
       c.featureCoordinator.bind,
     );

@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shiftly/core/error/failure.dart';
 import 'package:shiftly/core/session/offline_session_cache.dart';
 import 'package:shiftly/core/session/session_resolution_actions.dart';
+import 'package:shiftly/core/session/session_sign_out_cleanup.dart';
 import 'package:shiftly/core/session/session_state.dart';
 import 'package:shiftly/core/storage/active_workspace_storage.dart';
 import 'package:shiftly/features/auth/domain/entities/auth_session.dart';
@@ -75,6 +76,7 @@ abstract class SessionCoordinatorCubit extends Cubit<SessionState> {
     resolutionGeneration += 1;
     unawaited(workspaceStorage.clear());
     unawaited(clearOfflineSessionUser());
+    unawaited(runSessionSignOutCleanup());
     emit(const SessionState(status: SessionStatus.sessionExpired));
     scheduleMicrotask(() {
       if (!isClosed && state.status == SessionStatus.sessionExpired) {

@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:shiftly/core/routing/safe_route_id.dart';
 import 'package:shiftly/core/serialization/api_model_parser.dart';
 
 import '../domain/personal_task.dart';
@@ -22,7 +23,9 @@ class ApiTaskRepository implements TaskRepository {
   Future<PersonalTask> get(String id) => runTaskApiRequest(
     () async => PersonalTask.fromJson(
       ApiModelParser.map(
-        (await _dio.get<Object?>('$personalTasksPath/$id')).data,
+        (await _dio.get<Object?>(
+          '$personalTasksPath/${requireSafeRouteId(id, label: 'task ID')}',
+        )).data,
       ),
     ),
   );
@@ -78,7 +81,7 @@ class ApiTaskRepository implements TaskRepository {
   @override
   Future<void> remove(PersonalTask task) => runTaskApiRequest(
     () => _dio.delete<Object?>(
-      '$personalTasksPath/${task.id}',
+      '$personalTasksPath/${requireSafeRouteId(task.id, label: 'task ID')}',
       queryParameters: {'revision': task.revision},
     ),
   );

@@ -53,7 +53,7 @@ String _text(String value, int depth) {
         RegExp(r'\beyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+'),
         '[token]',
       )
-      .replaceAll(RegExp(r'https?://[^\s)]+'), '[url]')
+      .replaceAll(RegExp(r'(?:https?|wss?|otpauth)://[^\s)]+'), '[url]')
       .replaceAll(
         RegExp(r'[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}', caseSensitive: false),
         '[email]',

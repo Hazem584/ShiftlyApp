@@ -8,6 +8,7 @@ import 'package:shiftly/core/di/operations_dependency_registration.dart';
 import 'package:shiftly/core/di/service_locator.dart';
 import 'package:shiftly/core/di/test_dependency_registration.dart';
 import 'package:shiftly/core/di/workforce_dependency_registration.dart';
+import 'package:shiftly/core/security/secure_supabase_local_storage.dart';
 import 'package:shiftly/core/session/session_coordinator.dart';
 import 'package:shiftly/features/attendance/domain/repositories/attendance_repository.dart';
 import 'package:shiftly/features/attendance/domain/repositories/leave_request_repository.dart';
@@ -34,7 +35,13 @@ abstract final class DependencyRegistration {
     await Supabase.initialize(
       url: config.supabaseUrl.toString(),
       publishableKey: config.supabasePublishableKey,
-      authOptions: const FlutterAuthClientOptions(detectSessionInUri: false),
+      authOptions: FlutterAuthClientOptions(
+        detectSessionInUri: false,
+        localStorage: SecureSupabaseLocalStorage(
+          persistSessionKey:
+              'sb-${config.supabaseUrl.host.split('.').first}-auth-token',
+        ),
+      ),
     );
     final prefs = await SharedPreferences.getInstance();
     final chatDb = await ChatCacheDatabase.open(await chatStorageDirectory());
