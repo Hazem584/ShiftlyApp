@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:shiftly/core/localization/app_localizations.dart';
 import 'package:shiftly/features/reports/domain/attendance_report.dart';
 
+import 'attendance_strip.dart';
+import 'payroll_summary.dart';
+
 class ReportAnalyticsCard extends StatelessWidget {
   const ReportAnalyticsCard({
     super.key,
@@ -15,84 +18,79 @@ class ReportAnalyticsCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final m = report.totalsFor(employeeId);
     final rows = report.rowsFor(employeeId);
-    final absentDays = rows.fold<int>(0, (sum, row) => sum + row.absentDays);
-    final totalDays = m.attendanceDays + absentDays;
-    final onTimeDays = (m.attendanceDays - m.late).clamp(0, m.attendanceDays);
-    final onTimePct = totalDays > 0 ? (onTimeDays / totalDays) : 0.0;
-    final latePct = totalDays > 0 ? (m.late / totalDays) : 0.0;
-    final absentPct = totalDays > 0 ? (absentDays / totalDays) : 0.0;
-    final netPayroll = rows.fold<double>(0, (sum, r) => sum + r.netPay);
-    final deductions = rows.fold<double>(0, (sum, r) => sum + r.deductions);
-    final overtime = rows.fold<double>(0, (sum, r) => sum + r.overtimePay);
-    final bonuses = rows.fold<double>(0, (sum, r) => sum + r.bonuses);
-    final advances = rows.fold<double>(0, (sum, r) => sum + r.advances);
-    return Card(
+    final absent = rows.fold<int>(0, (sum, row) => sum + row.absentDays);
+    final total = m.attendanceDays + absent;
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final rates = [
+      (
+        'On-time rate',
+        (m.attendanceDays - m.lateDays).clamp(0, m.attendanceDays),
+        const Color(0xff20b494),
+      ),
+      ('Late rate', m.lateDays, const Color(0xffefad44)),
+      ('Absence rate', absent, colors.error),
+    ];
+    final attendance = Card(
+      margin: EdgeInsets.zero,
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(18),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(
-              context.tr('Attendance & payroll analytics'),
-              style: Theme.of(context).textTheme.titleMedium,
+            Semantics(
+              header: true,
+              child: Text(
+                context.tr('Attendance summary'),
+                style: theme.textTheme.titleMedium,
+              ),
             ),
-            const SizedBox(height: 12),
-            _bar(context, 'On-time rate', onTimePct, Colors.green),
+            const SizedBox(height: 16),
+            attendanceStrip(colors, total, rates),
             const SizedBox(height: 8),
-            _bar(context, 'Late rate', latePct, Colors.orange),
-            const SizedBox(height: 8),
-            _bar(context, 'Absence rate', absentPct, Colors.redAccent),
-            const Divider(height: 24),
-            Wrap(
-              spacing: 16,
-              runSpacing: 8,
-              children: [
-                Text(
-                  '${context.tr('Deductions')}: ${deductions.toStringAsFixed(2)}',
-                ),
-                if (advances > 0)
-                  Text(
-                    '${context.tr('Salary advances')}: ${advances.toStringAsFixed(2)}',
+            for (final (label, count, color) in rates)
+              Padding(
+                padding: const EdgeInsets.only(top: 10),
+                child: MergeSemantics(
+                  child: Row(
+                    children: [
+                      Icon(Icons.circle, size: 10, color: color),
+                      const SizedBox(width: 10),
+                      Expanded(child: Text(context.tr(label))),
+                      Text(
+                        total == 0 ? '—' : '${(100 * count / total).round()}%',
+                        style: theme.textTheme.titleSmall,
+                      ),
+                    ],
                   ),
-                if (bonuses > 0)
-                  Text(
-                    '${context.tr('Bonuses')}: ${bonuses.toStringAsFixed(2)}',
-                  ),
-                Text(
-                  '${context.tr('Overtime pay')}: ${overtime.toStringAsFixed(2)}',
                 ),
-                Text(
-                  '${context.tr('Net payable')}: ${netPayroll.toStringAsFixed(2)}',
-                  style: const TextStyle(fontWeight: FontWeight.w700),
-                ),
-              ],
-            ),
+              ),
           ],
         ),
       ),
     );
-  }
-
-  Widget _bar(BuildContext ctx, String label, double ratio, Color color) =>
-      Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Expanded(child: Text(ctx.tr(label))),
-              const SizedBox(width: 8),
-              Text('${(ratio * 100).toStringAsFixed(0)}%'),
-            ],
-          ),
-          const SizedBox(height: 4),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(6),
-            child: LinearProgressIndicator(
-              value: ratio.clamp(0.0, 1.0),
-              minHeight: 8,
-              color: color,
+    final pay = PayrollSummary(rows: rows);
+    return LayoutBuilder(
+      builder: (context, box) {
+        if (box.maxWidth >= 730 &&
+            MediaQuery.textScalerOf(context).scale(14) < 19) {
+          return IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(child: pay),
+                const SizedBox(width: 16),
+                Expanded(child: attendance),
+              ],
             ),
-          ),
-        ],
-      );
+          );
+        }
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [pay, const SizedBox(height: 14), attendance],
+        );
+      },
+    );
+  }
 }

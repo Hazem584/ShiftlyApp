@@ -40,6 +40,13 @@ class AttendanceReportsState {
             : null,
       );
 
+  bool showsPeriod(ReportPeriod selected, ReportRange next) =>
+      report != null && period == selected && range?.startKey == next.startKey;
+  bool isLoadingRange(ReportPeriod selected, ReportRange next) =>
+      loading &&
+      selected == period &&
+      next.startKey == range?.startKey &&
+      next.endKey == range?.endKey;
   bool acceptsEmployee(String? id) =>
       !loading &&
       report != null &&

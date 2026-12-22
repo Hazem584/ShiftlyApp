@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:shiftly/core/localization/app_localizations.dart';
 import 'package:shiftly/core/widgets/app_content_loading.dart';
+import 'package:shiftly/core/widgets/page_action_bar.dart';
 import 'package:shiftly/core/widgets/surface_card.dart';
 import 'package:shiftly/features/holidays/domain/holiday_models.dart';
 
@@ -38,11 +39,11 @@ class HolidaysPageContent extends StatelessWidget {
     final colors = Theme.of(context).colorScheme;
     return Scaffold(
       appBar: AppBar(title: Text(context.tr('Public holidays'))),
-      floatingActionButton: isManager
-          ? FloatingActionButton.extended(
+      bottomNavigationBar: isManager
+          ? PageActionBar(
               onPressed: busy ? null : onCreate,
-              icon: const Icon(Icons.event_available_outlined),
-              label: Text(context.tr('Add holiday')),
+              icon: Icons.event_available_outlined,
+              label: context.tr('Add holiday'),
             )
           : null,
       body: Center(
@@ -52,46 +53,43 @@ class HolidaysPageContent extends StatelessWidget {
             onRefresh: onRefresh,
             child: ListView(
               physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 20),
               children: [
-                Column(
-                  spacing: 12,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    if (loading)
-                      const AppContentLoading(rows: 4)
-                    else if (error case final message?) ...[
-                      Text(
-                        context.tr(message),
-                        style: TextStyle(color: colors.error),
-                      ),
-                      OutlinedButton(
-                        onPressed: onRefresh,
-                        child: Text(context.tr('Retry')),
-                      ),
-                    ] else ...[
-                      if (isManager)
-                        HolidayPolicyCard(
-                          policy: policy,
-                          busy: busy,
-                          onChanged: onChanged,
-                          onSave: onSave,
-                          onImport: onImport,
-                        ),
-                      if (holidays.isEmpty)
-                        SurfaceCard(
-                          child: Text(context.tr('No public holidays yet.')),
-                        ),
-                      for (final holiday in holidays)
-                        buildPublicHolidayCard(
-                          context,
-                          holiday,
-                          isManager: isManager,
-                          onDelete: busy ? null : () => onDelete(holiday),
-                        ),
-                    ],
+                if (loading)
+                  const AppContentLoading(rows: 4)
+                else if (error case final message?) ...[
+                  Text(
+                    context.tr(message),
+                    style: TextStyle(color: colors.error),
+                  ),
+                  OutlinedButton(
+                    onPressed: onRefresh,
+                    child: Text(context.tr('Retry')),
+                  ),
+                ] else ...[
+                  if (isManager)
+                    HolidayPolicyCard(
+                      policy: policy,
+                      busy: busy,
+                      onChanged: onChanged,
+                      onSave: onSave,
+                      onImport: onImport,
+                    ),
+                  if (isManager) const SizedBox(height: 12),
+                  if (holidays.isEmpty)
+                    SurfaceCard(
+                      child: Text(context.tr('No public holidays yet.')),
+                    ),
+                  for (final holiday in holidays) ...[
+                    const SizedBox(height: 12),
+                    buildPublicHolidayCard(
+                      context,
+                      holiday,
+                      isManager: isManager,
+                      onDelete: busy ? null : () => onDelete(holiday),
+                    ),
                   ],
-                ),
+                ],
               ],
             ),
           ),

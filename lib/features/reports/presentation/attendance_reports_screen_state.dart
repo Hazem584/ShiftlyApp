@@ -3,13 +3,13 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shiftly/core/localization/app_localizations.dart';
-import 'package:shiftly/core/widgets/hub_section_navigation.dart';
 import 'package:shiftly/features/reports/domain/report_export.dart';
 import 'package:shiftly/features/reports/presentation/attendance_report_actions.dart';
 import 'package:shiftly/features/reports/presentation/attendance_report_overview.dart';
 import 'package:shiftly/features/reports/presentation/attendance_reports_cubit.dart';
 
 import 'attendance_reports_screen.dart';
+import 'report_app_bar.dart';
 import 'report_details_section.dart';
 import 'report_loading_controls.dart';
 
@@ -27,10 +27,7 @@ class AttendanceReportsScreenState extends State<AttendanceReportsScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(
-      leading: HubSectionNavigation.backButtonOf(context),
-      title: Text(context.tr('Attendance summary')),
-    ),
+    appBar: reportAppBar(context, _exporting),
     body: BlocConsumer<AttendanceReportsCubit, AttendanceReportsState>(
       listenWhen: (b, a) => b.range != null && a.range == null,
       listener: (context, _) =>
@@ -44,7 +41,7 @@ class AttendanceReportsScreenState extends State<AttendanceReportsScreen> {
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 920),
               child: ListView(
-                padding: const EdgeInsets.all(20),
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
                 physics: const AlwaysScrollableScrollPhysics(),
                 children: [
                   ...reportLoadingControls(

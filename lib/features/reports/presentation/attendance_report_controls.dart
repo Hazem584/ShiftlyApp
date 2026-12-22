@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:intl/intl.dart' show DateFormat;
 import 'package:shiftly/core/localization/app_localizations.dart';
+import 'package:shiftly/core/widgets/app_tab_selector.dart';
 import 'package:shiftly/features/reports/domain/attendance_report.dart';
 import 'package:shiftly/features/reports/presentation/attendance_reports_cubit.dart';
 
@@ -30,37 +32,24 @@ List<Widget> buildReportPeriodControls(
 }) {
   final cubit = context.read<AttendanceReportsCubit>();
   return [
-    Text(
-      context.tr('Report period'),
-      style: Theme.of(context).textTheme.titleMedium,
+    AbsorbPointer(
+      absorbing: busy,
+      child: AppTabSelector(
+        highlight: true,
+        labels: const ['Weekly', 'Monthly', 'Choose period'],
+        selectedIndex: state.period.index,
+        onSelected: (i) {
+          if (busy) return;
+          final selected = ReportPeriod.values[i];
+          if (selected == ReportPeriod.custom) {
+            onChooseRange();
+          } else {
+            cubit.selectPeriod(selected);
+          }
+        },
+      ),
     ),
-    const SizedBox(height: 16),
-    Wrap(
-      spacing: 8,
-      runSpacing: 8,
-      children: [
-        ChoiceChip(
-          label: Text(context.tr('Weekly')),
-          selected: state.period == ReportPeriod.weekly,
-          onSelected: busy
-              ? null
-              : (_) => cubit.selectPeriod(ReportPeriod.weekly),
-        ),
-        ChoiceChip(
-          label: Text(context.tr('Monthly')),
-          selected: state.period == ReportPeriod.monthly,
-          onSelected: busy
-              ? null
-              : (_) => cubit.selectPeriod(ReportPeriod.monthly),
-        ),
-        ActionChip(
-          label: Text(context.tr('Choose period')),
-          avatar: const Icon(Icons.date_range),
-          onPressed: busy ? null : onChooseRange,
-        ),
-      ],
-    ),
-    const SizedBox(height: 8),
+    const SizedBox(height: 6),
     Row(
       children: [
         IconButton(
@@ -69,10 +58,16 @@ List<Widget> buildReportPeriodControls(
           icon: const Icon(Icons.chevron_left),
         ),
         Expanded(
-          child: Text(
-            state.range?.label ?? '',
-            textAlign: TextAlign.center,
-            textDirection: TextDirection.ltr,
+          child: TextButton(
+            onPressed: busy ? null : onChooseRange,
+            child: Text(
+              state.period == ReportPeriod.monthly && state.range != null
+                  ? DateFormat.yMMMM(
+                      Localizations.localeOf(context).languageCode,
+                    ).format(state.range!.start)
+                  : state.range?.label ?? context.tr('Report period'),
+              textAlign: TextAlign.center,
+            ),
           ),
         ),
         IconButton(
@@ -83,6 +78,9 @@ List<Widget> buildReportPeriodControls(
       ],
     ),
     if (state.period == ReportPeriod.weekly)
-      Text(context.tr('Weeks run Saturday through Friday.')),
+      Text(
+        context.tr('Weeks run Saturday through Friday.'),
+        style: Theme.of(context).textTheme.bodySmall,
+      ),
   ];
 }

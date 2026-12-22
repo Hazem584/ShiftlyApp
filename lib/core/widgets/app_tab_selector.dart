@@ -11,12 +11,14 @@ class AppTabSelector extends StatelessWidget {
     required this.selectedIndex,
     required this.onSelected,
     this.labelKeys,
+    this.highlight = false,
     super.key,
   });
 
   final List<String> labels;
   final List<Key>? labelKeys;
   final int selectedIndex;
+  final bool highlight;
   final ValueChanged<int> onSelected;
 
   @override
@@ -57,10 +59,14 @@ class AppTabSelector extends StatelessWidget {
                           vertical: 12,
                         ),
                         foregroundColor: selectedIndex == index
-                            ? AppPalette.of(context).ink
+                            ? highlight
+                                  ? Theme.of(context).colorScheme.onPrimary
+                                  : AppPalette.of(context).ink
                             : AppPalette.of(context).textSecondary,
                         backgroundColor: selectedIndex == index
-                            ? AppPalette.of(context).surface
+                            ? highlight
+                                  ? Theme.of(context).colorScheme.primary
+                                  : AppPalette.of(context).surface
                             : Colors.transparent,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(AppRadii.s),

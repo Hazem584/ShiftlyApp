@@ -36,17 +36,12 @@ class ApiAttendanceReportRepository implements AttendanceReportRepository {
     required bool Function() isCurrent,
   }) async {
     final bounds = range.utcBounds(timezone);
-    final records = await fetchAllReportAttendance(
-      _attendance,
-      workspaceId,
-      bounds,
-      isCurrent,
-    );
-    final employees = await fetchAllReportEmployees(
-      _employees,
-      workspaceId,
-      isCurrent,
-    );
+    final data = await Future.wait<Object>([
+      fetchAllReportAttendance(_attendance, workspaceId, bounds, isCurrent),
+      fetchAllReportEmployees(_employees, workspaceId, isCurrent),
+    ]);
+    final records = data.first as List<AttendanceRecordApi>;
+    final employees = data.last as List<ReportEmployee>;
     ReportPageValidator.checkCurrent(isCurrent);
     final calendar = this.calendar;
     final payrollRepo = payroll;

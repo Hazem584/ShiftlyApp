@@ -9,6 +9,7 @@ ReportMetrics calculateEmployeeMetrics(
   String timezone,
 ) {
   var result = const ReportMetrics();
+  final lateDays = <String>{};
   final days = <String>{}, absent = <String>{}, leave = <String>{};
   for (final r in values) {
     final day =
@@ -31,12 +32,15 @@ ReportMetrics calculateEmployeeMetrics(
         result += const ReportMetrics(unknown: 1);
       case AttendanceReviewStatus.approved:
         days.add(day);
-        result += _approvedRecordMetrics(r);
+        final metrics = _approvedRecordMetrics(r);
+        if (metrics.late > 0) lateDays.add(day);
+        result += metrics;
     }
   }
   return result +
       ReportMetrics(
         attendanceDays: days.length,
+        lateDays: lateDays.length,
         absentDays: absent.difference(days).difference(leave).length,
         paidLeaveDays: leave.difference(days).length,
       );

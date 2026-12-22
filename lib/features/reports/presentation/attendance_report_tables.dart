@@ -3,6 +3,8 @@ import 'package:shiftly/core/localization/app_localizations.dart';
 import 'package:shiftly/features/reports/domain/attendance_report.dart';
 import 'package:shiftly/features/reports/presentation/attendance_report_sources.dart';
 
+import 'report_table.dart';
+
 const _notes = [
   'Hours include approved closed records only. Open, pending and rejected records do not add hours.',
   'Overtime includes time after the shift, minus arrival delay. Unused break time is added at shift end for on-time attendance.',
@@ -55,7 +57,18 @@ List<Widget> buildReportTablesSection(
   );
   return [
     const SizedBox(height: 12),
-    for (final note in _notes) Text(context.tr(note)),
+    Card(
+      child: ExpansionTile(
+        title: Text(context.tr('Calculation notes')),
+        children: [
+          for (final note in _notes)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+              child: Text(context.tr(note)),
+            ),
+        ],
+      ),
+    ),
     const SizedBox(height: 16),
     if (detailsSource.rowCount == 0)
       Padding(
@@ -63,8 +76,7 @@ List<Widget> buildReportTablesSection(
         child: Text(context.tr('No attendance in this period.')),
       ),
     if (summarySource.rowCount > 0)
-      _tableCard(
-        context,
+      ReportTable(
         key: ValueKey('summary-${report.generatedAt}-$employeeId'),
         title: context.tr('Employee summary'),
         columns: _summaryColumns,
@@ -72,8 +84,7 @@ List<Widget> buildReportTablesSection(
       ),
     if (detailsSource.rowCount > 0) ...[
       const SizedBox(height: 16),
-      _tableCard(
-        context,
+      ReportTable(
         key: ValueKey('details-${report.generatedAt}-$employeeId'),
         title: context.tr('Attendance details'),
         columns: _detailColumns,
@@ -82,35 +93,3 @@ List<Widget> buildReportTablesSection(
     ],
   ];
 }
-
-Widget _tableCard(
-  BuildContext context, {
-  required Key key,
-  required String title,
-  required List<String> columns,
-  required DataTableSource source,
-}) => Card(
-  key: key,
-  child: Padding(
-    padding: const EdgeInsets.all(16),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(title, style: Theme.of(context).textTheme.titleMedium),
-        const SizedBox(height: 12),
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: DataTable(
-            columnSpacing: 20,
-            columns: [
-              for (final t in columns) DataColumn(label: Text(context.tr(t))),
-            ],
-            rows: [
-              for (var i = 0; i < source.rowCount; i++) ?source.getRow(i),
-            ],
-          ),
-        ),
-      ],
-    ),
-  ),
-);

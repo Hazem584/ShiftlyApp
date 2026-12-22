@@ -1,19 +1,5 @@
+export 'report_employee.dart';
 export 'report_employee_row.dart';
-
-class ReportEmployee {
-  const ReportEmployee(
-    this.id,
-    this.name, {
-    this.monthlySalary,
-    this.hourlyRate,
-    this.payrollWorkDays = 26,
-  });
-  final String id, name;
-  final double? monthlySalary, hourlyRate;
-  final int payrollWorkDays;
-  double get dailyRate =>
-      (monthlySalary ?? 0) / (payrollWorkDays <= 0 ? 26 : payrollWorkDays);
-}
 
 class ReportMetrics {
   const ReportMetrics({
@@ -26,6 +12,7 @@ class ReportMetrics {
     this.unknown = 0,
     this.open = 0,
     this.late = 0,
+    this.lateDays = 0,
     this.lateMinutes = 0,
     this.earlyLeaveMinutes = 0,
     this.workMinutes = 0,
@@ -44,6 +31,7 @@ class ReportMetrics {
       unknown,
       open,
       late,
+      lateDays,
       lateMinutes,
       earlyLeaveMinutes,
       workMinutes,
@@ -62,6 +50,7 @@ class ReportMetrics {
     unknown: unknown + other.unknown,
     open: open + other.open,
     late: late + other.late,
+    lateDays: lateDays + other.lateDays,
     lateMinutes: lateMinutes + other.lateMinutes,
     earlyLeaveMinutes: earlyLeaveMinutes + other.earlyLeaveMinutes,
     workMinutes: workMinutes + other.workMinutes,

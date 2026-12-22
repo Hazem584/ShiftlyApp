@@ -5,6 +5,7 @@ import 'package:shiftly/features/reports/domain/report_metrics.dart';
 import 'package:shiftly/features/reports/domain/report_metrics_calculator.dart';
 import 'package:shiftly/features/reports/domain/report_range.dart';
 
+export 'package:shiftly/features/reports/domain/attendance_report_repository.dart';
 export 'package:shiftly/features/reports/domain/report_metrics.dart';
 export 'package:shiftly/features/reports/domain/report_range.dart';
 
@@ -35,29 +36,37 @@ class AttendanceReport {
   final Map<String, ({double advances, double bonuses, double penalties})>?
   payrollLedger;
 
-  List<AttendanceRecordApi> recordsFor(String? employeeId) => records
-      .where((r) => employeeId == null || r.employeeMembershipId == employeeId)
-      .toList(growable: false);
+  List<AttendanceRecordApi> recordsFor(String? employeeId) => employeeId == null
+      ? records
+      : records
+            .where((r) => r.employeeMembershipId == employeeId)
+            .toList(growable: false);
 
-  List<ReportEmployeeRow> rowsFor(String? employeeId) => employees
-      .where((e) => employeeId == null || e.id == employeeId)
-      .map(
-        (e) => ReportEmployeeRow(
-          e,
-          _employeeMetrics[e.id] ?? const ReportMetrics(),
-          payrollDays: payrollDays == null
-              ? null
-              : payrollDays![e.id] ?? (absent: 0, leave: 0),
-          policy: policy,
-          ledger: payrollLedger?[e.id],
-          monthly: monthlyPayroll[e.id],
-          fullMonth:
-              range.start.day == 1 &&
-              range.end ==
-                  DateTime.utc(range.start.year, range.start.month + 1, 0),
-        ),
-      )
-      .toList(growable: false);
+  List<ReportEmployeeRow> rowsFor(String? employeeId) {
+    if (employeeId == null) return _rows;
+    final row = _byId[employeeId];
+    return row == null ? const [] : [row];
+  }
+
+  late final _byId = {for (final row in _rows) row.employee.id: row};
+  late final List<ReportEmployeeRow> _rows = List.unmodifiable(
+    employees.map(
+      (e) => ReportEmployeeRow(
+        e,
+        _employeeMetrics[e.id] ?? const ReportMetrics(),
+        payrollDays: payrollDays == null
+            ? null
+            : payrollDays![e.id] ?? (absent: 0, leave: 0),
+        policy: policy,
+        ledger: payrollLedger?[e.id],
+        monthly: monthlyPayroll[e.id],
+        fullMonth:
+            range.start.day == 1 &&
+            range.end ==
+                DateTime.utc(range.start.year, range.start.month + 1, 0),
+      ),
+    ),
+  );
 
   late final Map<String, ReportMetrics> _employeeMetrics = _buildMetrics();
 
@@ -71,17 +80,11 @@ class AttendanceReport {
     );
   }
 
-  ReportMetrics totalsFor(String? employeeId) =>
-      rowsFor(employeeId)
-          .fold(const ReportMetrics(), (sum, row) => sum + row.metrics);
-}
-
-abstract interface class AttendanceReportRepository {
-  Future<AttendanceReport> load({
-    required String workspaceId,
-    required String workspaceName,
-    required String timezone,
-    required ReportRange range,
-    required bool Function() isCurrent,
-  });
+  ReportMetrics totalsFor(String? employeeId) => employeeId == null
+      ? _totals
+      : _byId[employeeId]?.metrics ?? const ReportMetrics();
+  late final _totals = _rows.fold(
+    const ReportMetrics(),
+    (sum, row) => sum + row.metrics,
+  );
 }

@@ -31,9 +31,10 @@ class AttendanceReportsCubit extends Cubit<AttendanceReportsState> {
   Future<void> load({ReportRange? range, ReportPeriod? period}) async {
     final scope = _scope;
     if (scope == null || isClosed) return;
-    final request = ++_request, chosenPeriod = period ?? state.period;
+    final chosenPeriod = period ?? state.period;
     final chosenRange = range ?? state.range ?? _defaultRange(chosenPeriod);
-    final empId = state.employeeId;
+    if (state.isLoadingRange(chosenPeriod, chosenRange)) return;
+    final request = ++_request, empId = state.employeeId;
     emit(state.pending(chosenRange, chosenPeriod));
     bool current() => !isClosed && _scope == scope && _request == request;
     try {
@@ -69,7 +70,9 @@ class AttendanceReportsCubit extends Cubit<AttendanceReportsState> {
 
   Future<void> selectPeriod(ReportPeriod period) async {
     if (_scope == null || period == ReportPeriod.custom) return;
-    await load(period: period, range: _defaultRange(period));
+    final target = _defaultRange(period);
+    if (state.showsPeriod(period, target)) return;
+    await load(period: period, range: target);
   }
 
   Future<void> move(int direction) async {
@@ -78,7 +81,8 @@ class AttendanceReportsCubit extends Cubit<AttendanceReportsState> {
   }
 
   void selectEmployee(String? id) {
-    if (state.acceptsEmployee(id)) emit(state.copyWithEmployee(id));
+    if (state.employeeId == id || !state.acceptsEmployee(id)) return;
+    emit(state.copyWithEmployee(id));
   }
 
   void invalidate() {

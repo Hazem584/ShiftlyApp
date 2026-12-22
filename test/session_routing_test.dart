@@ -349,7 +349,7 @@ void main() {
         ('tasks', 'Action inbox'),
         ('shifts', 'Shift templates'),
         ('personal', 'Tasks'),
-        ('reports', 'Attendance summary'),
+        ('reports', 'Reports & payroll'),
       ]) {
         final destination = find.byKey(Key('work-destination-$section'));
         await tester.ensureVisible(destination);
@@ -361,7 +361,9 @@ void main() {
         expect(back, findsOneWidget);
         expect(tester.getTopLeft(back).dy, greaterThanOrEqualTo(44));
         if (section == 'tasks') {
-          final records = find.byKey(const ValueKey('manager-action-attendance'));
+          final records = find.byKey(
+            const ValueKey('manager-action-attendance'),
+          );
           expect(find.text('Team records'), findsOneWidget);
           await tester.tap(records);
           await tester.pumpAndSettle();
