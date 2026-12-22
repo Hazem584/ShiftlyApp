@@ -5,12 +5,12 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shiftly/core/localization/app_localizations.dart';
 import 'package:shiftly/core/security/two_factor_challenge_gate.dart';
 import 'package:shiftly/core/security/two_factor_challenge_view.dart';
-import 'package:shiftly/core/services/toast_service.dart';
 import 'package:shiftly/core/session/session_coordinator.dart';
 import 'package:shiftly/features/auth/domain/entities/auth_session.dart';
 
 class TwoFactorChallengeGateState extends State<TwoFactorChallengeGate> {
   final _codeCtrl = TextEditingController();
+  final _focusNode = FocusNode();
   late final StreamSubscription<AuthenticationEvent> _sub;
   bool _required = false, _busy = false;
   String? _error;
@@ -26,12 +26,14 @@ class TwoFactorChallengeGateState extends State<TwoFactorChallengeGate> {
   @override
   void dispose() {
     _sub.cancel();
+    _focusNode.dispose();
     _codeCtrl.dispose();
     super.dispose();
   }
 
   Future<void> _check() async {
     if (widget.authentication.currentSession == null) {
+      _codeCtrl.value = TextEditingValue.empty;
       if (mounted && (_required || _checking)) {
         setState(() => (_required = false, _checking = false, _error = null));
       }
@@ -44,36 +46,29 @@ class TwoFactorChallengeGateState extends State<TwoFactorChallengeGate> {
     }
   }
 
-  Future<void> _signOut() =>
-      signOutFromTwoFactorGate(context, widget.authentication);
-
   Future<void> _verify() async {
     if (_busy) return;
-    final code = _codeCtrl.text.trim();
+    final code = normalizeTotpDigits(_codeCtrl.text);
     if (code.length < 6) {
-      setState(
-        () => _error = context.tr(
-          'Enter the 6-digit code from your authenticator app',
-        ),
-      );
+      const msg = 'Enter the 6-digit code from your authenticator app';
+      setState(() => _error = context.tr(msg));
       return;
     }
     setState(() => (_busy = true, _error = null));
     try {
       final factors = await widget.service.listVerifiedFactors();
-      if (factors.isNotEmpty) {
-        await widget.service.verifyTotp(factorId: factors.first.id, code: code);
-      }
-      _codeCtrl.clear();
+      if (factors.isEmpty) throw StateError('No verified 2FA factor found.');
+      await widget.service.verifyTotp(factorId: factors.first.id, code: code);
+      _codeCtrl.value = TextEditingValue.empty;
       if (!mounted) return;
       final coordinator = context.read<SessionCoordinator?>();
       setState(() => (_required = false, _error = null));
       if (coordinator != null) unawaited(coordinator.retry());
     } catch (e) {
       if (!mounted) return;
-      final msg = twoFactorErrorMessage(context, e);
-      setState(() => _error = msg);
-      ToastService.error(context, message: msg);
+      _codeCtrl.value = TextEditingValue.empty;
+      _focusNode.unfocus();
+      setState(() => _error = twoFactorErrorMessage(context, e));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -88,13 +83,14 @@ class TwoFactorChallengeGateState extends State<TwoFactorChallengeGate> {
     return buildTwoFactorChallengeView(
       context,
       codeController: _codeCtrl,
+      focusNode: _focusNode,
       busy: _busy,
       error: _error,
       onClearError: () {
         if (_error != null) setState(() => _error = null);
       },
       onVerify: _verify,
-      onSignOut: _signOut,
+      onSignOut: () => signOutFromTwoFactorGate(context, widget.authentication),
     );
   }
 }

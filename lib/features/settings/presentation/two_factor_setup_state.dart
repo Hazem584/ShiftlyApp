@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:shiftly/core/error/api_error_parser.dart';
 import 'package:shiftly/core/localization/app_localizations.dart';
+import 'package:shiftly/core/security/totp_code_field.dart';
+import 'package:shiftly/core/security/totp_error_message.dart';
 import 'package:shiftly/features/workspaces/presentation/widgets/workspace_qr_code.dart';
 
 import 'totp_manual_key.dart';
@@ -9,28 +9,31 @@ import 'two_factor_setup_dialog.dart';
 
 class TwoFactorSetupState extends State<TwoFactorSetupDialog> {
   final _code = TextEditingController();
+  final _focusNode = FocusNode();
   bool _busy = false;
   String? _error;
 
   @override
   void dispose() {
+    _focusNode.dispose();
     _code.dispose();
     super.dispose();
   }
 
   Future<void> _verify() async {
-    final code = _code.text.trim();
+    final code = normalizeTotpDigits(_code.text);
     if (_busy || !RegExp(r'^\d{6}$').hasMatch(code)) return;
     setState(() => (_busy = true, _error = null));
     try {
       await widget.service.verifyTotp(factorId: widget.factorId, code: code);
       if (mounted) Navigator.of(context).pop(true);
     } catch (e) {
-      if (mounted) {
-        setState(
-          () => (_busy = false, _error = ApiErrorParser.parse(e).message),
-        );
-      }
+      if (!mounted) return;
+      _code.value = TextEditingValue.empty;
+      _focusNode.unfocus();
+      setState(
+        () => (_busy = false, _error = twoFactorErrorMessage(context, e)),
+      );
     }
   }
 
@@ -61,21 +64,15 @@ class TwoFactorSetupState extends State<TwoFactorSetupDialog> {
             ],
             const SizedBox(height: 10),
             buildTotpManualKey(context, widget.secret),
-            TextField(
+            buildTotpCodeField(
+              context,
               controller: _code,
-              keyboardType: TextInputType.number,
-              maxLength: 6,
-              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-              onChanged: (_) => setState(() {}),
-              decoration: InputDecoration(
-                labelText: context.tr('6-digit verification code'),
-              ),
+              focusNode: _focusNode,
+              enabled: !_busy,
+              error: _error,
+              onChanged: (_) => setState(() => _error = null),
+              onSubmitted: _verify,
             ),
-            if (_error != null)
-              Text(
-                _error!,
-                style: TextStyle(color: Theme.of(context).colorScheme.error),
-              ),
           ],
         ),
       ),
@@ -86,7 +83,9 @@ class TwoFactorSetupState extends State<TwoFactorSetupDialog> {
         child: Text(context.tr('Cancel')),
       ),
       FilledButton(
-        onPressed: _busy || _code.text.trim().length < 6 ? null : _verify,
+        onPressed: _busy || normalizeTotpDigits(_code.text).length < 6
+            ? null
+            : _verify,
         child: Text(context.tr('Verify & enable')),
       ),
     ],

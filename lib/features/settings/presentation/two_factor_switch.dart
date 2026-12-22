@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:shiftly/core/error/api_error_parser.dart';
 import 'package:shiftly/core/localization/app_localizations.dart';
+import 'package:shiftly/core/security/totp_error_message.dart';
 import 'package:shiftly/core/services/toast_service.dart';
 
 void showTwoFactorError(BuildContext context, Object error) {
-  ToastService.error(context, message: ApiErrorParser.parse(error).message);
+  ToastService.error(context, message: twoFactorErrorMessage(context, error));
 }
 
 Widget buildTwoFactorSwitch(

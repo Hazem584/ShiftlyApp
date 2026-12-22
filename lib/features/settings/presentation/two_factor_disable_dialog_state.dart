@@ -1,22 +1,25 @@
 import 'package:flutter/material.dart';
-import 'package:shiftly/core/error/api_error_parser.dart';
 import 'package:shiftly/core/localization/app_localizations.dart';
+import 'package:shiftly/core/security/totp_code_field.dart';
+import 'package:shiftly/core/security/totp_error_message.dart';
 import 'package:shiftly/features/settings/presentation/two_factor_disable_dialog.dart';
 
 class TwoFactorDisableDialogState extends State<TwoFactorDisableDialog> {
   final _codeCtrl = TextEditingController();
+  final _focusNode = FocusNode();
   bool _busy = false;
   String? _error;
 
   @override
   void dispose() {
+    _focusNode.dispose();
     _codeCtrl.dispose();
     super.dispose();
   }
 
   Future<void> _confirm() async {
     if (_busy) return;
-    final code = _codeCtrl.text.trim();
+    final code = normalizeTotpDigits(_codeCtrl.text);
     if (code.length < 6) {
       setState(
         () => _error = context.tr(
@@ -32,12 +35,9 @@ class TwoFactorDisableDialogState extends State<TwoFactorDisableDialog> {
       if (mounted) Navigator.of(context).pop(true);
     } catch (e) {
       if (!mounted) return;
-      final parsed = ApiErrorParser.parse(e).message.trim();
-      setState(
-        () => _error = parsed.isNotEmpty
-            ? parsed
-            : context.tr('Invalid verification code. Please try again.'),
-      );
+      _codeCtrl.value = TextEditingValue.empty;
+      _focusNode.unfocus();
+      setState(() => _error = twoFactorErrorMessage(context, e));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -52,19 +52,17 @@ class TwoFactorDisableDialogState extends State<TwoFactorDisableDialog> {
       children: [
         Text(context.tr('Enter the 6-digit code from your authenticator app')),
         const SizedBox(height: 12),
-        TextField(
+        buildTotpCodeField(
+          context,
           controller: _codeCtrl,
-          keyboardType: TextInputType.number,
-          maxLength: 6,
+          focusNode: _focusNode,
           autofocus: true,
+          enabled: !_busy,
+          error: _error,
           onChanged: (_) {
             if (_error != null) setState(() => _error = null);
           },
-          onSubmitted: (_) => _confirm(),
-          decoration: InputDecoration(
-            labelText: context.tr('6-digit verification code'),
-            errorText: _error,
-          ),
+          onSubmitted: _confirm,
         ),
       ],
     ),

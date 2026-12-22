@@ -36,4 +36,10 @@ const arabicPasswordRecoveryTranslations = <String, String>{
       'تعذر التحقق من كلمة المرور الحالية. تحقق من الاتصال وحاول مجددًا.',
   'Choose a stronger password with at least 8 characters.':
       'اختر كلمة مرور أقوى مكونة من 8 أحرف على الأقل.',
+  'Check your internet connection and try again.':
+      'تحقق من اتصالك بالإنترنت وحاول مرة أخرى.',
+  'Too many attempts. Please wait and try again.':
+      'محاولات كثيرة جدًا. انتظر قليلًا ثم حاول مرة أخرى.',
+  'Verification service is temporarily unavailable. Please try again.':
+      'خدمة التحقق غير متاحة مؤقتًا. حاول مرة أخرى.',
 };
