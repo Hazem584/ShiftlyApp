@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart' hide TextDirection;
 import 'package:shiftly/core/localization/app_localizations.dart';
 
+import 'task_additional_times_actions.dart';
 import 'task_date_time_picker.dart';
 
 class TaskAdditionalTimes extends StatelessWidget {
@@ -36,15 +37,11 @@ class TaskAdditionalTimes extends StatelessWidget {
     onChanged(next);
   }
 
-  DateTime _nextWeek() {
-    final last = [primary, ...dates]..sort((a, b) => a.compareTo(b));
-    final v = last.last.toLocal();
-    return DateTime(v.year, v.month, v.day + 7, v.hour, v.minute);
-  }
-
   Future<void> _pick(BuildContext context, {int? index}) async {
     FocusScope.of(context).unfocus();
-    final initial = index == null ? _nextWeek() : dates[index].toLocal();
+    final initial = index == null
+        ? nextTaskAlarmAfter(primary, dates, days: 7)
+        : dates[index].toLocal();
     final date = await pickTaskCalendarDate(context, initial);
     if (date == null || !context.mounted) return;
     final picked = await pickTaskClockTime(context, date, initialTime: initial);
@@ -83,27 +80,14 @@ class TaskAdditionalTimes extends StatelessWidget {
                   : null,
             ),
           ),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            OutlinedButton.icon(
-              key: const Key('add-task-alarm'),
-              onPressed: enabled && dates.length < 49
-                  ? () => _pick(context)
-                  : null,
-              icon: const Icon(Icons.add_alarm_rounded),
-              label: Text(context.tr('Add alarm time')),
-            ),
-            TextButton.icon(
-              key: const Key('add-task-week'),
-              onPressed: enabled && dates.length < 49
-                  ? () => _set(context, _nextWeek())
-                  : null,
-              icon: const Icon(Icons.date_range_rounded),
-              label: Text(context.tr('Add next week')),
-            ),
-          ],
+        buildTaskAdditionalTimesActions(
+          context,
+          canAdd: enabled && dates.length < 49,
+          onPick: () => _pick(context),
+          onAddDay: () =>
+              _set(context, nextTaskAlarmAfter(primary, dates, days: 1)),
+          onAddWeek: () =>
+              _set(context, nextTaskAlarmAfter(primary, dates, days: 7)),
         ),
       ],
     );

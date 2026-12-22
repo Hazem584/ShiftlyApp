@@ -6,6 +6,7 @@ import 'package:shiftly/features/employee_experience/presentation/employee_tile.
 
 import '../domain/personal_task.dart';
 import 'task_actions.dart';
+import 'widgets/task_countdown_format.dart';
 import 'widgets/task_editor.dart';
 
 Widget buildTaskDetailPage(
@@ -82,7 +83,7 @@ Widget buildTaskDetailPage(
           title: context.tr('Reminders and dates'),
           subtitle: [
             if (t.durationMinutes != null)
-              context.tr('{minutes} min', {'minutes': '${t.durationMinutes}'}),
+              formatTaskMinutesDuration(context, t.durationMinutes!),
             if (t.remindHourBefore) context.tr('Remind me one hour before'),
             if (t.remindDayBefore) context.tr('Remind me one day before'),
             for (final date in t.additionalDueAts)

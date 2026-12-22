@@ -5,6 +5,7 @@ import 'package:shiftly/core/localization/app_localizations.dart';
 import '../../domain/personal_task.dart';
 import 'task_card_menu.dart';
 import 'task_countdown.dart';
+import 'task_countdown_format.dart';
 
 class TaskCard extends StatelessWidget {
   const TaskCard({
@@ -69,7 +70,7 @@ class TaskCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      '${DateFormat.MMMd(locale).format(date)} · ${DateFormat.Hm(locale).format(date)}${task.durationMinutes == null ? '' : ' · ${task.durationMinutes} ${context.tr('min')}'}',
+                      '${DateFormat.MMMd(locale).format(date)} · ${DateFormat.Hm(locale).format(date)}${task.durationMinutes == null ? '' : ' · ${formatTaskMinutesDuration(context, task.durationMinutes!)}'}',
                       style: Theme.of(context).textTheme.bodySmall,
                     ),
                     const SizedBox(height: 6),

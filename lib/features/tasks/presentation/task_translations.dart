@@ -6,6 +6,7 @@ const taskTranslations = <String, String>{
   'One task, the same title and details at every time.':
       'نفس المهمة ونفس العنوان والتفاصيل في كل موعد.',
   'Add alarm time': 'إضافة موعد تنبيه',
+  'Add next day': 'إضافة بعد يوم',
   'Add next week': 'إضافة الأسبوع الجاي',
   'Remove alarm time': 'حذف موعد التنبيه',
   'Choose a different future alarm time.':
@@ -29,6 +30,7 @@ const taskTranslations = <String, String>{
   'Task is due': 'حان موعد المهمة',
   'Task completed': 'المهمة مكتملة',
   '{days} days': '{days} يوم',
+  '{days}d {hours}h {minutes}m': '{days} يوم {hours} س {minutes} د',
   'Confirm time': 'تأكيد الوقت',
   'Hours': 'ساعات',
   'Minutes': 'دقائق',

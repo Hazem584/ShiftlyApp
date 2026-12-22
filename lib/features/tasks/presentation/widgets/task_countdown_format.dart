@@ -55,17 +55,33 @@ TaskCountdownData computeTaskCountdown(PersonalTask task, DateTime now) {
   );
 }
 
+String formatTaskMinutesDuration(BuildContext context, int totalMinutes) {
+  final safe = totalMinutes < 0 ? 0 : totalMinutes;
+  final days = safe ~/ 1440;
+  final hours = (safe % 1440) ~/ 60;
+  final minutes = safe % 60;
+  if (days > 0) {
+    return context.tr('{days}d {hours}h {minutes}m', {
+      'days': '$days',
+      'hours': '$hours',
+      'minutes': '$minutes',
+    });
+  }
+  if (hours > 0) {
+    return context.tr('{hours}h {minutes}m', {
+      'hours': '$hours',
+      'minutes': '$minutes',
+    });
+  }
+  return context.tr('{minutes} min', {'minutes': '$minutes'});
+}
+
 Widget buildCompactTaskCountdown(BuildContext context, TaskCountdownData data) {
   final colors = Theme.of(context).colorScheme;
-  final minutes = (data.seconds / 60).ceil();
-  final hours = minutes ~/ 60;
-  final remaining = minutes % 60;
-  final duration = hours > 0
-      ? context.tr('{hours}h {minutes}m', {
-          'hours': '$hours',
-          'minutes': '$remaining',
-        })
-      : context.tr('{minutes} min', {'minutes': '$remaining'});
+  final duration = formatTaskMinutesDuration(
+    context,
+    (data.seconds / 60).ceil(),
+  );
   final text = data.waiting
       ? context.tr('In {duration}', {'duration': duration})
       : data.running
