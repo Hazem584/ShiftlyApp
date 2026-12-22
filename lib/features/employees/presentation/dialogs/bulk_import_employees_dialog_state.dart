@@ -19,8 +19,9 @@ class BulkImportEmployeesDialogState extends State<BulkImportEmployeesDialog> {
   }
 
   Future<void> _submit() async {
-    if (_rows.isEmpty || !getIt.isRegistered<BulkInvitationRepository>())
+    if (_rows.isEmpty || !getIt.isRegistered<BulkInvitationRepository>()) {
       return;
+    }
     setState(() => _busy = true);
     try {
       final res = await getIt<BulkInvitationRepository>().bulkInvite(

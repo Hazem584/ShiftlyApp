@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shiftly/core/di/service_locator.dart';
-import 'package:shiftly/core/error/api_error_parser.dart';
 import 'package:shiftly/core/localization/app_localizations.dart';
 import 'package:shiftly/core/security/totp_two_factor_service.dart';
 import 'package:shiftly/core/services/toast_service.dart';
@@ -33,12 +32,7 @@ class TwoFactorAuthTileState extends State<TwoFactorAuthTile> {
       final list = await s.listVerifiedFactors();
       if (mounted) setState(() => _factors = list);
     } catch (error) {
-      if (mounted) {
-        ToastService.error(
-          context,
-          message: ApiErrorParser.parse(error).message,
-        );
-      }
+      if (mounted) showTwoFactorError(context, error);
     }
   }
 
@@ -81,8 +75,7 @@ class TwoFactorAuthTileState extends State<TwoFactorAuthTile> {
       }
       await _load();
     } catch (e) {
-      if (mounted)
-        ToastService.error(context, message: ApiErrorParser.parse(e).message);
+      if (mounted) showTwoFactorError(context, e);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
