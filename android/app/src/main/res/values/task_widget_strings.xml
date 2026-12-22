@@ -9,4 +9,5 @@
     <string name="widget_ends_in">Ends in</string>
     <string name="widget_overdue">Overdue · elapsed</string>
     <string name="widget_empty">All done! No remaining tasks.</string>
+    <string name="widget_days_hours_minutes">%1$dd %2$dh %3$dm</string>
 </resources>

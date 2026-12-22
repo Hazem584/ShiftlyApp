@@ -33,13 +33,32 @@ struct TaskProvider: TimelineProvider {
     }
     func getTimeline(in context: Context, completion: @escaping (Timeline<TaskEntry>) -> Void) {
         let now = Date()
+        let nowMs = now.timeIntervalSince1970 * 1000
+        let dayMs = 86_400_000.0
         let snapshot = read()
         var dates = [now]
+        var hasLongDuration = false
         if let data = snapshot {
-            dates += data.tasks.flatMap { task in task.dueDates.flatMap {
-                [Date(timeIntervalSince1970: $0 / 1000),
-                 Date(timeIntervalSince1970: ($0 + task.durationMs) / 1000)]
-            } }
+            dates += data.tasks.flatMap { task in
+                let occurrences = task.dueDates.isEmpty ? [task.dueAt] : task.dueDates
+                return occurrences.flatMap {
+                    [Date(timeIntervalSince1970: $0 / 1000),
+                     Date(timeIntervalSince1970: ($0 - dayMs) / 1000),
+                     Date(timeIntervalSince1970: ($0 + task.durationMs) / 1000),
+                     Date(timeIntervalSince1970: ($0 + task.durationMs + dayMs) / 1000)]
+                }
+            }
+            for task in data.tasks.prefix(3) {
+                let due = task.nextDue(nowMs)
+                let end = due + task.durationMs
+                let target = (due <= nowMs && end > nowMs) ? end : due
+                if abs(target - nowMs) >= dayMs { hasLongDuration = true }
+            }
+            if hasLongDuration {
+                for step in 1...8 {
+                    dates.append(now.addingTimeInterval(Double(step) * 900))
+                }
+            }
             dates += [Date(timeIntervalSince1970: data.expiresAt / 1000)]
         }
         let entries = Array(Set(dates.filter { $0 >= now })).sorted().map { date in
@@ -66,6 +85,13 @@ struct TaskWidgetView: View {
     private var ink: Color { colorScheme == .dark ? Color(red: 0.95, green: 0.96, blue: 0.99) : Color(red: 0.09, green: 0.13, blue: 0.24) }
     private var canvas: Color { colorScheme == .dark ? Color(red: 0.11, green: 0.14, blue: 0.23) : .white }
     private var arabic: Bool { Locale.current.languageCode == "ar" }
+    private func longDurationText(diffMs: Double, countingDown: Bool) -> String {
+        let totalMinutes = max(0, Int(countingDown ? ceil(diffMs / 60_000.0) : floor(diffMs / 60_000.0)))
+        let days = totalMinutes / 1440
+        let hours = (totalMinutes % 1440) / 60
+        let minutes = totalMinutes % 60
+        return arabic ? "\(days) يوم \(hours) س \(minutes) د" : "\(days)d \(hours)h \(minutes)m"
+    }
     private func url(_ task: TaskItem? = nil) -> URL {
         var parts = URLComponents()
         parts.scheme = "shiftly"
@@ -102,11 +128,16 @@ struct TaskWidgetView: View {
                             let running = due <= now && end > now
                             let overdue = end <= now
                             let target = running ? end : due
+                            let diffMs = abs(target - now)
                             HStack(spacing: 5) {
                                 Text(overdue ? (arabic ? "متأخرة" : "Overdue") :
                                      running ? (arabic ? "باقي للنهاية" : "Ends in") :
                                      (arabic ? "باقي للموعد" : "Due in"))
-                                Text(Date(timeIntervalSince1970: target / 1000), style: .timer)
+                                if diffMs >= 86_400_000 {
+                                    Text(longDurationText(diffMs: diffMs, countingDown: target > now))
+                                } else {
+                                    Text(Date(timeIntervalSince1970: target / 1000), style: .timer)
+                                }
                             }.font(.caption2).foregroundColor(overdue ? .orange : accent)
                         }
                     }

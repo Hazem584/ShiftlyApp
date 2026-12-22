@@ -14,6 +14,7 @@ import android.widget.RemoteViews
 import org.json.JSONObject
 import java.text.DateFormat
 import java.util.Date
+import kotlin.math.abs
 
 class TaskWidgetProvider : AppWidgetProvider() {
     override fun onReceive(context: Context, intent: Intent) {
@@ -84,6 +85,8 @@ class TaskWidgetProvider : AppWidgetProvider() {
             val names = arrayOf(R.id.task_title_0, R.id.task_title_1, R.id.task_title_2)
             val times = arrayOf(R.id.task_time_0, R.id.task_time_1, R.id.task_time_2)
             val clocks = arrayOf(R.id.task_clock_0, R.id.task_clock_1, R.id.task_clock_2)
+            val durations = arrayOf(R.id.task_duration_0, R.id.task_duration_1, R.id.task_duration_2)
+            val dayMs = 86_400_000L
             var nextUpdate = if (valid) data!!.optLong("expiresAt") else Long.MAX_VALUE
             for (i in 0..2) {
                 val task = if (i < visibleRows) tasks?.optJSONObject(i) else null
@@ -99,12 +102,29 @@ class TaskWidgetProvider : AppWidgetProvider() {
                     if (boundary > now) nextUpdate = minOf(nextUpdate, boundary)
                 }
                 val target = if (due <= now && ends > now) ends else due
+                val diffMs = abs(target - now)
                 views.setTextViewText(names[i], task.optString("title"))
                 views.setTextViewText(times[i], context.getString(
                     if (due > now) R.string.widget_due_in else if (ends > now) R.string.widget_ends_in else R.string.widget_overdue))
-                // A system Chronometer keeps ticking without waking Dart or polling the server.
-                views.setChronometer(clocks[i], SystemClock.elapsedRealtime() + target - now, null, true)
-                views.setChronometerCountDown(clocks[i], target > now)
+                if (diffMs >= dayMs) {
+                    views.setChronometer(clocks[i], SystemClock.elapsedRealtime(), null, false)
+                    views.setViewVisibility(clocks[i], View.GONE)
+                    val totalMinutes = if (target > now) (diffMs + 59_999L) / 60_000L else diffMs / 60_000L
+                    val days = totalMinutes / 1440L
+                    val hours = (totalMinutes % 1440L) / 60L
+                    val minutes = totalMinutes % 60L
+                    views.setTextViewText(durations[i], context.getString(R.string.widget_days_hours_minutes, days, hours, minutes))
+                    views.setViewVisibility(durations[i], View.VISIBLE)
+                    nextUpdate = minOf(nextUpdate, ((now / 60_000L) + 1L) * 60_000L)
+                    if (target > now && target - dayMs > now) nextUpdate = minOf(nextUpdate, target - dayMs)
+                } else {
+                    views.setViewVisibility(durations[i], View.GONE)
+                    views.setViewVisibility(clocks[i], View.VISIBLE)
+                    // A system Chronometer keeps ticking without waking Dart or polling the server.
+                    views.setChronometer(clocks[i], SystemClock.elapsedRealtime() + target - now, null, true)
+                    views.setChronometerCountDown(clocks[i], target > now)
+                    if (target <= now) nextUpdate = minOf(nextUpdate, target + dayMs)
+                }
                 views.setOnClickPendingIntent(rows[i], open(context, owner, task.optString("id")))
             }
             views.setViewVisibility(R.id.widget_empty, if (valid && (tasks == null || tasks.length() == 0)) View.VISIBLE else View.GONE)
