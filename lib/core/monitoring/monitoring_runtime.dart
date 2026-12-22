@@ -4,7 +4,6 @@ import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:package_info_plus/package_info_plus.dart';
-import 'package:shiftly/core/app_icons/app_icon_sync.dart';
 import 'package:shiftly/core/monitoring/app_monitor.dart';
 import 'package:shiftly/core/monitoring/release_update_controller.dart';
 import 'package:shiftly/features/auth/domain/repositories/authentication_service.dart';
@@ -16,7 +15,6 @@ class MonitoringRuntime with WidgetsBindingObserver {
     Dio? releaseClient,
     Future<bool> Function(Uri)? openRelease,
   }) : _api = api,
-       _icons = AppIconSync(_publicClient(api)),
        updates = ReleaseUpdateController(
          releaseClient ?? _publicClient(api),
          openRelease,
@@ -24,7 +22,6 @@ class MonitoringRuntime with WidgetsBindingObserver {
 
   final Dio _api;
   final AuthenticationService authentication;
-  final AppIconSync _icons;
   final ReleaseUpdateController updates;
   AppMonitor? _monitor;
   PackageInfo? _info;
@@ -41,7 +38,6 @@ class MonitoringRuntime with WidgetsBindingObserver {
 
   void start() {
     WidgetsBinding.instance.addObserver(this);
-    _icons.start();
     _timer = Timer.periodic(const Duration(minutes: 15), (_) {
       if (WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed) {
         unawaited(checkRelease());
@@ -85,7 +81,6 @@ class MonitoringRuntime with WidgetsBindingObserver {
     WidgetsBinding.instance.removeObserver(this);
     _timer?.cancel();
     _monitor?.dispose();
-    _icons.dispose();
     unawaited(updates.close());
   }
 }

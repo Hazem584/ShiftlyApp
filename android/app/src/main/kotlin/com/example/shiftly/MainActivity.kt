@@ -38,7 +38,6 @@ class MainActivity : FlutterFragmentActivity() {
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         taskWidget.register(flutterEngine.dartExecutor.binaryMessenger)
-        LauncherIcons(this).register(flutterEngine.dartExecutor.binaryMessenger)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             getSystemService(NotificationManager::class.java).createNotificationChannel(
                 NotificationChannel("shiftly_updates", "Shiftly updates", NotificationManager.IMPORTANCE_HIGH)

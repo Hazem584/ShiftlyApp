@@ -64,7 +64,7 @@ Architecture tests enforce independent domain code, small UI files, and producti
 
 ## Release integrations
 
-Push notifications need Firebase configuration and signing. Alternate icons are prepared with `node scripts/prepare-app-icons.mjs --defines config/prod.json` before building. Uploaded images become selectable on devices after a release bundles them.
+Push notifications need Firebase configuration and signing.
 
 For iOS task widgets, configure the Runner and TaskWidget App Group entitlements in Xcode. The current shared group is `group.com.example.shiftly`. Keep the group and bundle identifiers aligned when changing signing settings.
 
