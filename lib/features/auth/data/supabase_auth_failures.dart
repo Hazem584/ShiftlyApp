@@ -39,6 +39,34 @@ Failure mapSupabaseAuthFailure(AuthException error) {
       kind: FailureKind.validation,
     );
   }
+  if (error.code == 'same_password' ||
+      norm.contains('different from the old password') ||
+      norm.contains('same as the old password')) {
+    return const Failure(
+      message: 'New password must be different from your current password.',
+      kind: FailureKind.validation,
+    );
+  }
+  if (error.code == 'otp_expired' ||
+      error.code == 'invalid_grant' ||
+      error.code == 'flow_state_not_found' ||
+      error.code == 'flow_state_expired' ||
+      norm.contains('code verifier') ||
+      norm.contains('otp_expired') ||
+      norm.contains('invalid_grant') ||
+      norm.contains('flow_state_not_found') ||
+      norm.contains('flow_state_expired') ||
+      norm.contains('expired') ||
+      (norm.contains('invalid') &&
+          (norm.contains('link') ||
+              norm.contains('token') ||
+              norm.contains('code') ||
+              norm.contains('otp')))) {
+    return const Failure(
+      message: 'This reset link is invalid or has expired. Request a new one.',
+      kind: FailureKind.authentication,
+    );
+  }
   return const Failure(
     message: 'Authentication failed. Please try again.',
     kind: FailureKind.authentication,

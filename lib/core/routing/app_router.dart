@@ -25,9 +25,10 @@ GoRouter createAppRouter({
         : (context, state) {
             final status = sessionCoordinator.state.status;
             routeIntent.remember(state.uri, status);
-            if (SessionRouteIntent.isCustomSchemeJoin(state.uri)) {
-              final joinTarget = routeIntent.takeFor(status);
-              if (joinTarget != null) return joinTarget;
+            if (SessionRouteIntent.isCustomSchemeJoin(state.uri) ||
+                SessionRouteIntent.isCustomSchemeReset(state.uri)) {
+              final deepLinkTarget = routeIntent.takeFor(status);
+              if (deepLinkTarget != null) return deepLinkTarget;
             }
             final redirect = resolveAppRedirect(
               sessionCoordinator,

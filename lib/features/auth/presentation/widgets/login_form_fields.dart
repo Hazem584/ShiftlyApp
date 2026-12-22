@@ -1,14 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
 import 'package:shiftly/core/localization/app_localizations.dart';
-import 'package:shiftly/core/localization/language_selector.dart';
 import 'package:shiftly/core/session/session_state.dart';
 import 'package:shiftly/core/theme/app_palette.dart';
 import 'package:shiftly/core/theme/app_theme.dart';
-import 'package:shiftly/core/theme/theme_selector.dart';
 import 'package:shiftly/core/widgets/auth_brand_header.dart';
-import 'package:shiftly/core/widgets/auth_submit_button.dart';
-import 'package:shiftly/features/auth/presentation/widgets/auth_legal_notice.dart';
+import 'package:shiftly/features/auth/presentation/widgets/login_form_actions.dart';
 
 export 'package:shiftly/features/auth/presentation/widgets/login_session_expired.dart';
 
@@ -52,8 +48,10 @@ List<Widget> buildLoginFormChildren(
       labelText: context.tr('Email'),
       hintText: context.tr('you@company.com'),
     ),
-    validator: (v) => RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(v?.trim() ?? '')
-        ? null : context.tr('Enter a valid email address'),
+    validator: (v) =>
+        RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(v?.trim() ?? '')
+        ? null
+        : context.tr('Enter a valid email address'),
   ),
   const SizedBox(height: AppSpacing.m),
   TextFormField(
@@ -69,26 +67,20 @@ List<Widget> buildLoginFormChildren(
       labelText: context.tr('Password'),
       suffixIcon: IconButton(
         onPressed: loading ? null : onTogglePassword,
-        icon: Icon(obscurePassword ? Icons.visibility_outlined : Icons.visibility_off_outlined),
+        icon: Icon(
+          obscurePassword
+              ? Icons.visibility_outlined
+              : Icons.visibility_off_outlined,
+        ),
       ),
     ),
-    validator: (v) => v == null || v.isEmpty ? context.tr('Password is required') : null,
+    validator: (v) =>
+        v == null || v.isEmpty ? context.tr('Password is required') : null,
   ),
-  const SizedBox(height: 32),
-  AuthSubmitButton(
-    buttonKey: const Key('login-submit'),
-    label: 'Sign in',
+  ...buildLoginFormActions(
+    context,
     loading: loading,
+    email: emailController.text,
     onSubmit: onSubmit,
   ),
-  const SizedBox(height: AppSpacing.s),
-  TextButton(
-    key: const Key('login-create-account'),
-    onPressed: loading ? null : () => context.go('/register'),
-    child: Text(context.tr('Don\u2019t have an account? Create account')),
-  ),
-  const SizedBox(height: AppSpacing.m),
-  const AuthLegalNotice(),
-  const SizedBox(height: 20),
-  const Row(mainAxisAlignment: MainAxisAlignment.center, children: [LanguageSelector(), ThemeSelector()]),
 ];

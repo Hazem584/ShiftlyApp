@@ -4,6 +4,12 @@ import 'package:shiftly/core/session/session_coordinator.dart';
 import 'package:shiftly/core/session/session_state.dart';
 import 'package:shiftly/features/onboarding/presentation/cubit/onboarding_cubit.dart';
 
+bool _isPublicAuth(String location) =>
+    location == '/login' ||
+    location == '/register' ||
+    location == '/forgot-password' ||
+    location == '/reset-password';
+
 String? resolveAppRedirect(
   SessionCoordinator coordinator,
   GoRouterState route,
@@ -20,8 +26,7 @@ String? resolveAppRedirect(
           ? null
           : onboarding,
     ),
-    SessionStatus.sessionExpired =>
-      location == '/login' || location == '/register' ? null : '/login',
+    SessionStatus.sessionExpired => _isPublicAuth(location) ? null : '/login',
     SessionStatus.authenticating => location == '/login' ? null : '/login',
     SessionStatus.registering => location == '/register' ? null : '/register',
     SessionStatus.emailVerificationRequired =>
@@ -31,17 +36,13 @@ String? resolveAppRedirect(
           ? null
           : '/profile-setup',
     SessionStatus.workspaceSelectionRequired =>
-      location == '/workspaces' ||
-              location == '/join' ||
-              location == '/devices'
+      location == '/workspaces' || location == '/join' || location == '/devices'
           ? null
           : '/workspaces',
     SessionStatus.offlineWithSession =>
       location == '/offline' ? null : '/offline',
     SessionStatus.failure =>
-      location == '/login' ||
-              location == '/register' ||
-              location == '/session-error'
+      _isPublicAuth(location) || location == '/session-error'
           ? null
           : '/session-error',
     SessionStatus.authenticatedManager => _managerRedirect(location),
@@ -54,6 +55,7 @@ String? resolveAppRedirect(
               location == '/team-work' ||
               location == '/workspaces' ||
               location == '/join' ||
+              location == '/reset-password' ||
               location == '/employee' ||
               location.startsWith('/employee/chat/')
           ? null
@@ -68,6 +70,7 @@ String? _managerRedirect(String location) {
     '/onboarding',
     '/login',
     '/register',
+    '/forgot-password',
     '/verify-email',
     '/profile-setup',
     '/offline',
@@ -78,11 +81,12 @@ String? _managerRedirect(String location) {
 }
 
 String? _signedOutRedirect(String location, OnboardingCubit? onboarding) {
+  if (location == '/reset-password') return null;
   if (onboarding != null &&
       !onboarding.bypassed &&
       !onboarding.state.completed) {
     final target = onboarding.state.loading ? '/session' : '/onboarding';
     return location == target ? null : target;
   }
-  return location == '/login' || location == '/register' ? null : '/login';
+  return _isPublicAuth(location) ? null : '/login';
 }

@@ -4,7 +4,7 @@ import 'package:shiftly/core/routing/pending_join_code_store.dart';
 import 'package:shiftly/core/routing/session_route_rules.dart';
 import 'package:shiftly/core/session/session_state.dart';
 
-/// Holds a browser entry URL or custom-scheme join link across redirects.
+/// Holds a browser entry URL or custom-scheme deep link across redirects.
 class SessionRouteIntent {
   Uri? _destination;
   static const _public = {
@@ -13,6 +13,7 @@ class SessionRouteIntent {
     '/onboarding',
     '/login',
     '/register',
+    '/forgot-password',
     '/verify-email',
     '/profile-setup',
     '/offline',
@@ -29,17 +30,26 @@ class SessionRouteIntent {
     SessionStatus.profileSetupRequired,
   };
 
-  static bool isCustomSchemeJoin(Uri uri) =>
-      uri.scheme == 'shiftly' && uri.host == 'join';
+  static bool isCustomSchemeJoin(Uri uri) => isCustomSchemeJoinUri(uri);
+  static bool isCustomSchemeReset(Uri uri) => isCustomSchemeResetUri(uri);
 
   void remember(Uri uri, SessionStatus status) {
-    final normalizedJoin = _normalizeJoinUri(uri);
+    final normalizedReset = normalizeResetRouteUri(uri);
+    if (normalizedReset != null) {
+      if (status == SessionStatus.initializing ||
+          status == SessionStatus.loadingCurrentUser ||
+          isCustomSchemeResetUri(uri)) {
+        _destination = normalizedReset;
+      }
+      return;
+    }
+    final normalizedJoin = normalizeJoinRouteUri(uri);
     if (normalizedJoin != null) {
       final invite = normalizedJoin.queryParameters['invite'];
       if (invite != null && invite.isNotEmpty) {
         unawaited(PendingJoinCodeStore.save(invite));
       }
-      if (_preWorkspace.contains(status) || isCustomSchemeJoin(uri)) {
+      if (_preWorkspace.contains(status) || isCustomSchemeJoinUri(uri)) {
         _destination = normalizedJoin;
       }
       return;
@@ -55,19 +65,16 @@ class SessionRouteIntent {
     }
   }
 
-  Uri? _normalizeJoinUri(Uri uri) {
-    if (uri.path != '/join' && !isCustomSchemeJoin(uri)) return null;
-    final raw = uri.queryParameters['invite'] ?? uri.queryParameters['code'];
-    final trimmed = raw?.trim().toUpperCase();
-    return Uri(
-      path: '/join',
-      queryParameters: trimmed != null && trimmed.isNotEmpty
-          ? <String, String>{'invite': trimmed}
-          : null,
-    );
-  }
-
   String? takeFor(SessionStatus status) {
+    if (_destination?.path == '/reset-password') {
+      if (status == SessionStatus.initializing ||
+          status == SessionStatus.loadingCurrentUser) {
+        return null;
+      }
+      final destination = _destination;
+      _destination = null;
+      return destination?.toString();
+    }
     if (status == SessionStatus.workspaceSelectionRequired) {
       if (_destination?.path != '/join') return null;
       final destination = _destination;

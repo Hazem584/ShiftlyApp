@@ -1,1 +1,7 @@
-enum AuthenticationEventType { signedIn, signedOut, tokenRefreshed, other }
+enum AuthenticationEventType {
+  signedIn,
+  signedOut,
+  tokenRefreshed,
+  passwordRecovery,
+  other,
+}

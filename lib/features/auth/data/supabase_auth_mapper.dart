@@ -17,6 +17,13 @@ class SupabaseAuthMapper {
               'https://shiftlyapp-ecru.vercel.app/email-confirmed.html',
         );
 
+  static String get passwordResetRedirect => kIsWeb
+      ? '${Uri.base.origin}/reset-password'
+      : const String.fromEnvironment(
+          'AUTH_RESET_REDIRECT_URL',
+          defaultValue: 'shiftly://reset-password',
+        );
+
   static AuthSession? mapSession(Session? session) =>
       session == null ? null : AuthSession(accessToken: session.accessToken);
 
@@ -25,6 +32,8 @@ class SupabaseAuthMapper {
       AuthChangeEvent.signedIn => AuthenticationEventType.signedIn,
       AuthChangeEvent.signedOut => AuthenticationEventType.signedOut,
       AuthChangeEvent.tokenRefreshed => AuthenticationEventType.tokenRefreshed,
+      AuthChangeEvent.passwordRecovery =>
+        AuthenticationEventType.passwordRecovery,
       _ => AuthenticationEventType.other,
     },
   );

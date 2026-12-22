@@ -15,8 +15,10 @@ import 'package:shiftly/core/theme/preferences_theme_store.dart';
 import 'package:shiftly/core/theme/theme_preference_store.dart';
 import 'package:shiftly/features/auth/data/authentication_api_repository.dart';
 import 'package:shiftly/features/auth/data/supabase_authentication_service.dart';
+import 'package:shiftly/features/auth/data/supabase_password_recovery_service.dart';
 import 'package:shiftly/features/auth/domain/repositories/authentication_repository.dart';
 import 'package:shiftly/features/auth/domain/repositories/authentication_service.dart';
+import 'package:shiftly/features/auth/domain/repositories/password_recovery_service.dart';
 import 'package:shiftly/features/chat/data/cache/chat_cache_database.dart';
 import 'package:shiftly/features/onboarding/data/preferences_onboarding_storage.dart';
 import 'package:shiftly/features/onboarding/domain/repositories/onboarding_storage.dart';
@@ -54,6 +56,13 @@ void registerCoreProductionDependencies(
     )
     ..registerLazySingleton<AuthenticationService>(
       () => SupabaseAuthenticationService(t<SupabaseClient>().auth),
+    )
+    ..registerLazySingleton<PasswordRecoveryService>(
+      () => SupabasePasswordRecoveryService(
+        t<SupabaseClient>().auth,
+        t<AppConfig>(),
+        clearSession: () => t<SessionCoordinator>().signOut(),
+      ),
     )
     ..registerLazySingleton<ApiClient>(
       () => ApiClient(
