@@ -5,11 +5,7 @@ import '../../domain/salary_expense_category.dart';
 import 'salary_expense_category_icon.dart';
 
 class SalaryExpenseCategoryChips extends StatelessWidget {
-  const SalaryExpenseCategoryChips({
-    required this.selected,
-    required this.onSelected,
-    super.key,
-  });
+  const SalaryExpenseCategoryChips({required this.selected, required this.onSelected, super.key});
 
   final SalaryExpenseCategory? selected;
   final ValueChanged<SalaryExpenseCategory?> onSelected;

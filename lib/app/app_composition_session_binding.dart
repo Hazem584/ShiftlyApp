@@ -5,6 +5,7 @@ import 'package:shiftly/app/session_scope_factories.dart';
 import 'package:shiftly/core/session/feature_scope.dart';
 import 'package:shiftly/core/session/session_state.dart';
 import 'package:shiftly/features/auth/domain/entities/current_user.dart';
+import 'package:shiftly/features/salary_expenses/presentation/budget_alerts.dart';
 
 void bindInitialOrCoordinatorSession(AppCompositionState c) {
   final coordinator = c.sessionCoordinator;
@@ -35,18 +36,12 @@ void bindInitialOrCoordinatorSession(AppCompositionState c) {
         await push.revoke();
       }
     };
-    c.sessionSubscription = coordinator.stream.listen(
-      c.featureCoordinator.bind,
-    );
+    c.sessionSubscription = coordinator.stream.listen(c.featureCoordinator.bind);
     c.featureCoordinator.bind(coordinator.state);
   }
 }
 
-void applyCompositionSession(
-  AppCompositionState c,
-  SessionState state,
-  int generation,
-) {
+void applyCompositionSession(AppCompositionState c, SessionState state, int generation) {
   c.readSyncCubit.bind(state);
   c.profileCubit.bindSession(profileScopeForSession(state));
   c.employeesCubit.bindSession(employeeScopeForSession(state), eager: false);
@@ -65,6 +60,7 @@ void applyCompositionSession(
   c.pushNotifications?.bindSession(featureScope);
   if (state.status == SessionStatus.unauthenticated ||
       state.status == SessionStatus.sessionExpired) {
+    unawaited(clearBudgetAlerts());
     c.pushNotifications?.signedOut();
   }
   c.dashboardCubit.bindSession(featureScope);

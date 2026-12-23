@@ -38,6 +38,21 @@ class MainActivity : FlutterFragmentActivity() {
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         taskWidget.register(flutterEngine.dartExecutor.binaryMessenger)
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "shiftly/budget_privacy")
+            .setMethodCallHandler { call, result ->
+                if (call.method != "protect") {
+                    result.notImplemented()
+                    return@setMethodCallHandler
+                }
+                val protect = call.arguments == true
+                if (Build.VERSION.SDK_INT >= 33) {
+                    setRecentsScreenshotEnabled(!protect)
+                } else {
+                    val flag = android.view.WindowManager.LayoutParams.FLAG_SECURE
+                    if (protect) window.addFlags(flag) else window.clearFlags(flag)
+                }
+                result.success(null)
+            }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             getSystemService(NotificationManager::class.java).createNotificationChannel(
                 NotificationChannel("shiftly_updates", "Shiftly updates", NotificationManager.IMPORTANCE_HIGH)

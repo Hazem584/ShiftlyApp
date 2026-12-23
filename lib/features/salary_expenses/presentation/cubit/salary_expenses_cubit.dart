@@ -1,10 +1,13 @@
+import '../../domain/budget_info.dart';
 import '../../domain/salary_expense.dart';
 import '../../domain/salary_expense_category.dart';
+import 'budget_copy.dart';
+import 'budget_filter.dart';
 import 'salary_expenses_cubit_base.dart';
 
 export 'salary_expenses_state.dart';
 
-class SalaryExpensesCubit extends SalaryExpensesCubitBase {
+class SalaryExpensesCubit extends SalaryExpensesCubitBase with BudgetCopy {
   SalaryExpensesCubit({
     required super.repository,
     required super.workspaceId,
@@ -13,90 +16,67 @@ class SalaryExpensesCubit extends SalaryExpensesCubitBase {
     required super.netPayable,
     required super.currency,
   });
-
-  Future<void> load() => mutate(() async {
-    emit(state.copyWith(loading: true));
-    final b = await repository.list(workspaceId, state.year, state.month);
-    if (!isClosed) {
-      emit(state.copyWith(items: b.items, loading: false, busy: false));
-    }
-  });
-
-  Future<void> changeMonth(int delta) async {
-    final dt = DateTime(state.year, state.month + delta, 1);
-    emit(state.copyWith(year: dt.year, month: dt.month, clearCategory: true));
-    await load();
-  }
-
-  void setCategoryFilter(SalaryExpenseCategory? c) => emit(
-    c == null
-        ? state.copyWith(clearCategory: true)
-        : state.copyWith(categoryFilter: c),
-  );
-
-  Future<void> add({
+  void filter(BudgetFilter f) => emit(state.copyWith(filter: f));
+  void setCategoryFilter(SalaryExpenseCategory? c) => filter(state.filter.withCategory(c));
+  void hide() => emit(state.copyWith(hidden: !state.hidden));
+  Future<bool> add({
     required String title,
     required double amount,
     required SalaryExpenseCategory category,
     String? note,
     bool isPaid = false,
-  }) => mutate(() async {
-    final c = await repository.create(
-      workspaceId: workspaceId,
-      year: state.year,
-      month: state.month,
-      title: title,
-      amount: amount,
-      category: category,
-      note: note,
-      isPaid: isPaid,
-    );
-    emit(state.copyWith(items: [c, ...state.items], busy: false));
-  });
-
-  Future<void> edit(
+    Json extra = const {},
+  }) => mutate(
+    () async {
+      final c = await repository.create(
+        workspaceId: workspaceId,
+        year: state.year,
+        month: state.month,
+        title: title,
+        amount: amount,
+        category: category,
+        note: note,
+        isPaid: isPaid,
+        extra: extra,
+      );
+      if (!isClosed) emit(state.copyWith(items: [c, ...state.items], filter: const BudgetFilter()));
+    },
+    sync:
+        extra['dueOn'] != null ||
+        extra['frequency'] != null ||
+        extra['goalId'] != null ||
+        extra['customCategory'] != null,
+  );
+  Future<bool> edit(
     String id, {
     String? title,
     double? amount,
     SalaryExpenseCategory? category,
     String? note,
     bool? isPaid,
-  }) => mutate(() async {
-    final u = await repository.update(
-      id,
-      title: title,
-      amount: amount,
-      category: category,
-      note: note,
-      isPaid: isPaid,
-    );
-    final next = [for (final i in state.items) i.id == id ? u : i];
-    emit(state.copyWith(items: next, busy: false));
-  });
-
-  Future<void> togglePaid(SalaryExpense e) => edit(e.id, isPaid: !e.isPaid);
-
-  Future<void> remove(String id) => mutate(() async {
-    await repository.remove(id);
-    final next = state.items.where((i) => i.id != id).toList();
-    emit(state.copyWith(items: next, busy: false));
-  });
-
-  Future<void> copyPreviousMonth() => mutate(() async {
-    final copied = await repository.copyPrevious(
-      workspaceId,
-      state.year,
-      state.month,
-    );
-    final msg = copied.isEmpty
-        ? 'No expenses in previous month'
-        : 'Copied previous month expenses';
-    emit(
-      state.copyWith(
-        items: [...copied, ...state.items],
-        busy: false,
-        notice: msg,
-      ),
-    );
-  });
+    Json extra = const {},
+  }) => mutate(
+    () async {
+      final u = await repository.update(
+        id,
+        title: title,
+        amount: amount,
+        category: category,
+        note: note,
+        isPaid: isPaid,
+        extra: extra,
+      );
+      if (!isClosed) emit(state.copyWith(items: [for (final i in state.items) i.id == id ? u : i]));
+    },
+    sync:
+        extra.isNotEmpty ||
+        state.items.any(
+          (e) => e.id == id && (e.dueOn != null || e.goalId != null || e.seriesId != null),
+        ),
+  );
+  Future<bool> togglePaid(SalaryExpense e) => edit(e.id, isPaid: !e.isPaid);
+  Future<bool> remove(String id) => mutate(() => repository.remove(id), sync: true);
+  Future<bool> stop(String id) => mutate(() => repository.stop(id), sync: true);
+  Future<bool> goal(Json? data, String? id) =>
+      mutate(() => repository.goal(workspaceId, data, id), sync: true);
 }

@@ -11,9 +11,8 @@ enum SalaryExpenseCategory {
   final String apiValue;
   final String label;
 
-  static SalaryExpenseCategory fromApi(String? value) =>
-      SalaryExpenseCategory.values.firstWhere(
-        (c) => c.apiValue == value,
-        orElse: () => SalaryExpenseCategory.other,
-      );
+  static SalaryExpenseCategory fromApi(String? value) => SalaryExpenseCategory.values.firstWhere(
+    (c) => c.apiValue == value,
+    orElse: () => SalaryExpenseCategory.other,
+  );
 }

@@ -11,6 +11,15 @@ class SalaryExpense {
     required this.category,
     this.note,
     this.isPaid = false,
+    this.spentOn,
+    this.dueOn,
+    this.customCategory,
+    this.seriesId,
+    this.position,
+    this.occurrences,
+    this.frequency,
+    this.goalId,
+    this.copiedFrom,
   });
 
   final String id;
@@ -22,6 +31,9 @@ class SalaryExpense {
   final SalaryExpenseCategory category;
   final String? note;
   final bool isPaid;
+  final DateTime? spentOn, dueOn;
+  final String? customCategory, seriesId, frequency, goalId, copiedFrom;
+  final int? position, occurrences;
 
   factory SalaryExpense.fromJson(Map<String, dynamic> json) => SalaryExpense(
     id: json['id']?.toString() ?? '',
@@ -33,6 +45,15 @@ class SalaryExpense {
     category: SalaryExpenseCategory.fromApi(json['category']?.toString()),
     note: json['note']?.toString(),
     isPaid: json['isPaid'] == true,
+    spentOn: DateTime.tryParse(json['spentOn']?.toString() ?? ''),
+    dueOn: DateTime.tryParse(json['dueOn']?.toString() ?? ''),
+    customCategory: json['customCategory'],
+    seriesId: json['seriesId'],
+    position: json['position'],
+    occurrences: json['occurrences'],
+    frequency: json['frequency'],
+    goalId: json['goalId'],
+    copiedFrom: json['copiedFrom'],
   );
 
   SalaryExpense copyWith({
@@ -51,5 +72,14 @@ class SalaryExpense {
     category: category ?? this.category,
     note: note ?? this.note,
     isPaid: isPaid ?? this.isPaid,
+    spentOn: spentOn,
+    dueOn: dueOn,
+    customCategory: customCategory,
+    seriesId: seriesId,
+    position: position,
+    occurrences: occurrences,
+    frequency: frequency,
+    goalId: goalId,
+    copiedFrom: copiedFrom,
   );
 }

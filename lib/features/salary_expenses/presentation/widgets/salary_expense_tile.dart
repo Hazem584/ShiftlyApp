@@ -8,6 +8,9 @@ class SalaryExpenseTile extends StatelessWidget {
     required this.expense,
     required this.currency,
     required this.busy,
+    required this.hidden,
+    required this.plan,
+    required this.onStop,
     required this.onTogglePaid,
     required this.onEdit,
     required this.onDelete,
@@ -16,7 +19,9 @@ class SalaryExpenseTile extends StatelessWidget {
 
   final SalaryExpense expense;
   final String currency;
-  final bool busy;
+  final bool busy, hidden;
+  final String plan;
+  final VoidCallback onStop;
   final VoidCallback onTogglePaid;
   final VoidCallback onEdit;
   final VoidCallback onDelete;
@@ -25,52 +30,52 @@ class SalaryExpenseTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final sub = [
-      context.tr(expense.category.label),
+      expense.customCategory ?? context.tr(expense.category.label),
+      if (expense.spentOn != null) expense.spentOn!.toIso8601String().split('T').first,
+      if (expense.dueOn != null)
+        '${context.tr("Due date")} ${expense.dueOn!.toIso8601String().split("T").first}',
+      if (expense.frequency != null)
+        '${context.tr(expense.frequency!)} ${expense.position}/${expense.occurrences}',
       context.tr(expense.isPaid ? 'Paid' : 'Planned'),
-      if (expense.note?.trim().isNotEmpty == true) expense.note!.trim(),
+      if (!hidden && expense.note?.trim().isNotEmpty == true) expense.note!.trim(),
     ].join(' • ');
     return Card(
       margin: EdgeInsets.zero,
       child: ListTile(
-        leading: Checkbox(
-          value: expense.isPaid,
-          onChanged: busy ? null : (_) => onTogglePaid(),
-        ),
-        title: Text(
-          expense.title,
-          style: TextStyle(
-            fontWeight: FontWeight.w600,
-            decoration: expense.isPaid ? TextDecoration.lineThrough : null,
-          ),
-        ),
-        subtitle: Text(sub, maxLines: 1, overflow: TextOverflow.ellipsis),
-        trailing: Row(
-          mainAxisSize: MainAxisSize.min,
+        leading: Checkbox(value: expense.isPaid, onChanged: busy ? null : (_) => onTogglePaid()),
+        title: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              '-${expense.amount.toStringAsFixed(2)} $currency',
+              expense.title,
+              style: TextStyle(
+                fontWeight: FontWeight.w600,
+                decoration: expense.isPaid ? TextDecoration.lineThrough : null,
+              ),
+            ),
+            Text(
+              hidden ? '••••' : '-${expense.amount.toStringAsFixed(2)} $currency',
               style: TextStyle(
                 fontWeight: FontWeight.w700,
                 color: expense.isPaid ? colors.onSurfaceVariant : colors.error,
               ),
             ),
-            PopupMenuButton<String>(
-              enabled: !busy,
-              onSelected: (value) {
-                if (value == 'edit') onEdit();
-                if (value == 'delete') onDelete();
-              },
-              itemBuilder: (_) => [
-                PopupMenuItem(
-                  value: 'edit',
-                  child: Text(context.tr('Edit expense')),
-                ),
-                PopupMenuItem(
-                  value: 'delete',
-                  child: Text(context.tr('Delete expense')),
-                ),
-              ],
-            ),
+          ],
+        ),
+        subtitle: Text([sub, if (!hidden && plan.isNotEmpty) plan].join('\n')),
+        trailing: PopupMenuButton<String>(
+          enabled: !busy,
+          onSelected: (value) {
+            if (value == 'stop') onStop();
+            if (value == 'edit') onEdit();
+            if (value == 'delete') onDelete();
+          },
+          itemBuilder: (_) => [
+            if (!hidden) PopupMenuItem(value: 'edit', child: Text(context.tr('Edit expense'))),
+            if (expense.seriesId != null)
+              PopupMenuItem(value: 'stop', child: Text(context.tr('Stop future payments'))),
+
+            PopupMenuItem(value: 'delete', child: Text(context.tr('Delete expense'))),
           ],
         ),
       ),

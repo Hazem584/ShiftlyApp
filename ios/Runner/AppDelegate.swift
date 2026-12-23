@@ -39,6 +39,18 @@ import flutter_local_notifications
       GeneratedPluginRegistrant.register(with: registry)
     }
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
+    let privacy = FlutterMethodChannel(
+      name: "shiftly/budget_privacy",
+      binaryMessenger: engineBridge.applicationRegistrar.messenger()
+    )
+    privacy.setMethodCallHandler { call, result in
+      guard call.method == "protect" else {
+        result(FlutterMethodNotImplemented)
+        return
+      }
+      SceneDelegate.protectBudget = (call.arguments as? Bool) == true
+      result(nil)
+    }
     let channel = FlutterMethodChannel(
       name: "shiftly/chat_gallery",
       binaryMessenger: engineBridge.applicationRegistrar.messenger()

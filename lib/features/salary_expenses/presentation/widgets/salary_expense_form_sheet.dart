@@ -1,31 +1,26 @@
 import 'package:flutter/material.dart';
 
 import '../../domain/salary_expense.dart';
-import '../../domain/salary_expense_category.dart';
+import '../cubit/salary_expenses_cubit.dart';
 import 'salary_expense_form_sheet_state.dart';
 
-typedef SalaryExpenseFormResult = ({
-  String title,
-  double amount,
-  SalaryExpenseCategory category,
-  String? note,
-  bool isPaid,
-});
-
-Future<SalaryExpenseFormResult?> showSalaryExpenseFormSheet(
-  BuildContext context, {
+Future<void> showSalaryExpenseFormSheet(
+  BuildContext context,
+  SalaryExpensesCubit cubit, {
   SalaryExpense? initial,
-}) => showModalBottomSheet<SalaryExpenseFormResult>(
+}) => showModalBottomSheet<void>(
   context: context,
   isScrollControlled: true,
   showDragHandle: true,
-  builder: (_) => SalaryExpenseFormSheet(initial: initial),
+  isDismissible: false,
+  enableDrag: false,
+  builder: (_) => SalaryExpenseFormSheet(cubit, initial: initial),
 );
 
 class SalaryExpenseFormSheet extends StatefulWidget {
-  const SalaryExpenseFormSheet({this.initial, super.key});
+  const SalaryExpenseFormSheet(this.cubit, {this.initial, super.key});
   final SalaryExpense? initial;
-
+  final SalaryExpensesCubit cubit;
   @override
   State<SalaryExpenseFormSheet> createState() => SalaryExpenseFormSheetState();
 }

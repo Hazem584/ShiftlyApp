@@ -2,9 +2,11 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shiftly/core/error/api_error_parser.dart';
 
 import '../../domain/salary_expenses_repository.dart';
+import 'budget_filter.dart';
+import 'budget_mutation.dart';
 import 'salary_expenses_state.dart';
 
-abstract class SalaryExpensesCubitBase extends Cubit<SalaryExpensesState> {
+abstract class SalaryExpensesCubitBase extends Cubit<SalaryExpensesState> with BudgetMutation {
   SalaryExpensesCubitBase({
     required this.repository,
     required this.workspaceId,
@@ -13,27 +15,58 @@ abstract class SalaryExpensesCubitBase extends Cubit<SalaryExpensesState> {
     required double netPayable,
     required String currency,
   }) : super(
-         SalaryExpensesState(
-           year: year,
-           month: month,
-           netPayable: netPayable,
-           currency: currency,
-         ),
+         SalaryExpensesState(year: year, month: month, netPayable: netPayable, currency: currency),
        );
-
+  @override
   final SalaryExpensesRepository repository;
+  @override
   final String workspaceId;
+  Future<void> load() => fetch(state.year, state.month);
+  Future<void> changeMonth(int delta) {
+    final dt = DateTime(state.year, state.month + delta);
+    return fetch(dt.year, dt.month);
+  }
 
-  Future<void> mutate(Future<void> Function() action) async {
-    emit(state.copyWith(busy: true, clearError: true, clearNotice: true));
+  Future<void> fetch(int y, int m) async {
+    if (isClosed || state.busy || y < 2020 || y > 2100) return;
+    emit(
+      SalaryExpensesState(
+        year: y,
+        month: m,
+        netPayable: 0,
+        currency: state.currency,
+        busy: true,
+        hidden: state.hidden,
+        filter: state.year == y && state.month == m ? state.filter : const BudgetFilter(),
+      ),
+    );
     try {
-      await action();
-    } catch (e) {
+      final (b, s, i) = await (
+        repository.list(workspaceId, y, m),
+        repository.salary(workspaceId, y, m),
+        repository.overview(workspaceId, y, m),
+      ).wait;
       if (!isClosed) {
         emit(
-          state.copyWith(busy: false, error: ApiErrorParser.parse(e).message),
+          state.copyWith(
+            items: b.items,
+            salary: s,
+            info: i,
+            loading: false,
+            busy: false,
+            ready: true,
+          ),
         );
       }
+    } catch (e) {
+      failure(e);
+    }
+  }
+
+  @override
+  void failure(Object e) {
+    if (!isClosed) {
+      emit(state.copyWith(loading: false, busy: false, error: ApiErrorParser.parse(e).message));
     }
   }
 }

@@ -17,9 +17,7 @@ Widget buildSalaryBudgetTotalsRow(
             Text(context.tr('Net payable'), style: theme.textTheme.labelSmall),
             Text(
               netPayableText,
-              style: theme.textTheme.titleSmall?.copyWith(
-                fontWeight: FontWeight.w700,
-              ),
+              style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
             ),
           ],
         ),
@@ -28,10 +26,7 @@ Widget buildSalaryBudgetTotalsRow(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
-            Text(
-              context.tr('Total expenses'),
-              style: theme.textTheme.labelSmall,
-            ),
+            Text(context.tr('Total expenses'), style: theme.textTheme.labelSmall),
             Text(
               '-$totalExpensesText',
               style: theme.textTheme.titleSmall?.copyWith(

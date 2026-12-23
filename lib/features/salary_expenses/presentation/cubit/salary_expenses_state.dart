@@ -1,5 +1,8 @@
+import '../../domain/budget_info.dart';
+import '../../domain/budget_math.dart';
 import '../../domain/salary_expense.dart';
 import '../../domain/salary_expense_category.dart';
+import 'budget_filter.dart';
 
 class SalaryExpensesState {
   const SalaryExpensesState({
@@ -7,64 +10,62 @@ class SalaryExpensesState {
     required this.month,
     required this.netPayable,
     required this.currency,
+    this.closed = false,
+    this.info = const BudgetInfo(),
     this.items = const [],
-    this.categoryFilter,
+    this.filter = const BudgetFilter(),
     this.loading = true,
     this.busy = false,
     this.error,
     this.notice,
+    this.ready = false,
+    this.hidden = false,
   });
-
-  final int year;
-  final int month;
+  final int year, month;
   final double netPayable;
   final String currency;
   final List<SalaryExpense> items;
-  final SalaryExpenseCategory? categoryFilter;
-  final bool loading;
-  final bool busy;
-  final String? error;
-  final String? notice;
-
-  double get totalExpenses => items.fold(0.0, (sum, e) => sum + e.amount);
-  double get paidExpenses =>
-      items.where((e) => e.isPaid).fold(0.0, (sum, e) => sum + e.amount);
-  double get plannedExpenses => totalExpenses - paidExpenses;
-  double get remaining => netPayable - totalExpenses;
-  double get spentRatio => netPayable <= 0
-      ? (totalExpenses > 0 ? 1.0 : 0.0)
-      : (totalExpenses / netPayable).clamp(0.0, 1.0);
+  final BudgetInfo info;
+  final BudgetFilter filter;
+  final bool loading, busy, ready, closed, hidden;
+  final String? error, notice;
+  SalaryExpenseCategory? get categoryFilter => filter.category;
+  double sum(Iterable<SalaryExpense> rows) =>
+      rows.fold<int>(0, (v, e) => v + cents(e.amount)) / 100;
+  double get totalExpenses => sum(items);
+  double get paidExpenses => sum(items.where((e) => e.isPaid));
+  double get plannedExpenses => sum(items.where((e) => !e.isPaid));
+  double get remaining => (cents(netPayable) - cents(totalExpenses)) / 100;
+  double get spentRatio =>
+      netPayable <= 0 ? (totalExpenses > 0 ? 1 : 0) : (totalExpenses / netPayable).clamp(0.0, 1.0);
   bool get isOverBudget => remaining < 0;
-  List<SalaryExpense> get visibleItems => categoryFilter == null
-      ? items
-      : items
-            .where((e) => e.category == categoryFilter)
-            .toList(growable: false);
-
+  List<SalaryExpense> get visibleItems => filter.apply(items);
+  String money(num v) => hidden ? '••••' : '${v.toStringAsFixed(2)} $currency';
   SalaryExpensesState copyWith({
-    int? year,
-    int? month,
     List<SalaryExpense>? items,
-    SalaryExpenseCategory? categoryFilter,
-    bool clearCategory = false,
+    BudgetInfo? info,
+    BudgetSalary? salary,
+    BudgetFilter? filter,
     bool? loading,
     bool? busy,
+    bool? ready,
+    bool? hidden,
     String? error,
-    bool clearError = false,
     String? notice,
-    bool clearNotice = false,
   }) => SalaryExpensesState(
-    year: year ?? this.year,
-    month: month ?? this.month,
-    netPayable: netPayable,
-    currency: currency,
+    year: year,
+    month: month,
+    netPayable: salary?.amount ?? netPayable,
+    currency: salary?.currency ?? currency,
+    closed: salary?.closed ?? closed,
     items: items ?? this.items,
-    categoryFilter: clearCategory
-        ? null
-        : (categoryFilter ?? this.categoryFilter),
+    info: info ?? this.info,
+    filter: filter ?? this.filter,
     loading: loading ?? this.loading,
     busy: busy ?? this.busy,
-    error: clearError ? null : (error ?? this.error),
-    notice: clearNotice ? null : (notice ?? this.notice),
+    ready: ready ?? this.ready,
+    hidden: hidden ?? this.hidden,
+    error: error,
+    notice: notice,
   );
 }

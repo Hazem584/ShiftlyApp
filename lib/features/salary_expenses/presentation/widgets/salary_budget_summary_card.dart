@@ -20,7 +20,7 @@ class SalaryBudgetSummaryCard extends StatelessWidget {
         : ratio >= 0.8
         ? palette.warning
         : palette.success;
-    String money(double v) => '${v.toStringAsFixed(2)} ${state.currency}';
+    final money = state.money;
     return Card(
       margin: EdgeInsets.zero,
       child: Padding(
@@ -30,34 +30,22 @@ class SalaryBudgetSummaryCard extends StatelessWidget {
           children: [
             Row(
               children: [
-                Icon(
-                  Icons.lock_outline_rounded,
-                  size: 15,
-                  color: colors.primary,
-                ),
+                Icon(Icons.lock_outline_rounded, size: 15, color: colors.primary),
                 const SizedBox(width: 6),
                 Expanded(
                   child: Text(
                     context.tr(
                       'Personal only — hidden from managers and does not change your payslip',
                     ),
-                    style: theme.textTheme.labelSmall?.copyWith(
-                      color: colors.onSurfaceVariant,
-                    ),
+                    style: theme.textTheme.labelSmall?.copyWith(color: colors.onSurfaceVariant),
                   ),
                 ),
               ],
             ),
             const SizedBox(height: 16),
             Text(
-              context.tr(
-                state.isOverBudget
-                    ? 'Over budget by'
-                    : 'Remaining after expenses',
-              ),
-              style: theme.textTheme.labelMedium?.copyWith(
-                color: colors.onSurfaceVariant,
-              ),
+              context.tr(state.isOverBudget ? 'Over budget by' : 'Remaining after expenses'),
+              style: theme.textTheme.labelMedium?.copyWith(color: colors.onSurfaceVariant),
             ),
             const SizedBox(height: 4),
             Text(
@@ -72,7 +60,7 @@ class SalaryBudgetSummaryCard extends StatelessWidget {
             ClipRRect(
               borderRadius: BorderRadius.circular(8),
               child: LinearProgressIndicator(
-                value: ratio,
+                value: state.hidden ? 0 : ratio,
                 minHeight: 8,
                 color: accent,
                 backgroundColor: colors.surfaceContainerHighest,
@@ -80,10 +68,8 @@ class SalaryBudgetSummaryCard extends StatelessWidget {
             ),
             const SizedBox(height: 6),
             Text(
-              '${(ratio * 100).round()}% ${context.tr('allocated')}',
-              style: theme.textTheme.labelSmall?.copyWith(
-                color: colors.onSurfaceVariant,
-              ),
+              state.hidden ? '••••' : '${(ratio * 100).round()}% ${context.tr('allocated')}',
+              style: theme.textTheme.labelSmall?.copyWith(color: colors.onSurfaceVariant),
             ),
             const Divider(height: 24),
             buildSalaryBudgetTotalsRow(

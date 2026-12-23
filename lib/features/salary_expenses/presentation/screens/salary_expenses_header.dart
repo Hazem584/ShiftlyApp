@@ -2,75 +2,71 @@ import 'package:flutter/material.dart';
 import 'package:shiftly/core/localization/app_localizations.dart';
 import 'package:shiftly/core/widgets/app_content_loading.dart';
 
+import '../budget_preferences.dart';
 import '../cubit/salary_expenses_cubit.dart';
+import '../widgets/budget_filter_sheet.dart';
+import '../widgets/budget_goals.dart';
+import '../widgets/budget_insights.dart';
 import '../widgets/salary_budget_summary_card.dart';
 import '../widgets/salary_expense_category_chips.dart';
 
 Widget buildSalaryExpensesHeader(
   BuildContext context,
-  SalaryExpensesCubit cubit,
-  SalaryExpensesState state,
+  SalaryExpensesCubit c,
+  SalaryExpensesState s,
+  BudgetPreferences? p,
 ) {
-  final colors = Theme.of(context).colorScheme;
-  final items = state.visibleItems;
+  final now = p?.now ?? DateTime.now();
+  final delta = (now.year - s.year) * 12 + now.month - s.month;
   return Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           IconButton(
             tooltip: context.tr('Previous month'),
-            onPressed: state.busy ? null : () => cubit.changeMonth(-1),
-            icon: const Icon(Icons.chevron_left_rounded),
+            onPressed: s.busy || s.year == 2020 && s.month == 1 ? null : () => c.changeMonth(-1),
+            icon: const Icon(Icons.chevron_left),
           ),
           Text(
-            '${state.year}-${state.month.toString().padLeft(2, '0')}',
-            style: Theme.of(context).textTheme.titleMedium
-                ?.copyWith(fontWeight: FontWeight.w700),
+            MaterialLocalizations.of(context).formatMonthYear(DateTime(s.year, s.month)),
+            style: Theme.of(context).textTheme.titleMedium,
           ),
           IconButton(
             tooltip: context.tr('Next month'),
-            onPressed: state.busy ? null : () => cubit.changeMonth(1),
-            icon: const Icon(Icons.chevron_right_rounded),
+            onPressed: s.busy || s.year == 2100 && s.month == 12 ? null : () => c.changeMonth(1),
+            icon: const Icon(Icons.chevron_right),
           ),
         ],
       ),
-      const SizedBox(height: 8),
-      SalaryBudgetSummaryCard(state: state),
-      const SizedBox(height: 12),
-      SalaryExpenseCategoryChips(
-        selected: state.categoryFilter,
-        onSelected: cubit.setCategoryFilter,
-      ),
-      if (state.notice != null)
-        Padding(
-          padding: const EdgeInsets.only(top: 10),
-          child: Text(
-            context.tr(state.notice!),
-            style: TextStyle(color: colors.primary),
+      if (delta != 0)
+        TextButton(
+          onPressed: s.busy ? null : () => c.changeMonth(delta),
+          child: Text(context.tr('Current month')),
+        ),
+      if (s.loading) const AppContentLoading(rows: 3),
+      if (s.error != null) ...[
+        Text(context.tr(s.error!), style: TextStyle(color: Theme.of(context).colorScheme.error)),
+        TextButton(onPressed: c.load, child: Text(context.tr('Retry'))),
+      ],
+      if (s.ready) ...[
+        SalaryBudgetSummaryCard(state: s),
+        budgetInsights(context, s, p?.payday ?? 1, now),
+        if (!s.hidden) budgetGoals(context, c),
+        if (s.notice != null) Text(context.tr(s.notice!)),
+        TextButton.icon(
+          onPressed: s.busy ? null : () => budgetFilters(context, c),
+          icon: const Icon(Icons.tune),
+          label: Text(context.tr('Search, filter and sort')),
+        ),
+        SalaryExpenseCategoryChips(selected: s.categoryFilter, onSelected: c.setCategoryFilter),
+        if (s.visibleItems.isEmpty)
+          Text(
+            context.tr(
+              s.items.isEmpty ? 'No expenses recorded for this month yet.' : 'No matching expenses',
+            ),
           ),
-        ),
-      if (state.error != null)
-        Padding(
-          padding: const EdgeInsets.only(top: 10),
-          child: Text(
-            context.tr(state.error!),
-            style: TextStyle(color: colors.error),
-          ),
-        ),
-      if (state.loading && state.items.isEmpty)
-        const Padding(
-          padding: EdgeInsets.only(top: 16),
-          child: AppContentLoading(rows: 3),
-        ),
-      if (!state.loading && items.isEmpty)
-        Padding(
-          padding: const EdgeInsets.symmetric(vertical: 28),
-          child: Center(
-            child: Text(context.tr('No expenses recorded for this month yet.')),
-          ),
-        ),
+      ],
     ],
   );
 }

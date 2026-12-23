@@ -1,24 +1,23 @@
 import 'package:flutter/material.dart';
 import 'package:shiftly/core/localization/app_localizations.dart';
 
-Widget buildSalaryExpenseFormTextFields(
-  BuildContext context, {
-  required TextEditingController title,
-  required TextEditingController amount,
-}) => Column(
-  crossAxisAlignment: CrossAxisAlignment.stretch,
+import 'budget_draft.dart';
+
+Widget buildSalaryExpenseFormTextFields(BuildContext context, BudgetDraft d) => Column(
   children: [
-    TextField(
+    TextFormField(
       key: const Key('salary-expense-title-input'),
-      controller: title,
-      decoration: InputDecoration(labelText: context.tr('Expense title')),
+      initialValue: d.title,
+      onChanged: (v) => d.title = v,
+      maxLength: 120,
+      decoration: InputDecoration(labelText: context.tr('Expense title'), counterText: ''),
     ),
-    const SizedBox(height: 12),
-    TextField(
+    TextFormField(
       key: const Key('salary-expense-amount-input'),
-      controller: amount,
+      initialValue: d.amount,
+      onChanged: (v) => d.amount = v,
       keyboardType: const TextInputType.numberWithOptions(decimal: true),
-      decoration: InputDecoration(labelText: context.tr('Amount')),
+      decoration: InputDecoration(labelText: context.tr('Amount'), suffixText: d.c.state.currency),
     ),
   ],
 );
