@@ -11,6 +11,7 @@ import 'package:shiftly/features/employee_experience/presentation/employee_punct
 import 'package:shiftly/features/employee_experience/presentation/employee_tasks_preview.dart';
 import 'package:shiftly/features/employee_experience/presentation/employee_tile.dart';
 import 'package:shiftly/features/fixed_shifts/presentation/cubit/fixed_shifts_cubit.dart';
+import 'package:shiftly/features/salary_expenses/presentation/open_salary_expenses.dart';
 
 class EmployeeDashboardView extends StatelessWidget {
   const EmployeeDashboardView({
@@ -51,6 +52,18 @@ class EmployeeDashboardView extends StatelessWidget {
           onTap: () => showEmployeeMyPayrollSheet(
             context,
             data.summary,
+            dashboard: data,
+          ),
+        ),
+        const SizedBox(height: 12),
+        EmployeeTile(
+          key: const Key('employee-salary-expenses'),
+          icon: Icons.receipt_long_outlined,
+          title: context.tr('Salary expenses'),
+          subtitle: context.tr('Plan your monthly spending privately'),
+          onTap: () => openSalaryExpensesScreen(
+            context,
+            summary: data.summary,
             dashboard: data,
           ),
         ),

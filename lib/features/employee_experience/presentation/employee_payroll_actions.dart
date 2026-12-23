@@ -9,6 +9,8 @@ import 'package:shiftly/features/payroll/presentation/employee_payroll_history_s
 import 'package:shiftly/features/payroll/presentation/payslip_export_action.dart';
 import 'package:shiftly/features/payroll/presentation/request_advance_dialog.dart';
 
+import 'employee_salary_expenses_button.dart';
+
 Widget payrollActions(
   BuildContext context,
   EmployeeDashboardSummary summary,
@@ -38,6 +40,8 @@ Widget payrollActions(
           icon: const Icon(Icons.request_quote_outlined, size: 18),
           label: Text(context.tr('Request advance')),
         ),
+      if (workspaceId != null)
+        buildSalaryExpensesActionButton(context, summary, dashboard),
       if (workspaceId != null)
         OutlinedButton.icon(
           onPressed: () {

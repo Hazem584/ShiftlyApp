@@ -25,6 +25,8 @@ import 'package:shiftly/features/payroll/domain/payroll_repository.dart';
 import 'package:shiftly/features/profile/data/api_profile_repository.dart';
 import 'package:shiftly/features/profile/data/profile_image_picker.dart';
 import 'package:shiftly/features/profile/domain/repositories/profile_repository.dart';
+import 'package:shiftly/features/salary_expenses/data/api_salary_expenses_repository.dart';
+import 'package:shiftly/features/salary_expenses/domain/salary_expenses_repository.dart';
 
 void registerOperationsAndFactoryDependencies(GetIt t) {
   t
@@ -58,6 +60,9 @@ void registerOperationsAndFactoryDependencies(GetIt t) {
       () => ApiWorkLocationRepository(t()),
     )
     ..registerLazySingleton<PayrollRepository>(() => ApiPayrollRepository(t()))
+    ..registerLazySingleton<SalaryExpensesRepository>(
+      () => ApiSalaryExpensesRepository(t()),
+    )
     ..registerLazySingleton<ProfileRepository>(
       () => ApiProfileRepository(
         t(),
