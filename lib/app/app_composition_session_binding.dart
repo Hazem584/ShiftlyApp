@@ -49,18 +49,18 @@ void applyCompositionSession(
 ) {
   c.readSyncCubit.bind(state);
   c.profileCubit.bindSession(profileScopeForSession(state));
-  c.employeesCubit.bindSession(employeeScopeForSession(state));
+  c.employeesCubit.bindSession(employeeScopeForSession(state), eager: false);
   c.workspacesCubit.bindUser(state.currentUser?.id);
   final featureScope = featureScopeForSession(state, generation);
   c.shiftBreaks.bind(featureScope?.userId);
   unawaited(c.taskCoordinator.bindSession(featureScope));
-  c.managerAttendanceCubit.bindSession(featureScope);
+  c.managerAttendanceCubit.bindSession(featureScope, eager: false);
   c.attendanceCalendarCubit.bindSession(featureScope);
   c.employeeAttendanceCalendarCubit.bindSession(featureScope);
   c.attendanceReportsCubit.bindSession(featureScope);
-  c.employeeAttendanceCubit.bindSession(featureScope);
-  c.leaveRequestsCubit.bindSession(featureScope);
-  c.employeeLeaveRequestsCubit.bindSession(featureScope);
+  c.employeeAttendanceCubit.bindSession(featureScope, eager: false);
+  c.leaveRequestsCubit.bindSession(featureScope, eager: false);
+  c.employeeLeaveRequestsCubit.bindSession(featureScope, eager: false);
   c.notificationsCubit.bindSession(featureScope, loadInbox: false);
   c.pushNotifications?.bindSession(featureScope);
   if (state.status == SessionStatus.unauthenticated ||

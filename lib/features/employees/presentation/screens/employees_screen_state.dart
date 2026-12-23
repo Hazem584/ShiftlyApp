@@ -14,6 +14,12 @@ import 'package:shiftly/features/employees/presentation/widgets/employee_team_su
 import 'package:shiftly/features/employees/presentation/widgets/employees_loading.dart';
 
 class EmployeesScreenState extends State<EmployeesScreen> {
+  @override
+  void initState() {
+    super.initState();
+    context.read<EmployeesCubit>().ensureLoaded();
+  }
+
   Future<void> _openAddEmployee(BuildContext context) async {
     final added = await context.push<bool>('/employees/add');
     if (added == true && context.mounted) {

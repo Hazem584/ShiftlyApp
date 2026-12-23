@@ -1,7 +1,9 @@
+import 'dart:async';
+
 import 'package:dio/dio.dart';
 
 import 'read_sync_cubit.dart';
-import 'read_sync_state.dart';
+import 'saved_read_context.dart';
 import 'saved_read_policy.dart';
 import 'saved_read_request.dart';
 import 'saved_read_store.dart';
@@ -12,26 +14,25 @@ class SavedReadInterceptor extends Interceptor {
     required this.hasSession,
     DateTime Function()? now,
   }) : _now = now ?? DateTime.now;
+
   final ReadSyncCubit sync;
   final bool Function() hasSession;
   final DateTime Function() _now;
   static const _context = 'savedReadContext';
+  static final _mutationPath = RegExp(
+    r'/(attendance|shifts|shift-templates|leave-requests|operations)(/|$)',
+  );
 
   @override
   void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
-    if (options.extra.containsKey(_context)) {
-      handler.next(options);
-      return;
-    }
-    final owner = sync.owner;
-    final workspace = sync.workspaceId;
+    if (options.extra.containsKey(_context)) return handler.next(options);
+    final owner = sync.owner, workspace = sync.workspaceId;
     final category = workspace == null
         ? null
         : SavedReadPolicy.category(options, workspace);
     if (owner != null && category != null && hasSession()) {
-      final url = savedReadRequestUrl(options);
-      final key = sync.store.key(owner, url);
-      options.extra[_context] = _ReadContext(
+      final key = sync.store.key(owner, savedReadRequestUrl(options));
+      options.extra[_context] = SavedReadContext(
         owner,
         sync.generation,
         category,
@@ -47,33 +48,31 @@ class SavedReadInterceptor extends Interceptor {
   }
 
   @override
-  void onResponse(Response response, ResponseInterceptorHandler handler) async {
+  void onResponse(Response response, ResponseInterceptorHandler handler) {
     final context = response.requestOptions.extra[_context];
-    if (context is _ReadContext && _current(context)) {
+    if (context is SavedReadContext && _current(context)) {
       final now = _now().toUtc();
-      await sync.store.write(
-        context.key,
-        SavedRead(owner: context.owner, data: response.data, updatedAt: now),
+      unawaited(
+        sync.store.write(
+          context.key,
+          SavedRead(owner: context.owner, data: response.data, updatedAt: now),
+        ),
       );
-      if (_current(context)) sync.finish(context.category, updatedAt: now);
+      sync.finish(context.category, updatedAt: now);
     } else if (response.requestOptions.method != 'GET' &&
-        RegExp(
-          r'/(attendance|shifts|shift-templates|leave-requests|operations)(/|$)',
-        ).hasMatch(response.requestOptions.path) &&
+        _mutationPath.hasMatch(response.requestOptions.path) &&
         sync.owner != null &&
         (response.statusCode ?? 500) < 300) {
-      // A mutation invalidates prior snapshots instead of presenting obsolete data.
-      await sync.store.clearOwner(sync.owner!);
+      unawaited(sync.store.clearOwner(sync.owner!));
     }
     handler.next(response);
   }
 
   @override
-  void onError(DioException err, ErrorInterceptorHandler handler) async {
-    final error = err;
-    final context = error.requestOptions.extra[_context];
-    if (context is _ReadContext && _current(context)) {
-      if (SavedReadPolicy.connectionFailure(error)) {
+  void onError(DioException err, ErrorInterceptorHandler handler) {
+    final context = err.requestOptions.extra[_context];
+    if (context is SavedReadContext && _current(context)) {
+      if (SavedReadPolicy.connectionFailure(err)) {
         final saved = sync.store.read(
           context.key,
           context.owner,
@@ -87,7 +86,7 @@ class SavedReadInterceptor extends Interceptor {
           );
           handler.resolve(
             Response(
-              requestOptions: error.requestOptions,
+              requestOptions: err.requestOptions,
               data: saved.data,
               statusCode: 200,
               extra: {'fromSavedRead': true, 'updatedAt': saved.updatedAt},
@@ -95,22 +94,14 @@ class SavedReadInterceptor extends Interceptor {
           );
           return;
         }
-      } else if (const {401, 403, 404}.contains(error.response?.statusCode)) {
-        await sync.store.remove(context.key);
+      } else if (const {401, 403, 404}.contains(err.response?.statusCode)) {
+        unawaited(sync.store.remove(context.key));
       }
       if (_current(context)) sync.finish(context.category, failed: true);
     }
-    handler.next(error);
+    handler.next(err);
   }
 
-  bool _current(_ReadContext context) =>
+  bool _current(SavedReadContext context) =>
       hasSession() && sync.current(context.owner, context.generation);
-}
-
-class _ReadContext {
-  const _ReadContext(this.owner, this.generation, this.category, this.key);
-  final String owner;
-  final int generation;
-  final ReadCategory category;
-  final String key;
 }

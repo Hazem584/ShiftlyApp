@@ -17,14 +17,26 @@ abstract class EmployeeLeaveRequestsLoadCubit
   var generation = 0;
   var requestId = 0;
 
-  void bindSession(FeatureSessionScope? nextScope) {
+  bool _loaded = false;
+
+  void bindSession(FeatureSessionScope? nextScope, {bool eager = true}) {
     final authorized = nextScope?.isEmployee == true ? nextScope : null;
     if (scope == authorized) return;
     scope = authorized;
+    _loaded = false;
     generation += 1;
     requestId += 1;
     emit(const EmployeeLeaveRequestsState());
-    if (authorized != null) unawaited(load());
+    if (eager && authorized != null) {
+      _loaded = true;
+      unawaited(load());
+    }
+  }
+
+  void ensureLoaded() {
+    if (_loaded || scope == null) return;
+    _loaded = true;
+    Future<void>.microtask(load);
   }
 
   Future<void> load({LeaveRequestQuery? query, bool refresh = false}) async {

@@ -16,15 +16,27 @@ class EmployeesCubit extends EmployeesCubitBase
     super.onDashboardChanged,
   });
 
-  void bindSession(EmployeeSessionScope? scope) {
+  bool _loaded = false;
+
+  void bindSession(EmployeeSessionScope? scope, {bool eager = true}) {
     sessionBound = true;
     if (currentScope == scope) return;
     pendingInvites.clear();
     currentScope = scope;
+    _loaded = false;
     generation += 1;
     requestId += 1;
     emit(const EmployeesLoading());
-    if (scope?.canManage == true) unawaited(load());
+    if (eager && scope?.canManage == true) {
+      _loaded = true;
+      unawaited(load());
+    }
+  }
+
+  void ensureLoaded() {
+    if (_loaded || currentScope?.canManage != true) return;
+    _loaded = true;
+    Future<void>.microtask(load);
   }
 
   Future<void> loadMore() async {

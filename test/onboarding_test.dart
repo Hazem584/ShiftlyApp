@@ -485,10 +485,11 @@ void main() {
     await tester.pump();
     expect(find.byType(BrandLogo), findsOneWidget);
     expect(find.text(BrandSessionLoading.tagline), findsOneWidget);
-    expect(
-      (tester.widget<Image>(find.byType(Image)).image as AssetImage).assetName,
-      BrandLogo.asset,
-    );
+    final provider = tester.widget<Image>(find.byType(Image)).image;
+    final asset = provider is ResizeImage
+        ? provider.imageProvider as AssetImage
+        : provider as AssetImage;
+    expect(asset.assetName, BrandLogo.asset);
     expect(tester.takeException(), isNull);
   });
 

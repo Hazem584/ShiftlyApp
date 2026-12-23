@@ -11,17 +11,20 @@ class ApiTeamWorkRepository
     implements TeamWorkRepository {
   ApiTeamWorkRepository(this._dio);
   final Dio _dio;
-  final _tasksCache = ShortTtlCache<WorkPage<WorkTask>>();
+  final _tasksCache = ShortTtlCache<WorkPage<WorkTask>>(resource: 'team-work');
   String _base(String id) => teamWorkBasePath(id);
   @override
-  Future<void> postWorkRequest(String path, [Map<String, Object?>? data]) async {
+  Future<void> postWorkRequest(
+    String path, [
+    Map<String, Object?>? data,
+  ]) async {
     await runTeamWorkRequest(() => _dio.post<Object?>(path, data: data));
     _tasksCache.clear();
   }
 
   @override
-  Future<WorkPage<WorkTask>> tasks(String workspaceId) =>
-      _tasksCache.getOrFetch(workspaceId, () => fetchWorkTasks(_dio, workspaceId));
+  Future<WorkPage<WorkTask>> tasks(String workspaceId) => _tasksCache
+      .getOrFetch(workspaceId, () => fetchWorkTasks(_dio, workspaceId));
   @override
   Future<CorrectionRequest> correction(String workspaceId, String id) =>
       fetchCorrectionById(_dio, workspaceId, id);
@@ -66,6 +69,7 @@ class ApiTeamWorkRepository
     );
     _tasksCache.clear();
   }
+
   @override
   Future<void> remindAssignedTask(String workspaceId, String taskId) =>
       postWorkRequest('${_base(workspaceId)}/assigned-tasks/$taskId/remind');
@@ -73,9 +77,8 @@ class ApiTeamWorkRepository
   @override
   Future<void> deleteAssignedTask(String workspaceId, String taskId) async {
     await runTeamWorkRequest(
-      () => _dio.delete<Object?>(
-        '${_base(workspaceId)}/assigned-tasks/$taskId',
-      ),
+      () =>
+          _dio.delete<Object?>('${_base(workspaceId)}/assigned-tasks/$taskId'),
     );
     _tasksCache.clear();
   }

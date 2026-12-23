@@ -15,7 +15,7 @@ class EmployeeLeaveInbox extends StatelessWidget {
     BuildContext context,
   ) => BlocBuilder<EmployeeLeaveRequestsCubit, EmployeeLeaveRequestsState>(
     builder: (context, state) {
-      final cubit = context.read<EmployeeLeaveRequestsCubit>();
+      final cubit = context.read<EmployeeLeaveRequestsCubit>()..ensureLoaded();
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

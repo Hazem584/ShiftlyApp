@@ -5,6 +5,7 @@ import 'package:shiftly/core/network/auth_interceptor.dart';
 import 'package:shiftly/core/storage/active_workspace_storage.dart';
 import 'package:shiftly/features/auth/domain/repositories/authentication_service.dart';
 
+import 'get_retry_interceptor.dart';
 import 'safe_network_interceptor.dart';
 import 'shared_read_client.dart';
 
@@ -37,6 +38,7 @@ class ApiClient {
         workspaceStorage,
         config.apiBaseUrl,
       ),
+      GetRetryInterceptor(this.dio),
       ?savedReads,
       SafeNetworkInterceptor(),
       InterceptorsWrapper(

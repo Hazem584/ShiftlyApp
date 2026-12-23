@@ -8,80 +8,98 @@ import 'package:shiftly/features/employees/domain/entities/employee_document.dar
 import 'package:shiftly/features/employees/domain/repositories/employee_documents_repository.dart';
 
 import 'employee_document_preview_bytes.dart';
+import 'employee_documents_api_helpers.dart';
 
 class EmployeeDocumentsApiRepository extends ApiWorkforceBase
     implements EmployeeDocumentsRepository {
   EmployeeDocumentsApiRepository(super.dio);
-  final _expiringCache = ShortTtlCache<List<EmployeeDocument>>();
+  final _expiringCache = ShortTtlCache<List<EmployeeDocument>>(
+    resource: 'documents',
+  );
+  String _docsPath(String ws, String member) =>
+      '/workspaces/$ws/employees/$member/documents';
 
   @override
-  Future<List<EmployeeDocument>> listForEmployee(String workspaceId, String membershipId) =>
+  Future<List<EmployeeDocument>> listForEmployee(String ws, String member) =>
       request(() async {
-        final res = await dio.get<Object?>('/workspaces/$workspaceId/employees/$membershipId/documents');
-        final body = asJsonMap(res.data);
-        return asJsonList(body['data']).map((e) => EmployeeDocument.fromJson(asJsonMap(e))).toList(growable: false);
+        final res = await dio.get<Object?>(_docsPath(ws, member));
+        return parseEmployeeDocumentList(res.data);
       });
 
   @override
   Future<EmployeeDocument> create(
-    String workspaceId, String membershipId, {
-    required String type, required String title, String? documentNumber, String? expiresAt, String? notes,
+    String ws,
+    String member, {
+    required String type,
+    required String title,
+    String? documentNumber,
+    String? expiresAt,
+    String? notes,
   }) => request(() async {
     final res = await dio.post<Object?>(
-      '/workspaces/$workspaceId/employees/$membershipId/documents',
-      data: {'type': type, 'title': title.trim(), 'documentNumber': ?documentNumber, 'expiresAt': ?expiresAt, 'notes': ?notes},
+      _docsPath(ws, member),
+      data: {
+        'type': type,
+        'title': title.trim(),
+        'documentNumber': ?documentNumber,
+        'expiresAt': ?expiresAt,
+        'notes': ?notes,
+      },
     );
     _expiringCache.clear();
     return EmployeeDocument.fromJson(asJsonMap(res.data));
   });
 
   @override
-  Future<void> remove(String workspaceId, String membershipId, String documentId) =>
+  Future<void> remove(String ws, String member, String docId) =>
       request(() async {
-        await dio.delete<Object?>('/workspaces/$workspaceId/employees/$membershipId/documents/$documentId');
+        await dio.delete<Object?>('${_docsPath(ws, member)}/$docId');
         _expiringCache.clear();
       });
 
   @override
-  Future<List<EmployeeDocument>> listExpiring(String workspaceId, {int days = 30}) =>
+  Future<List<EmployeeDocument>> listExpiring(String ws, {int days = 30}) =>
       _expiringCache.getOrFetch(
-        '$workspaceId:$days',
+        '$ws:$days',
         () => request(() async {
-          final res = await dio.get<Object?>('/workspaces/$workspaceId/documents/expiring', queryParameters: {'days': days});
-          final body = asJsonMap(res.data);
-          return asJsonList(body['data']).map((e) => EmployeeDocument.fromJson(asJsonMap(e))).toList(growable: false);
+          final res = await dio.get<Object?>(
+            '/workspaces/$ws/documents/expiring',
+            queryParameters: {'days': days},
+          );
+          return parseEmployeeDocumentList(res.data);
         }),
       );
 
   @override
   Future<void> uploadFile(
-    String workspaceId, String membershipId, String documentId, {
-    required List<int> bytes, required String fileName, required String mimeType,
+    String ws,
+    String member,
+    String docId, {
+    required List<int> bytes,
+    required String fileName,
+    required String mimeType,
   }) => request(() async {
     final form = FormData.fromMap({
-      'file': MultipartFile.fromBytes(bytes, filename: fileName, contentType: DioMediaType.parse(mimeType)),
+      'file': MultipartFile.fromBytes(
+        bytes,
+        filename: fileName,
+        contentType: DioMediaType.parse(mimeType),
+      ),
     });
-    await dio.post<Object?>(
-      '/workspaces/$workspaceId/employees/$membershipId/documents/$documentId/file',
-      data: form,
-    );
+    await dio.post<Object?>('${_docsPath(ws, member)}/$docId/file', data: form);
   });
 
   @override
-  Future<Uint8List> getPreviewBytes(
-    String workspaceId,
-    String membershipId,
-    String documentId,
-  ) async {
-    final url = await getFileUrl(workspaceId, membershipId, documentId);
-    return fetchEmployeeDocumentPreviewBytes(url);
-  }
+  Future<Uint8List> getPreviewBytes(String ws, String member, String docId) =>
+      getFileUrl(ws, member, docId).then(fetchEmployeeDocumentPreviewBytes);
 
   @override
-  Future<String> getFileUrl(String workspaceId, String membershipId, String documentId) => request(() async {
-    final res = await dio.get<Object?>(
-      '/workspaces/$workspaceId/employees/$membershipId/documents/$documentId/file-url',
-    );
-    return asJsonMap(res.data)['url']?.toString() ?? '';
-  });
+  Future<String> getFileUrl(String ws, String member, String docId) => request(
+    () async =>
+        asJsonMap(
+          (await dio.get<Object?>('${_docsPath(ws, member)}/$docId/file-url'))
+              .data,
+        )['url']?.toString() ??
+        '',
+  );
 }

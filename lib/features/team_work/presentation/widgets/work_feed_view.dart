@@ -58,7 +58,7 @@ class WorkFeedView<T> extends StatelessWidget {
                 );
           return RefreshIndicator(
             onRefresh: () {
-              ShortTtlCache.clearAll();
+              ShortTtlCache.invalidateWrite('/team-work');
               return cubit.load();
             },
             child: ListView(

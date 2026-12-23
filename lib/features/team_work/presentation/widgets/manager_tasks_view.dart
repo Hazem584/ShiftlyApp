@@ -50,7 +50,7 @@ class ManagerTasksView extends StatelessWidget {
           rejectionReason: note,
         );
       }
-      ShortTtlCache.clearAll();
+      ShortTtlCache.invalidateWrite('/team-work');
     });
     if (saved && context.mounted) {
       hapticMedium();
@@ -83,7 +83,7 @@ class ManagerTasksView extends StatelessWidget {
       busy: busy,
       onDecision: (approve) => _review(context, task, approve),
       onCorrectionReviewed: () async {
-        ShortTtlCache.clearAll();
+        ShortTtlCache.invalidateWrite('/team-work');
         await cubit.load();
         onReviewed();
       },

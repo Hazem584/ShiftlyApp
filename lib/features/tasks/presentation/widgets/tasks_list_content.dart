@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shiftly/core/localization/app_localizations.dart';
 import 'package:shiftly/core/widgets/app_content_loading.dart';
-import 'package:shiftly/core/widgets/empty_state.dart';
 
 import '../../application/tasks_cubit.dart';
 import '../task_actions.dart';
@@ -10,6 +9,7 @@ import '../task_detail_screen.dart';
 import 'task_card.dart';
 import 'task_progress_overview.dart';
 import 'tasks_header_and_filters.dart';
+import 'tasks_list_extras.dart';
 
 class TasksListContent extends StatelessWidget {
   const TasksListContent({required this.state, super.key});
@@ -20,79 +20,79 @@ class TasksListContent extends StatelessWidget {
     final cubit = context.read<TasksCubit>();
     return RefreshIndicator(
       onRefresh: cubit.refresh,
-      child: ListView(
+      child: CustomScrollView(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.symmetric(horizontal: 24),
-        children: [
-          if (!state.completed) ...[
-            TaskProgressOverview(
-              open: state.totalsAvailable ? state.openTotal : null,
-              done: state.totalsAvailable ? state.doneTotal : null,
+        slivers: [
+          SliverPadding(
+            padding: const EdgeInsets.symmetric(horizontal: 24),
+            sliver: SliverToBoxAdapter(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (!state.completed) ...[
+                    TaskProgressOverview(
+                      open: state.totalsAvailable ? state.openTotal : null,
+                      done: state.totalsAvailable ? state.doneTotal : null,
+                    ),
+                    const SizedBox(height: 20),
+                  ],
+                  buildTasksFilterChips(context, state),
+                  const SizedBox(height: 20),
+                  if (state.loading && state.items.isEmpty)
+                    const AppContentLoading(
+                      compact: true,
+                      label: 'Loading tasks',
+                    ),
+                  if (state.error != null) ...[
+                    Text(
+                      context.tr(state.error!),
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.error,
+                      ),
+                    ),
+                    TextButton(
+                      onPressed: cubit.refresh,
+                      child: Text(context.tr('Try again')),
+                    ),
+                  ],
+                  if (!state.loading &&
+                      state.items.isEmpty &&
+                      state.error == null)
+                    buildTasksEmptyState(context, state),
+                ],
+              ),
             ),
-            const SizedBox(height: 20),
-          ],
-          buildTasksFilterChips(context, state),
-          const SizedBox(height: 20),
-          if (state.loading && state.items.isEmpty)
-            const AppContentLoading(compact: true, label: 'Loading tasks'),
-          if (state.error != null) ...[
-            Text(
-              context.tr(state.error!),
-              style: TextStyle(color: Theme.of(context).colorScheme.error),
+          ),
+          if (state.items.isNotEmpty)
+            SliverPadding(
+              padding: const EdgeInsets.symmetric(horizontal: 24),
+              sliver: SliverList.builder(
+                itemCount: state.items.length,
+                itemBuilder: (context, index) {
+                  final task = state.items[index];
+                  return Padding(
+                    padding: const EdgeInsets.only(bottom: 12),
+                    child: TaskCard(
+                      task: task,
+                      busy: state.saving,
+                      onOpen: () => showTaskDetails(context, task),
+                      onToggle: () => togglePersonalTask(context, task),
+                      onDelete: () => deletePersonalTask(context, task),
+                    ),
+                  );
+                },
+              ),
             ),
-            TextButton(
-              onPressed: cubit.refresh,
-              child: Text(context.tr('Try again')),
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(24, 0, 24, 12),
+            sliver: SliverToBoxAdapter(
+              child: (state.page > 1 || state.page * 30 < state.total)
+                  ? buildTasksPager(context, state, cubit)
+                  : const SizedBox.shrink(),
             ),
-          ],
-          if (!state.loading && state.items.isEmpty && state.error == null)
-            _buildEmpty(context),
-          for (final task in state.items) ...[
-            TaskCard(
-              task: task,
-              busy: state.saving,
-              onOpen: () => showTaskDetails(context, task),
-              onToggle: () => togglePersonalTask(context, task),
-              onDelete: () => deletePersonalTask(context, task),
-            ),
-            const SizedBox(height: 12),
-          ],
-          if (state.page > 1 || state.page * 30 < state.total)
-            _buildPager(context, cubit),
-          const SizedBox(height: 12),
+          ),
         ],
       ),
     );
   }
-
-  Widget _buildEmpty(BuildContext context) => EmptyState(
-    icon: Icons.task_alt_outlined,
-    title: state.completed
-        ? 'Completed tasks will appear here.'
-        : 'A clear start.',
-    message: state.completed
-        ? 'A good day’s work. Open a completed task to reopen it.'
-        : 'No open tasks yet. Add one for your next small win.',
-  );
-
-  Widget _buildPager(BuildContext context, TasksCubit cubit) => Row(
-    mainAxisAlignment: MainAxisAlignment.center,
-    children: [
-      IconButton(
-        tooltip: context.tr('Previous page'),
-        onPressed: state.page > 1 && !state.loading
-            ? () => cubit.load(page: state.page - 1)
-            : null,
-        icon: const BackButtonIcon(),
-      ),
-      Text('${state.page}'),
-      IconButton(
-        tooltip: context.tr('Next page'),
-        onPressed: state.page * 30 < state.total && !state.loading
-            ? () => cubit.load(page: state.page + 1)
-            : null,
-        icon: const RotatedBox(quarterTurns: 2, child: BackButtonIcon()),
-      ),
-    ],
-  );
 }

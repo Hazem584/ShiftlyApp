@@ -13,10 +13,11 @@ class SavedReadStore {
   SavedReadStore([this._preferences]);
   final SharedPreferences? _preferences;
   final _memory = <String, String>{};
+  final _timestamps = <String, String>{};
+  final _owners = <String, String>{};
   Future<void> _writes = Future<void>.value();
   static const _prefix = 'saved.read.v1.';
-  static const maxEntries = 64;
-  static const maxBytes = 400000;
+  static const maxEntries = 64, maxBytes = 400000;
   static const maxAge = Duration(days: 7);
 
   String key(String owner, String url) =>
@@ -30,71 +31,82 @@ class SavedReadStore {
     }
   }
 
-  String? _raw(String key) => _preferences?.getString(key) ?? _memory[key];
+  String? _raw(String key) => _memory[key] ?? _preferences?.getString(key);
 
-  Future<void> write(String key, SavedRead value) => _serialize(() async {
+  Future<void> write(String key, SavedRead value) {
+    final ts = value.updatedAt.toIso8601String();
     final raw = jsonEncode({
       'owner': value.owner,
-      'updatedAt': value.updatedAt.toIso8601String(),
+      'updatedAt': ts,
       'data': value.data,
     });
-    if (utf8.encode(raw).length > maxBytes) return;
-    if (_preferences case final preferences?) {
-      await preferences.setString(key, raw);
-    } else {
-      _memory[key] = raw;
-    }
-    final keys = _keys().toList()
-      ..sort((a, b) => _timestamp(a).compareTo(_timestamp(b)));
-    for (final key in keys.take(
-      (keys.length - maxEntries).clamp(0, maxEntries),
-    )) {
-      await _remove(key);
-    }
-  });
+    if (utf8.encode(raw).length > maxBytes) return Future<void>.value();
+    _memory[key] = raw;
+    _timestamps[key] = ts;
+    _owners[key] = value.owner;
+    return _serialize(() async {
+      await _preferences?.setString(key, raw);
+      final keys = _keys().toList()
+        ..sort((a, b) => _timestamp(a).compareTo(_timestamp(b)));
+      final excess = (keys.length - maxEntries).clamp(0, maxEntries);
+      for (final old in keys.take(excess)) {
+        await _remove(old);
+      }
+    });
+  }
 
-  Future<void> remove(String key) => _serialize(() => _remove(key));
+  Future<void> remove(String key) {
+    _evictMemory(key);
+    return _serialize(() => _remove(key));
+  }
 
-  Future<void> clearOwner(String owner) =>
-      _clearMatching((value) => value == owner);
-
+  Future<void> clearOwner(String owner) => _clearMatching((v) => v == owner);
   Future<void> clearWorkspace(String userId, String workspaceId) =>
       _clearMatching((owner) => owner.startsWith('$userId|$workspaceId|'));
-
   Future<void> clearUser(String userId) =>
       _clearMatching((owner) => owner.startsWith('$userId|'));
 
-  Future<void> _clearMatching(bool Function(String) matches) =>
-      _serialize(() async {
-        for (final key in _keys().toList()) {
-          try {
-            final raw = _raw(key);
-            final owner = (jsonDecode(raw!) as Map)['owner'] as String;
-            if (matches(owner)) await _remove(key);
-          } catch (_) {
-            await _remove(key);
-          }
-        }
-      });
-
-  Future<void> _serialize(Future<void> Function() operation) {
-    // A disk failure must not turn a successful API read into a failed request.
-    _writes = _writes.then((_) => operation()).catchError((Object _) {});
-    return _writes;
+  Future<void> _clearMatching(bool Function(String) matches) {
+    final toRemove = <String>[];
+    for (final key in _keys().toList()) {
+      final owner = _owners[key] ?? (_owners[key] = _meta(key, 'owner') ?? '');
+      if (owner.isEmpty || matches(owner)) {
+        _evictMemory(key);
+        toRemove.add(key);
+      }
+    }
+    return _serialize(() async {
+      for (final key in toRemove) {
+        await _remove(key);
+      }
+    });
   }
 
-  Iterable<String> _keys() => (_preferences?.getKeys() ?? _memory.keys.toSet())
-      .where((key) => key.startsWith(_prefix));
-  String _timestamp(String key) {
+  Future<void> _serialize(Future<void> Function() op) =>
+      _writes = _writes.then((_) => op()).catchError((Object _) {});
+  Iterable<String> _keys() => {
+    ..._memory.keys,
+    ...?_preferences?.getKeys(),
+  }.where((k) => k.startsWith(_prefix));
+  String _timestamp(String k) =>
+      _timestamps[k] ?? (_timestamps[k] = _meta(k, 'updatedAt') ?? '');
+  String? _meta(String key, String field) {
     try {
-      return (jsonDecode(_raw(key)!) as Map)['updatedAt'] as String;
+      final raw = _raw(key);
+      return raw == null ? null : (jsonDecode(raw) as Map)[field] as String?;
     } catch (_) {
-      return '';
+      return null;
     }
   }
 
-  Future<void> _remove(String key) async {
-    _memory.remove(key);
-    await _preferences?.remove(key);
+  void _evictMemory(String k) {
+    _memory.remove(k);
+    _timestamps.remove(k);
+    _owners.remove(k);
+  }
+
+  Future<void> _remove(String k) async {
+    _evictMemory(k);
+    await _preferences?.remove(k);
   }
 }

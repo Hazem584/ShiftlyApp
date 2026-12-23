@@ -32,19 +32,21 @@ abstract final class DependencyRegistration {
     final target = locator ?? getIt;
     await DependencyDisposal.reset(locator: target);
     final config = AppConfig.fromEnvironment();
-    await Supabase.initialize(
-      url: config.supabaseUrl.toString(),
-      publishableKey: config.supabasePublishableKey,
-      authOptions: FlutterAuthClientOptions(
-        detectSessionInUri: false,
-        localStorage: SecureSupabaseLocalStorage(
-          persistSessionKey:
-              'sb-${config.supabaseUrl.host.split('.').first}-auth-token',
+    final (_, prefs, chatDb) = await (
+      Supabase.initialize(
+        url: config.supabaseUrl.toString(),
+        publishableKey: config.supabasePublishableKey,
+        authOptions: FlutterAuthClientOptions(
+          detectSessionInUri: false,
+          localStorage: SecureSupabaseLocalStorage(
+            persistSessionKey:
+                'sb-${config.supabaseUrl.host.split('.').first}-auth-token',
+          ),
         ),
       ),
-    );
-    final prefs = await SharedPreferences.getInstance();
-    final chatDb = await ChatCacheDatabase.open(await chatStorageDirectory());
+      SharedPreferences.getInstance(),
+      chatStorageDirectory().then(ChatCacheDatabase.open),
+    ).wait;
     registerCoreProductionDependencies(target, config, prefs, chatDb);
     registerWorkforceProductionDependencies(target);
     registerCollaborationProductionDependencies(target);

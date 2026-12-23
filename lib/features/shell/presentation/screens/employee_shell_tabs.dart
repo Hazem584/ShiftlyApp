@@ -11,22 +11,18 @@ List<Widget> buildEmployeeShellTabs(
   BuildContext context, {
   required int selectedIndex,
   required int initialAttendanceTab,
-}) => [
-  TickerMode(
-    enabled: selectedIndex == 0,
-    child: const EmployeeDashboardScreen(),
-  ),
-  TickerMode(
-    enabled: selectedIndex == 1,
-    child: EmployeeAttendanceScreen(initialTab: initialAttendanceTab),
-  ),
-  TickerMode(enabled: selectedIndex == 2, child: const EmployeeTasksScreen()),
-  TickerMode(
-    enabled: selectedIndex == 3,
-    child: const ChatGroupsScreen(embedded: true),
-  ),
-  TickerMode(
-    enabled: selectedIndex == 4,
-    child: ProfileScreen(onLogout: context.read<SessionCoordinator>().signOut),
-  ),
-];
+  Set<int>? mountedTabs,
+}) {
+  Widget tab(int index, Widget child) =>
+      mountedTabs != null && !mountedTabs.contains(index)
+      ? const SizedBox.shrink()
+      : TickerMode(enabled: selectedIndex == index, child: child);
+
+  return [
+    tab(0, const EmployeeDashboardScreen()),
+    tab(1, EmployeeAttendanceScreen(initialTab: initialAttendanceTab)),
+    tab(2, const EmployeeTasksScreen()),
+    tab(3, const ChatGroupsScreen(embedded: true)),
+    tab(4, ProfileScreen(onLogout: context.read<SessionCoordinator>().signOut)),
+  ];
+}

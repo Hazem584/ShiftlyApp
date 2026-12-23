@@ -19,6 +19,12 @@ mixin EmployeesLoadMixin on EmployeesCubitBase {
     }
     try {
       final wsId = scope?.workspaceId ?? 'preview';
+      final filtering =
+          current is EmployeesLoaded &&
+          (query != current.query ||
+              status != current.status ||
+              attendanceFilter != current.attendanceFilter);
+      final pendingFuture = loadPending(wsId, refresh: refresh || !filtering);
       final page = await repository.listEmployees(
         workspaceId: wsId,
         search: query,
@@ -26,12 +32,7 @@ mixin EmployeesLoadMixin on EmployeesCubitBase {
         attendance: attendanceFilter,
       );
       if (!isCurrent(scope, gen, reqId)) return;
-      final filtering =
-          current is EmployeesLoaded &&
-          (query != current.query ||
-              status != current.status ||
-              attendanceFilter != current.attendanceFilter);
-      final pending = await loadPending(wsId, refresh: refresh || !filtering);
+      final pending = await pendingFuture;
       if (!isCurrent(scope, gen, reqId)) return;
       emit(
         EmployeesLoaded(
