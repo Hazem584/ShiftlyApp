@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:shiftly/core/localization/app_localizations.dart';
+import 'package:shiftly/core/theme/app_palette.dart';
 
 import '../cubit/salary_expenses_state.dart';
 import 'salary_budget_totals_row.dart';
@@ -12,12 +13,13 @@ class SalaryBudgetSummaryCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
+    final palette = AppPalette.of(context);
     final ratio = state.spentRatio;
     final accent = state.isOverBudget
-        ? colors.error
+        ? palette.error
         : ratio >= 0.8
-        ? Colors.orange.shade700
-        : Colors.green.shade700;
+        ? palette.warning
+        : palette.success;
     String money(double v) => '${v.toStringAsFixed(2)} ${state.currency}';
     return Card(
       margin: EdgeInsets.zero,

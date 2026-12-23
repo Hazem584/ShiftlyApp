@@ -29,7 +29,7 @@ Widget buildManagerPayrollEntriesBody({
       physics: const AlwaysScrollableScrollPhysics(),
       slivers: [
         SliverPadding(
-          padding: EdgeInsets.fromLTRB(20, 12, 20, showList ? 0 : 96),
+          padding: EdgeInsets.fromLTRB(20, 12, 20, showList ? 0 : 24),
           sliver: SliverToBoxAdapter(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -76,7 +76,7 @@ Widget buildManagerPayrollEntriesBody({
         ),
         if (showList)
           SliverPadding(
-            padding: const EdgeInsets.fromLTRB(20, 0, 20, 96),
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
             sliver: SliverList.builder(
               itemCount: visible.length,
               itemBuilder: (_, index) {

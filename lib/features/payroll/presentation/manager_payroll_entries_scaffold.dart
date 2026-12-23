@@ -36,20 +36,26 @@ Widget buildManagerPayrollScaffold({
         ),
       ],
     ),
-    floatingActionButton: FloatingActionButton.extended(
-      key: const Key('add-payroll-entry'),
-      onPressed: loading
-          ? null
-          : () => onOpenDialog(
-              CreatePayrollEntryDialog(
-                workspaceId: workspaceId,
-                currency: policy.currency,
-                employees: employees,
-                fixedEmployeeId: employeeId,
-              ),
-            ),
-      icon: const Icon(Icons.add),
-      label: Text(context.tr('Add payroll adjustment')),
+    bottomNavigationBar: SafeArea(
+      top: false,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
+        child: FilledButton.icon(
+          key: const Key('add-payroll-entry'),
+          onPressed: loading
+              ? null
+              : () => onOpenDialog(
+                  CreatePayrollEntryDialog(
+                    workspaceId: workspaceId,
+                    currency: policy.currency,
+                    employees: employees,
+                    fixedEmployeeId: employeeId,
+                  ),
+                ),
+          icon: const Icon(Icons.add_rounded),
+          label: Text(context.tr('Add payroll adjustment')),
+        ),
+      ),
     ),
     body: buildManagerPayrollEntriesBody(
       context: context,

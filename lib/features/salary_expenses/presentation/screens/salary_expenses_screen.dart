@@ -49,24 +49,30 @@ class SalaryExpensesScreen extends StatelessWidget {
               ),
             ],
           ),
-          floatingActionButton: FloatingActionButton.extended(
-            key: const Key('salary-expense-add-fab'),
-            onPressed: state.busy
-                ? null
-                : () async {
-                    final r = await showSalaryExpenseFormSheet(context);
-                    if (r != null) {
-                      await cubit.add(
-                        title: r.title,
-                        amount: r.amount,
-                        category: r.category,
-                        note: r.note,
-                        isPaid: r.isPaid,
-                      );
-                    }
-                  },
-            icon: const Icon(Icons.add_rounded),
-            label: Text(context.tr('Add expense')),
+          bottomNavigationBar: SafeArea(
+            top: false,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
+              child: FilledButton.icon(
+                key: const Key('salary-expense-add-fab'),
+                onPressed: state.busy
+                    ? null
+                    : () async {
+                        final r = await showSalaryExpenseFormSheet(context);
+                        if (r != null) {
+                          await cubit.add(
+                            title: r.title,
+                            amount: r.amount,
+                            category: r.category,
+                            note: r.note,
+                            isPaid: r.isPaid,
+                          );
+                        }
+                      },
+                icon: const Icon(Icons.add_rounded),
+                label: Text(context.tr('Add expense')),
+              ),
+            ),
           ),
           body: buildSalaryExpensesBody(context, cubit, state),
         );

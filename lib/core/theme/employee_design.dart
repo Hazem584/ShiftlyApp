@@ -78,6 +78,12 @@ class EmployeeDesign extends ThemeExtension<EmployeeDesign> {
         shape: shape,
       ),
       dividerTheme: DividerThemeData(color: border, space: 1, thickness: 1),
+      floatingActionButtonTheme: FloatingActionButtonThemeData(
+        backgroundColor: primary,
+        foregroundColor: scheme.onPrimary,
+        elevation: 0,
+        shape: shape,
+      ),
       navigationBarTheme: employeeNavigationTheme(scheme, fontFamily),
       dialogTheme: DialogThemeData(
         backgroundColor: surface,

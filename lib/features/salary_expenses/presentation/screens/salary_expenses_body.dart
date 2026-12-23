@@ -24,7 +24,7 @@ Widget buildSalaryExpensesBody(
         ),
         if (items.isNotEmpty)
           SliverPadding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 96),
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
             sliver: SliverList.builder(
               itemCount: items.length,
               itemBuilder: (context, index) {
