@@ -32,7 +32,9 @@ class SalaryExpenseTile extends StatelessWidget {
         expense.spentOn!.toIso8601String().split('T').first,
       if (expense.dueOn != null)
         '${context.tr("Due date")} ${expense.dueOn!.toIso8601String().split("T").first}',
-      if (expense.frequency != null)
+      if (expense.frequency == 'monthly' && expense.occurrences == null)
+        context.tr('Until cancelled')
+      else if (expense.frequency != null)
         '${context.tr(expense.frequency!)} ${expense.position}/${expense.occurrences}',
       context.tr(expense.isPaid ? 'Paid' : 'Planned'),
       if (!hidden && expense.note?.trim().isNotEmpty == true)

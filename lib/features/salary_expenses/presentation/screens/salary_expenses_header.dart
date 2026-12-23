@@ -7,8 +7,10 @@ import '../cubit/salary_expenses_cubit.dart';
 import '../widgets/budget_filter_sheet.dart';
 import '../widgets/budget_goals.dart';
 import '../widgets/budget_insights.dart';
+import '../widgets/budget_settings.dart';
 import '../widgets/salary_budget_summary_card.dart';
 import '../widgets/salary_expense_category_chips.dart';
+import 'cycle_navigation.dart';
 
 Widget buildSalaryExpensesHeader(
   BuildContext context,
@@ -16,43 +18,13 @@ Widget buildSalaryExpensesHeader(
   SalaryExpensesState s,
   BudgetPreferences? p,
 ) {
-  final now = p?.now ?? DateTime.now();
-  final delta = (now.year - s.year) * 12 + now.month - s.month;
+  final now = p?.now ?? c.today;
+
   return Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     spacing: 14,
     children: [
-      Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          IconButton(
-            tooltip: context.tr('Previous month'),
-            onPressed: s.busy || s.year == 2020 && s.month == 1
-                ? null
-                : () => c.changeMonth(-1),
-            icon: const Icon(Icons.chevron_left),
-          ),
-          Text(
-            MaterialLocalizations.of(context)
-                .formatMonthYear(DateTime(s.year, s.month)),
-            style: Theme.of(context).textTheme.titleMedium,
-          ),
-          IconButton(
-            tooltip: context.tr('Next month'),
-            onPressed: s.busy || s.year == 2100 && s.month == 12
-                ? null
-                : () => c.changeMonth(1),
-            icon: const Icon(Icons.chevron_right),
-          ),
-        ],
-      ),
-      if (delta != 0)
-        Center(
-          child: TextButton(
-            onPressed: s.busy ? null : () => c.changeMonth(delta),
-            child: Text(context.tr('Current month')),
-          ),
-        ),
+      if (c.payday != null) cycleNavigation(context, c),
       if (s.loading) const AppContentLoading(rows: 3),
       if (s.error != null) ...[
         Text(
@@ -61,9 +33,18 @@ Widget buildSalaryExpensesHeader(
         ),
         TextButton(onPressed: c.load, child: Text(context.tr('Retry'))),
       ],
+      if (s.ready &&
+          p != null &&
+          s.cycle != null &&
+          p.prefs?.containsKey('${p.key}.day') == false)
+        OutlinedButton.icon(
+          icon: const Icon(Icons.event),
+          onPressed: s.busy ? null : () => budgetSettings(context, p, c),
+          label: Text(context.tr('Choose your monthly payday')),
+        ),
       if (s.ready) ...[
         SalaryBudgetSummaryCard(state: s),
-        budgetInsights(context, s, p?.payday ?? 1, now),
+        budgetInsights(context, c, now),
         if (!s.hidden) budgetGoals(context, c),
         if (s.notice != null) Text(context.tr(s.notice!)),
         Align(
@@ -85,7 +66,7 @@ Widget buildSalaryExpensesHeader(
               child: Text(
                 context.tr(
                   s.items.isEmpty
-                      ? 'No expenses recorded for this month yet.'
+                      ? 'No expenses for this cycle yet.'
                       : 'No matching expenses',
                 ),
               ),

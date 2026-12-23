@@ -4,13 +4,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shiftly/core/localization/app_localizations.dart';
 
+import '../../domain/cycle_repository.dart';
 import '../../domain/salary_expenses_repository.dart';
 import '../budget_alerts.dart';
 import '../budget_preferences.dart';
 import '../cubit/salary_expenses_cubit.dart';
-import '../widgets/budget_copy.dart';
-import '../widgets/budget_settings.dart';
 import '../widgets/salary_expense_form_sheet.dart';
+import 'budget_actions.dart';
 import 'salary_expenses_body.dart';
 
 class SalaryExpensesScreen extends StatelessWidget {
@@ -31,14 +31,23 @@ class SalaryExpensesScreen extends StatelessWidget {
   final BudgetPreferences? settings;
   @override
   Widget build(BuildContext context) => BlocProvider(
-    create: (_) => SalaryExpensesCubit(
-      repository: repository,
-      workspaceId: workspaceId,
-      year: year,
-      month: month,
-      netPayable: netPayable,
-      currency: currency,
-    )..load(),
+    create: (_) {
+      final c = SalaryExpensesCubit(
+        repository: repository,
+        workspaceId: workspaceId,
+        year: year,
+        month: month,
+        netPayable: netPayable,
+        currency: currency,
+      );
+      if (settings == null || repository is! CycleRepository) {
+        unawaited(c.load());
+      } else {
+        c.clock = () => settings!.now;
+        unawaited(c.configure(settings!.payday));
+      }
+      return c;
+    },
     child: BlocConsumer<SalaryExpensesCubit, SalaryExpensesState>(
       listenWhen: (a, b) =>
           a.busy && !b.busy && b.ready && settings?.notify == true,
@@ -57,26 +66,7 @@ class SalaryExpensesScreen extends StatelessWidget {
                         Navigator.of(context, rootNavigator: true).maybePop(),
                   ),
             title: Text(context.tr('My budget')),
-            actions: [
-              IconButton(
-                tooltip: context.tr('Hide amounts'),
-                onPressed: disabled ? null : c.hide,
-                icon: Icon(s.hidden ? Icons.visibility_off : Icons.visibility),
-              ),
-              IconButton(
-                tooltip: context.tr('Copy previous month'),
-                onPressed: disabled ? null : () => previewCopy(context, c),
-                icon: const Icon(Icons.copy_all_outlined),
-              ),
-              if (settings != null)
-                IconButton(
-                  tooltip: context.tr('Settings'),
-                  onPressed: disabled
-                      ? null
-                      : () => budgetSettings(context, settings!, c),
-                  icon: const Icon(Icons.settings_outlined),
-                ),
-            ],
+            actions: budgetActions(context, c, settings),
           ),
           bottomNavigationBar: SafeArea(
             top: false,

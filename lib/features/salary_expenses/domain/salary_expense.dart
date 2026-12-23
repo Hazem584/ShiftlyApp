@@ -12,6 +12,7 @@ class SalaryExpense {
     this.note,
     this.isPaid = false,
     this.spentOn,
+    this.fundingMonth,
     this.dueOn,
     this.customCategory,
     this.seriesId,
@@ -29,7 +30,7 @@ class SalaryExpense {
   final String title;
   final double amount;
   final SalaryExpenseCategory category;
-  final String? note;
+  final String? note, fundingMonth;
   final bool isPaid;
   final DateTime? spentOn, dueOn;
   final String? customCategory, seriesId, frequency, goalId, copiedFrom;
@@ -45,6 +46,7 @@ class SalaryExpense {
     category: SalaryExpenseCategory.fromApi(json['category']?.toString()),
     note: json['note']?.toString(),
     isPaid: json['isPaid'] == true,
+    fundingMonth: json["fundingMonth"],
     spentOn: DateTime.tryParse(json['spentOn']?.toString() ?? ''),
     dueOn: DateTime.tryParse(json['dueOn']?.toString() ?? ''),
     customCategory: json['customCategory'],
@@ -73,6 +75,7 @@ class SalaryExpense {
     note: note ?? this.note,
     isPaid: isPaid ?? this.isPaid,
     spentOn: spentOn,
+    fundingMonth: fundingMonth,
     dueOn: dueOn,
     customCategory: customCategory,
     seriesId: seriesId,

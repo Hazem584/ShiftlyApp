@@ -14,7 +14,7 @@ Widget buildSalaryBudgetTotalsRow(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(context.tr('Net payable'), style: theme.textTheme.labelSmall),
+            Text(context.tr('Cycle budget'), style: theme.textTheme.labelSmall),
             Text(
               netPayableText,
               style: theme.textTheme.titleSmall?.copyWith(
@@ -29,7 +29,7 @@ Widget buildSalaryBudgetTotalsRow(
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
             Text(
-              context.tr('Total expenses'),
+              context.tr('Total allocated'),
               style: theme.textTheme.labelSmall,
             ),
             Text(

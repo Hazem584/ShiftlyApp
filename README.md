@@ -90,3 +90,9 @@ The app uses `stream_chat_flutter` 10.7.0 through its chat transport, retaining 
 Deploy the companion backend with `STREAM_CHAT_ENABLED=false` first, then release this client before enabling Stream. The client discovers the provider through `/workspaces/:workspaceId/chat/stream/configuration`. Existing messages remain readable through paginated legacy history; new messages, reactions, pins and attachments use Stream after activation. Do not toggle providers back and forth after accepting new messages, because Stream history remains in Stream.
 
 Backend setup and the signed webhook used by Firebase push notifications are documented in the backend README. Confirm message delivery on two real accounts, reconnect recovery and a background push before enabling the service for everyone. Older clients must update before sending when Stream is enabled.
+
+## My budget
+
+Deploy the budget cycle migration and API first. Set Payday under My budget settings on each device. The cycle beginning 7 January uses the December salary estimate and ends 6 February. A closed payslip never confirms receipt. Enter opening funds separately or copy the previous uncommitted balance. Confirm the actual salary once received. Daily spending uses confirmed funds after expenses and unallocated savings commitments, rounded down to cents.
+
+Select Next salary to plan payments. The payment date selects a cycle automatically, with a funding override for the first payment. An optional deadline takes precedence in the payment calendar. Monthly schedules may continue until stopped within the supported calendar. Enable budget reminders for private local notifications. The calendar projects recorded funds and the next salary only, even for 90 days. Undated legacy expenses stay in their original month.

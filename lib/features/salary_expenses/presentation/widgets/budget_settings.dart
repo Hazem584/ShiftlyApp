@@ -85,5 +85,7 @@ Future<void> budgetSettings(
       ),
     ),
   );
-  if (!c.isClosed) c.filter(c.state.filter);
+  if (!c.isClosed && c.payday != null && c.payday != p.payday) {
+    await c.configure(p.payday);
+  }
 }

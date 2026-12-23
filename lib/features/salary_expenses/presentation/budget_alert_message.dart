@@ -8,7 +8,7 @@ String? budgetAlertMessage(SalaryExpensesState s) {
       (e) => e.isPaid && e.category == SalaryExpenseCategory.savings,
     ),
   );
-  return s.netPayable > 0 && s.spentRatio >= .8
+  return s.budget > 0 && s.spentRatio >= .8
       ? 'You allocated at least 80% of your income'
       : unpaid >= 3
       ? 'You have several unpaid commitments'

@@ -3,6 +3,7 @@ import 'package:shiftly/core/localization/app_localizations.dart';
 
 import 'budget_date_tile.dart';
 import 'budget_draft.dart';
+import 'series_edit.dart';
 
 const _repeatLabels = {
   'weekly': 'Weekly',
@@ -16,18 +17,7 @@ Widget buildBudgetRepeatSection(
   VoidCallback update,
 ) {
   final theme = Theme.of(context);
-  if (d.initial != null) {
-    if (d.initial?.seriesId == null) return const SizedBox.shrink();
-    return SwitchListTile(
-      contentPadding: EdgeInsets.zero,
-      title: Text(context.tr('Also edit future unpaid payments')),
-      value: d.following,
-      onChanged: (v) {
-        d.following = v;
-        update();
-      },
-    );
-  }
+  if (d.initial != null) return seriesEdit(context, d, update);
   return Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     spacing: 8,
@@ -54,12 +44,23 @@ Widget buildBudgetRepeatSection(
               onSelected: (on) {
                 d.frequency = on ? entry.key : null;
                 d.end = null;
+                d.ongoing = false;
                 update();
               },
             ),
         ],
       ),
-      if (d.frequency != null) ...[
+      if (d.frequency == 'monthly')
+        SwitchListTile(
+          title: Text(context.tr('Until cancelled')),
+          value: d.ongoing,
+          onChanged: (v) {
+            d.ongoing = v;
+            d.end = null;
+            update();
+          },
+        ),
+      if (d.frequency != null && !d.ongoing) ...[
         budgetDateTile(
           context,
           label: 'End date',

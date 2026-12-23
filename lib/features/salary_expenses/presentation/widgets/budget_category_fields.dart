@@ -70,7 +70,10 @@ Widget budgetCategories(
                 child: Text(g['title'] as String),
               ),
           ],
-          onChanged: (v) => d.goal = v == '' ? null : v,
+          onChanged: (v) {
+            d.goal = v == '' ? null : v;
+            update();
+          },
         ),
     ],
   );

@@ -29,10 +29,11 @@ class SalaryExpensesCubit extends SalaryExpensesCubitBase with BudgetCopy {
     Json extra = const {},
   }) => mutate(
     () async {
+      final date = DateTime.tryParse(extra['spentOn'] ?? '');
       final c = await repository.create(
         workspaceId: workspaceId,
-        year: state.year,
-        month: state.month,
+        year: date?.year ?? state.year,
+        month: date?.month ?? state.month,
         title: title,
         amount: amount,
         category: category,
@@ -40,7 +41,7 @@ class SalaryExpensesCubit extends SalaryExpensesCubitBase with BudgetCopy {
         isPaid: isPaid,
         extra: extra,
       );
-      if (!isClosed) {
+      if (!isClosed && state.cycle == null) {
         emit(
           state.copyWith(
             items: [c, ...state.items],
@@ -50,8 +51,8 @@ class SalaryExpensesCubit extends SalaryExpensesCubitBase with BudgetCopy {
       }
     },
     sync:
-        extra['dueOn'] != null ||
         extra['frequency'] != null ||
+        extra['dueOn'] != null ||
         extra['goalId'] != null ||
         extra['customCategory'] != null,
   );
@@ -74,7 +75,7 @@ class SalaryExpensesCubit extends SalaryExpensesCubitBase with BudgetCopy {
         isPaid: isPaid,
         extra: extra,
       );
-      if (!isClosed) {
+      if (!isClosed && state.cycle == null) {
         emit(
           state.copyWith(
             items: [for (final i in state.items) i.id == id ? u : i],

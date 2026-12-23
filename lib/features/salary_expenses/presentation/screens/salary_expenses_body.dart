@@ -7,6 +7,7 @@ import '../widgets/budget_confirm.dart';
 import '../widgets/salary_expense_form_sheet.dart';
 import '../widgets/salary_expense_tile.dart';
 import 'salary_expenses_header.dart';
+import 'timeline.dart';
 
 Widget buildSalaryExpensesBody(
   BuildContext context,
@@ -14,6 +15,7 @@ Widget buildSalaryExpensesBody(
   SalaryExpensesState s,
   BudgetPreferences? p,
 ) {
+  if (s.timeline) return Timeline(c);
   final rows = s.visibleItems;
   return RefreshIndicator(
     onRefresh: c.load,

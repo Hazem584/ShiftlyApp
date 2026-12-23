@@ -16,10 +16,12 @@ Widget budgetInsightLine(
     children: [
       Expanded(child: Text(localized ? label : context.tr(label))),
       const SizedBox(width: 12),
-      Text(
-        value,
-        textAlign: TextAlign.end,
-        style: const TextStyle(fontWeight: FontWeight.w700),
+      Flexible(
+        child: Text(
+          value,
+          textAlign: TextAlign.end,
+          style: const TextStyle(fontWeight: FontWeight.w700),
+        ),
       ),
     ],
   ),
@@ -66,7 +68,7 @@ Widget budgetSpendingExpansion(
       budgetInsightLine(
         context,
         'Savings',
-        '${s.money(saved)} • ${s.netPayable > 0 ? (saved * 100 / s.netPayable).toStringAsFixed(1) : "—"}%',
+        '${s.money(saved)} • ${s.income > 0 ? (saved * 100 / s.income).toStringAsFixed(1) : "—"}%',
       ),
       for (final row in sorted) ...[
         budgetInsightLine(

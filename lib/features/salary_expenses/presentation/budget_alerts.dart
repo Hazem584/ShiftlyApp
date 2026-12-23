@@ -75,7 +75,10 @@ Future<void> syncBudgetAlerts(
           );
           if (dates.length >= 20) break;
         }
-        if (now.year != s.year || now.month != s.month) return;
+        if (!(s.cycle?.contains(now) ??
+            (now.year == s.year && now.month == s.month))) {
+          return;
+        }
         final key = '${p.key}.alert.${s.year}.${s.month}';
         final text = budgetAlertMessage(s);
         if (text != null && p.prefs?.getString(key) != text) {

@@ -46,7 +46,7 @@ Widget buildExpensePaidSwitch(
     clipBehavior: Clip.antiAlias,
     child: SwitchListTile(
       contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
-      title: Text(context.tr('Already paid?')),
+      title: Text(context.tr(paid ? 'Already paid' : 'Pay later')),
       subtitle: Text(
         context.tr(
           paid ? 'Counted as paid now' : 'Saved as an upcoming planned expense',

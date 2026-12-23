@@ -1,13 +1,16 @@
 import '../../domain/budget_math.dart';
+import '../../domain/pay_cycle.dart';
 import '../../domain/salary_expense.dart';
 import '../../domain/salary_expense_category.dart';
 import '../cubit/salary_expenses_cubit.dart';
 
 class BudgetDraft {
   BudgetDraft(this.c, this.initial) {
-    final s = c.state, e = initial, now = DateTime.now();
+    final s = c.state, e = initial, now = c.today;
+    funding = e?.fundingMonth;
     date =
         e?.spentOn ??
+        (s.cycle?.contains(now) == true ? now : s.cycle?.start) ??
         DateTime(
           s.year,
           s.month,
@@ -31,6 +34,15 @@ class BudgetDraft {
   bool following = false;
   late SalaryExpenseCategory category;
   String? goal, frequency;
+  String? funding;
+  bool ongoing = false;
+  DateTime get target => funding != null
+      ? paydayAt(
+          int.parse(funding!.substring(0, 4)),
+          int.parse(funding!.substring(5)),
+          c.payday!,
+        )
+      : cycleOf(date, c.payday ?? 1);
   String count = '12';
   int get length {
     if (end != null) return occurrenceCount(date, end!, frequency!);
@@ -41,13 +53,17 @@ class BudgetDraft {
   Future<bool> save() {
     final extra = {
       'spentOn': isoDay(date),
+      if (c.payday != null) 'fundingMonth': funding,
       'dueOn': due == null ? null : isoDay(due!),
       'customCategory':
           category == SalaryExpenseCategory.other && custom.trim().isNotEmpty
           ? custom.trim()
           : null,
       'goalId': category == SalaryExpenseCategory.savings ? goal : null,
-      if (frequency != null) ...{'frequency': frequency, 'occurrences': length},
+      if (frequency != null) ...{
+        'frequency': frequency,
+        if (ongoing) 'ongoing': true else 'occurrences': length,
+      },
       if (initial != null) 'following': following,
     };
     final value = parseMoney(amount)!;

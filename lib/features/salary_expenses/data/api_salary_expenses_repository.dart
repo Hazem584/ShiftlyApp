@@ -2,8 +2,9 @@ import '../domain/budget_info.dart';
 import '../domain/salary_expense.dart';
 import '../domain/salary_expense_category.dart';
 import 'budget_reads.dart';
+import 'cycle_reads.dart';
 
-class ApiSalaryExpensesRepository extends BudgetReads {
+class ApiSalaryExpensesRepository extends BudgetReads with CycleReads {
   ApiSalaryExpensesRepository(super.dio);
   @override
   Future<SalaryExpense> create({

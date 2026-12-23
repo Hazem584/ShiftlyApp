@@ -1,13 +1,15 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shiftly/core/error/api_error_parser.dart';
 
+import '../../domain/pay_cycle.dart';
 import '../../domain/salary_expenses_repository.dart';
 import 'budget_filter.dart';
 import 'budget_mutation.dart';
+import 'cycle_actions.dart';
 import 'salary_expenses_state.dart';
 
 abstract class SalaryExpensesCubitBase extends Cubit<SalaryExpensesState>
-    with BudgetMutation {
+    with BudgetMutation, CycleActions {
   SalaryExpensesCubitBase({
     required this.repository,
     required this.workspaceId,
@@ -33,6 +35,7 @@ abstract class SalaryExpensesCubitBase extends Cubit<SalaryExpensesState>
     return fetch(dt.year, dt.month);
   }
 
+  @override
   Future<void> fetch(int y, int m) async {
     if (isClosed || state.busy || y < 2020 || y > 2100) return;
     emit(
@@ -49,6 +52,11 @@ abstract class SalaryExpensesCubitBase extends Cubit<SalaryExpensesState>
       ),
     );
     try {
+      if (payday != null) {
+        final fresh = await snapshot(paydayAt(y, m, payday!));
+        if (!isClosed) emit(fresh.copyWith(filter: state.filter));
+        return;
+      }
       final (b, s, i) = await (
         repository.list(workspaceId, y, m),
         repository.salary(workspaceId, y, m),

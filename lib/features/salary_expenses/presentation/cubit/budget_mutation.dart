@@ -7,6 +7,7 @@ mixin BudgetMutation on Cubit<SalaryExpensesState> {
   SalaryExpensesRepository get repository;
   String get workspaceId;
   void failure(Object e);
+  Future<void> reloadCycle();
   Future<bool> mutate(
     Future<dynamic> Function() action, {
     bool sync = false,
@@ -20,8 +21,12 @@ mixin BudgetMutation on Cubit<SalaryExpensesState> {
       return false;
     }
     if (isClosed) return true;
-    if (sync) {
+    if (sync || state.cycle != null) {
       try {
+        if (state.cycle != null) {
+          await reloadCycle();
+          return true;
+        }
         final (b, i) = await (
           repository.list(workspaceId, state.year, state.month),
           repository.overview(workspaceId, state.year, state.month),

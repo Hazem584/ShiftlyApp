@@ -35,7 +35,9 @@ class SalaryBudgetSummaryCard extends StatelessWidget {
               context.tr(
                 state.isOverBudget
                     ? 'Over budget by'
-                    : 'Remaining after expenses',
+                    : state.cycle?.received == null
+                    ? 'Expected after commitments'
+                    : 'After commitments',
               ),
               style: theme.textTheme.labelMedium?.copyWith(
                 color: colors.onSurfaceVariant,
@@ -72,8 +74,8 @@ class SalaryBudgetSummaryCard extends StatelessWidget {
             const Divider(height: 24),
             buildSalaryBudgetTotalsRow(
               context,
-              netPayableText: money(state.netPayable),
-              totalExpensesText: money(state.totalExpenses),
+              netPayableText: money(state.budget),
+              totalExpensesText: money(state.allocated),
               accent: accent,
             ),
           ],
