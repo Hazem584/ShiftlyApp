@@ -15,6 +15,7 @@ Widget buildSalaryExpenseFormTextFields(BuildContext context, BudgetDraft d) =>
           maxLength: 120,
           decoration: InputDecoration(
             labelText: context.tr('Expense title'),
+            hintText: context.tr('e.g. Rent, Internet, Transport'),
             counterText: '',
           ),
         ),
@@ -25,6 +26,7 @@ Widget buildSalaryExpenseFormTextFields(BuildContext context, BudgetDraft d) =>
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
           decoration: InputDecoration(
             labelText: context.tr('Amount'),
+            hintText: '0.00',
             suffixText: d.c.state.currency,
           ),
         ),

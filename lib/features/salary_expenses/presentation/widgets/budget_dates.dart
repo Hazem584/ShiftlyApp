@@ -1,94 +1,47 @@
 import 'package:flutter/material.dart';
-import 'package:shiftly/core/localization/app_localizations.dart';
 
-import '../../domain/budget_math.dart';
+import 'budget_date_tile.dart';
 import 'budget_draft.dart';
-import 'budget_frequency_picker.dart';
+import 'budget_repeat_section.dart';
 
 Widget budgetDates(BuildContext context, BudgetDraft d, VoidCallback update) {
   final y = d.date.year, m = d.date.month;
-  Widget pick(
-    String label,
-    DateTime? value,
-    void Function(DateTime?) change, {
-    bool month = false,
-    bool end = false,
-  }) => Row(
-    children: [
-      Expanded(
-        child: TextButton.icon(
-          icon: const Icon(Icons.calendar_today_outlined, size: 16),
-          label: Text(
-            '${context.tr(label)}  ${value == null ? "—" : isoDay(value)}',
-          ),
-          onPressed: () async {
-            final date = await showDatePicker(
-              context: context,
-              useRootNavigator: false,
-              initialDate: (value ?? d.date).year > 2100
-                  ? DateTime(2100, 12, 31)
-                  : value ?? d.date,
-              firstDate: month
-                  ? DateTime(y, m)
-                  : end
-                  ? d.date
-                  : DateTime(2020),
-              lastDate: month ? DateTime(y, m + 1, 0) : DateTime(2100, 12, 31),
-            );
-            if (date != null && context.mounted) {
-              change(date);
-              update();
-            }
-          },
-        ),
-      ),
-      if (!month && value != null)
-        IconButton(
-          onPressed: () {
-            change(null);
-            update();
-          },
-          icon: const Icon(Icons.close),
-        ),
-    ],
-  );
   return Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     spacing: 10,
     children: [
-      pick('Expense date', d.date, (v) {
-        d.date = v!;
-        d.end = null;
-      }, month: true),
-      pick('Due date', d.due, (v) => d.due = v),
-      if (d.initial == null) ...[
-        budgetFrequencyPicker(context, d, update),
-        if (d.frequency != null) ...[
-          pick('End date', d.end, (v) => d.end = v, end: true),
-          if (d.end == null)
-            TextFormField(
-              initialValue: d.count,
-              keyboardType: TextInputType.number,
-              decoration: InputDecoration(
-                labelText: context.tr('Payments (2–520)'),
-              ),
-              onChanged: (v) => d.count = v,
-            )
-          else
-            Text('${context.tr("Payments")} • ${d.length}'),
-          Text(
-            context.tr('Amount per payment. Only the first can start paid.'),
-          ),
-        ],
-      ] else if (d.initial?.seriesId != null)
-        SwitchListTile(
-          title: Text(context.tr('Also edit future unpaid payments')),
-          value: d.following,
-          onChanged: (v) {
-            d.following = v;
+      budgetDateTile(
+        context,
+        label: 'Expense date',
+        subtitle: 'Day this expense belongs to',
+        value: d.date,
+        initialDate: d.date,
+        firstDate: DateTime(y, m),
+        lastDate: DateTime(y, m + 1, 0),
+        allowClear: false,
+        onChanged: (v) {
+          if (v != null) {
+            d.date = v;
+            d.end = null;
             update();
-          },
-        ),
+          }
+        },
+      ),
+      budgetDateTile(
+        context,
+        label: 'Due date (optional)',
+        subtitle: 'Payment deadline',
+        value: d.due,
+        initialDate: d.due ?? d.date,
+        firstDate: DateTime(2020),
+        lastDate: DateTime(2100, 12, 31),
+        allowClear: true,
+        onChanged: (v) {
+          d.due = v;
+          update();
+        },
+      ),
+      buildBudgetRepeatSection(context, d, update),
     ],
   );
 }

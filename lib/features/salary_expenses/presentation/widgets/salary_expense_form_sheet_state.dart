@@ -5,8 +5,8 @@ import '../../domain/budget_math.dart';
 import 'budget_category_fields.dart';
 import 'budget_dates.dart';
 import 'budget_draft.dart';
-import 'budget_form_title.dart';
 import 'salary_expense_form_fields.dart';
+import 'salary_expense_form_layout.dart';
 import 'salary_expense_form_sheet.dart';
 
 class SalaryExpenseFormSheetState extends State<SalaryExpenseFormSheet> {
@@ -14,6 +14,7 @@ class SalaryExpenseFormSheetState extends State<SalaryExpenseFormSheet> {
   bool saving = false;
   String? error;
   void update() => setState(() {});
+
   Future<void> save() async {
     if (parseMoney(d.amount) == null || d.title.trim().isEmpty) {
       return setState(() => error = 'Enter a valid title and positive amount.');
@@ -25,76 +26,75 @@ class SalaryExpenseFormSheetState extends State<SalaryExpenseFormSheet> {
     final ok = await d.save();
     if (!mounted) return;
     if (ok) return Navigator.pop(context);
-    final message = d.c.state.error ?? 'Please try again';
-    setState(() => (saving = false, error = message));
+    setState(() {
+      saving = false;
+      error = d.c.state.error ?? 'Please try again';
+    });
   }
 
   @override
-  Widget build(BuildContext context) => PopScope(
-    canPop: !saving,
-    child: SafeArea(
-      child: SingleChildScrollView(
-        padding: EdgeInsets.fromLTRB(
-          20,
-          8,
-          20,
-          20 + MediaQuery.viewInsetsOf(context).bottom,
-        ),
-        child: AbsorbPointer(
-          absorbing: saving,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 12,
-            children: [
-              budgetFormTitle(context, widget.initial == null),
-              buildSalaryExpenseFormTextFields(context, d),
-              SwitchListTile(
-                contentPadding: EdgeInsets.zero,
-                title: Text(context.tr('Mark as paid')),
-                value: d.paid,
-                onChanged: (v) => setState(() => d.paid = v),
-              ),
-              ExpansionTile(
-                tilePadding: EdgeInsets.zero,
-                shape: const Border(),
-                collapsedShape: const Border(),
-                childrenPadding: const EdgeInsets.symmetric(vertical: 8),
-                initiallyExpanded: widget.initial != null,
-                title: Text(context.tr('Category, dates and repeat')),
-                children: [
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    spacing: 12,
-                    children: [
-                      budgetCategories(context, d, update),
-                      budgetDates(context, d, update),
-                      TextFormField(
-                        initialValue: d.note,
-                        maxLength: 500,
-                        onChanged: (v) => d.note = v,
-                        decoration: InputDecoration(
-                          labelText: context.tr('Note (optional)'),
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return PopScope(
+      canPop: !saving,
+      child: SafeArea(
+        child: Padding(
+          padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+          child: AbsorbPointer(
+            absorbing: saving,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Flexible(
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      spacing: 14,
+                      children: [
+                        buildExpenseSheetHeader(context, isEdit: widget.initial != null),
+                        buildSalaryExpenseFormTextFields(context, d),
+                        buildExpensePaidSwitch(context, paid: d.paid, onChanged: (v) => setState(() => d.paid = v)),
+                        budgetCategories(context, d, update),
+                        ExpansionTile(
+                          tilePadding: EdgeInsets.zero,
+                          shape: const Border(),
+                          collapsedShape: const Border(),
+                          childrenPadding: const EdgeInsets.only(top: 10, bottom: 8),
+                          initiallyExpanded: widget.initial != null,
+                          title: Text(context.tr('Dates, repeat & note (optional)')),
+                          children: [
+                            budgetDates(context, d, update),
+                            const SizedBox(height: 12),
+                            TextFormField(
+                              initialValue: d.note, maxLength: 500, onChanged: (v) => d.note = v,
+                              decoration: InputDecoration(labelText: context.tr('Note (optional)'), hintText: context.tr('Any extra details...'), counterText: ''),
+                            ),
+                          ],
                         ),
-                      ),
+                      ],
+                    ),
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: 8,
+                    children: [
+                      if (error != null) Text(context.tr(error!), style: TextStyle(color: colors.error)),
+                      FilledButton(key: const Key('salary-expense-save-btn'), onPressed: saving ? null : save, child: Text(context.tr('Save expense'))),
                     ],
                   ),
-                ],
-              ),
-              if (error != null)
-                Text(
-                  context.tr(error!),
-                  style: TextStyle(color: Theme.of(context).colorScheme.error),
                 ),
-              FilledButton(
-                key: const Key('salary-expense-save-btn'),
-                onPressed: saving ? null : save,
-                child: Text(context.tr('Save expense')),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }
