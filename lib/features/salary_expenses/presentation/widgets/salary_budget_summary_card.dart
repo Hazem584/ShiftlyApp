@@ -3,6 +3,7 @@ import 'package:shiftly/core/localization/app_localizations.dart';
 import 'package:shiftly/core/theme/app_palette.dart';
 
 import '../cubit/salary_expenses_state.dart';
+import 'budget_privacy_notice.dart';
 import 'salary_budget_totals_row.dart';
 
 class SalaryBudgetSummaryCard extends StatelessWidget {
@@ -28,24 +29,17 @@ class SalaryBudgetSummaryCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Row(
-              children: [
-                Icon(Icons.lock_outline_rounded, size: 15, color: colors.primary),
-                const SizedBox(width: 6),
-                Expanded(
-                  child: Text(
-                    context.tr(
-                      'Personal only — hidden from managers and does not change your payslip',
-                    ),
-                    style: theme.textTheme.labelSmall?.copyWith(color: colors.onSurfaceVariant),
-                  ),
-                ),
-              ],
-            ),
+            budgetPrivacyNotice(context),
             const SizedBox(height: 16),
             Text(
-              context.tr(state.isOverBudget ? 'Over budget by' : 'Remaining after expenses'),
-              style: theme.textTheme.labelMedium?.copyWith(color: colors.onSurfaceVariant),
+              context.tr(
+                state.isOverBudget
+                    ? 'Over budget by'
+                    : 'Remaining after expenses',
+              ),
+              style: theme.textTheme.labelMedium?.copyWith(
+                color: colors.onSurfaceVariant,
+              ),
             ),
             const SizedBox(height: 4),
             Text(
@@ -68,8 +62,12 @@ class SalaryBudgetSummaryCard extends StatelessWidget {
             ),
             const SizedBox(height: 6),
             Text(
-              state.hidden ? '••••' : '${(ratio * 100).round()}% ${context.tr('allocated')}',
-              style: theme.textTheme.labelSmall?.copyWith(color: colors.onSurfaceVariant),
+              state.hidden
+                  ? '••••'
+                  : '${(ratio * 100).round()}% ${context.tr('allocated')}',
+              style: theme.textTheme.labelSmall?.copyWith(
+                color: colors.onSurfaceVariant,
+              ),
             ),
             const Divider(height: 24),
             buildSalaryBudgetTotalsRow(

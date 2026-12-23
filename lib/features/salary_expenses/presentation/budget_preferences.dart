@@ -10,11 +10,16 @@ import 'package:shiftly/core/utils/workspace_time.dart';
 class BudgetPreferences {
   const BudgetPreferences(this.key, this.zone);
   final String key, zone;
-  SharedPreferences? get prefs =>
-      getIt.isRegistered<SharedPreferences>() ? getIt<SharedPreferences>() : null;
+  SharedPreferences? get prefs => getIt.isRegistered<SharedPreferences>()
+      ? getIt<SharedPreferences>()
+      : null;
   DateTime get now => WorkspaceTime.inWorkspace(DateTime.now(), zone);
   bool get mobile =>
-      !kIsWeb && [TargetPlatform.android, TargetPlatform.iOS].contains(defaultTargetPlatform);
+      !kIsWeb &&
+      [
+        TargetPlatform.android,
+        TargetPlatform.iOS,
+      ].contains(defaultTargetPlatform);
   int get alarmBase {
     final digest = sha256.convert(utf8.encode(key)).bytes;
     final slot = (digest[0] << 16) + (digest[1] << 8) + digest[2];
@@ -24,5 +29,6 @@ class BudgetPreferences {
   bool get locked => prefs?.getBool('$key.lock') == true;
   bool get notify => prefs?.getBool('$key.notify') == true;
   int get payday => prefs?.getInt('$key.day') ?? 1;
-  Future<bool> verify(String message) => getIt<BiometricLockService>().authenticate(message);
+  Future<bool> verify(String message) =>
+      getIt<BiometricLockService>().authenticate(message);
 }

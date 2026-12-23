@@ -4,7 +4,7 @@ import 'package:shiftly/core/utils/workspace_time.dart';
 import 'package:timezone/timezone.dart' as tz;
 
 import '../domain/budget_math.dart';
-import '../domain/salary_expense_category.dart';
+import 'budget_alert_message.dart';
 import 'budget_preferences.dart';
 import 'cubit/salary_expenses_state.dart';
 
@@ -33,7 +33,11 @@ Future<void> clearBudgetAlerts([BudgetPreferences? settings]) => _queue = _queue
     })
     .catchError((Object _) {});
 
-Future<void> syncBudgetAlerts(BudgetPreferences p, SalaryExpensesState s, AppLocalizations l) {
+Future<void> syncBudgetAlerts(
+  BudgetPreferences p,
+  SalaryExpensesState s,
+  AppLocalizations l,
+) {
   if (!p.mobile) return Future.value();
   clearBudgetAlerts(p);
   return _queue = _queue
@@ -52,7 +56,13 @@ Future<void> syncBudgetAlerts(BudgetPreferences p, SalaryExpensesState s, AppLoc
           );
           final at = day.isAfter(now)
               ? day
-              : tz.TZDateTime(WorkspaceTime.location(p.zone), due.year, due.month, due.day, 9);
+              : tz.TZDateTime(
+                  WorkspaceTime.location(p.zone),
+                  due.year,
+                  due.month,
+                  due.day,
+                  9,
+                );
           if (!at.isAfter(now) || !dates.add(isoDay(at))) continue;
           await _plugin.zonedSchedule(
             id: p.alarmBase + dates.length,
@@ -67,17 +77,7 @@ Future<void> syncBudgetAlerts(BudgetPreferences p, SalaryExpensesState s, AppLoc
         }
         if (now.year != s.year || now.month != s.month) return;
         final key = '${p.key}.alert.${s.year}.${s.month}';
-        final unpaid = s.items.where((e) => !e.isPaid).length;
-        final saved = s.sum(
-          s.items.where((e) => e.isPaid && e.category == SalaryExpenseCategory.savings),
-        );
-        final text = s.netPayable > 0 && s.spentRatio >= .8
-            ? 'You allocated at least 80% of your income'
-            : unpaid >= 3
-            ? 'You have several unpaid commitments'
-            : saved > (s.info.data['previousSaved'] ?? 0)
-            ? 'Your savings exceeded last month'
-            : null;
+        final text = budgetAlertMessage(s);
         if (text != null && p.prefs?.getString(key) != text) {
           await _plugin.show(
             id: 1610000000,

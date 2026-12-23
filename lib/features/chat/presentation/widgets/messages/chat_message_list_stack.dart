@@ -16,7 +16,8 @@ Widget buildChatMessageListStack(
         controller: state.scroll,
         reverse: true,
         padding: EdgeInsets.fromLTRB(12, 12, 12, widget.bottomPadding),
-        itemCount: widget.messages.length +
+        itemCount:
+            widget.messages.length +
             widget.trailingMessages.length +
             (widget.loadingOlder ? 1 : 0),
         findChildIndexCallback: (key) => findChatMessageChildIndex(widget, key),

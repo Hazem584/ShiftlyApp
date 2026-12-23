@@ -21,28 +21,30 @@ class SalaryExpenseTile extends StatelessWidget {
   final String currency;
   final bool busy, hidden;
   final String plan;
-  final VoidCallback onStop;
-  final VoidCallback onTogglePaid;
-  final VoidCallback onEdit;
-  final VoidCallback onDelete;
+  final VoidCallback onStop, onTogglePaid, onEdit, onDelete;
 
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final sub = [
       expense.customCategory ?? context.tr(expense.category.label),
-      if (expense.spentOn != null) expense.spentOn!.toIso8601String().split('T').first,
+      if (expense.spentOn != null)
+        expense.spentOn!.toIso8601String().split('T').first,
       if (expense.dueOn != null)
         '${context.tr("Due date")} ${expense.dueOn!.toIso8601String().split("T").first}',
       if (expense.frequency != null)
         '${context.tr(expense.frequency!)} ${expense.position}/${expense.occurrences}',
       context.tr(expense.isPaid ? 'Paid' : 'Planned'),
-      if (!hidden && expense.note?.trim().isNotEmpty == true) expense.note!.trim(),
+      if (!hidden && expense.note?.trim().isNotEmpty == true)
+        expense.note!.trim(),
     ].join(' • ');
     return Card(
       margin: EdgeInsets.zero,
       child: ListTile(
-        leading: Checkbox(value: expense.isPaid, onChanged: busy ? null : (_) => onTogglePaid()),
+        leading: Checkbox(
+          value: expense.isPaid,
+          onChanged: busy ? null : (_) => onTogglePaid(),
+        ),
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -54,7 +56,9 @@ class SalaryExpenseTile extends StatelessWidget {
               ),
             ),
             Text(
-              hidden ? '••••' : '-${expense.amount.toStringAsFixed(2)} $currency',
+              hidden
+                  ? '••••'
+                  : '-${expense.amount.toStringAsFixed(2)} $currency',
               style: TextStyle(
                 fontWeight: FontWeight.w700,
                 color: expense.isPaid ? colors.onSurfaceVariant : colors.error,
@@ -71,11 +75,21 @@ class SalaryExpenseTile extends StatelessWidget {
             if (value == 'delete') onDelete();
           },
           itemBuilder: (_) => [
-            if (!hidden) PopupMenuItem(value: 'edit', child: Text(context.tr('Edit expense'))),
+            if (!hidden)
+              PopupMenuItem(
+                value: 'edit',
+                child: Text(context.tr('Edit expense')),
+              ),
             if (expense.seriesId != null)
-              PopupMenuItem(value: 'stop', child: Text(context.tr('Stop future payments'))),
+              PopupMenuItem(
+                value: 'stop',
+                child: Text(context.tr('Stop future payments')),
+              ),
 
-            PopupMenuItem(value: 'delete', child: Text(context.tr('Delete expense'))),
+            PopupMenuItem(
+              value: 'delete',
+              child: Text(context.tr('Delete expense')),
+            ),
           ],
         ),
       ),

@@ -7,9 +7,7 @@ import 'package:shiftly/features/dashboard/data/mock_dashboard_repository.dart';
 import 'package:shiftly/features/employees/data/mock_employee_repository.dart';
 
 void main() {
-  testWidgets('compact RTL attendance tabs support large text', (
-    tester,
-  ) async {
+  testWidgets('compact RTL attendance tabs support large text', (tester) async {
     await tester.binding.setSurfaceSize(const Size(320, 800));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     var selected = 0;

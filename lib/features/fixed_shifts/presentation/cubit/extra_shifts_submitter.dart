@@ -49,7 +49,14 @@ Future<bool> submitExtraShiftIntent(
       canonical,
     );
   } catch (error) {
-    return await handleExtraSubmitError(cubit, scope, gen, owner, intent, error);
+    return await handleExtraSubmitError(
+      cubit,
+      scope,
+      gen,
+      owner,
+      intent,
+      error,
+    );
   } finally {
     cubit.releaseMutation(scope, gen, owner);
   }

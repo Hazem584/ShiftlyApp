@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:shiftly/core/error/api_error_parser.dart';
 import 'package:shiftly/core/localization/app_localizations.dart';
 import 'package:shiftly/features/employee_experience/presentation/employee_form_surface.dart';
 import 'package:shiftly/features/team_work/domain/attendance_overtime_preview.dart';
@@ -7,59 +6,12 @@ import 'package:shiftly/features/team_work/presentation/widgets/edit_attendance_
 import 'package:shiftly/features/team_work/presentation/widgets/manager_overtime_adjuster.dart';
 
 import 'attendance_day_editor_actions.dart';
-import 'edit_attendance_day_dialog.dart';
-import 'edit_attendance_day_submit.dart';
+import 'edit_attendance_day_dialog_actions.dart';
 
-class EditAttendanceDayDialogState extends State<EditAttendanceDayDialog> {
-  final _form = GlobalKey<FormState>();
-  final _reason = TextEditingController();
-  late final _overtime = TextEditingController(text: widget.entry.attendance?.overtimeOverrideMinutes?.toString());
-  late final _fb = defaultAttendanceRange(widget.date);
-  late DateTime _start =
-      widget.entry.attendance?.clockInAt ?? widget.entry.shift?.startsAt ?? _fb.start;
-  late DateTime _end =
-      widget.entry.attendance?.clockOutAt ?? widget.entry.shift?.endsAt ?? _fb.end;
-  String _kind = 'FORGOT_TO_RECORD';
-  bool _busy = false;
-  String? _error;
-  @override
-  void dispose() {
-    _reason.dispose();
-    _overtime.dispose();
-    super.dispose();
-  }
-
-  Future<void> _save() async {
-    if (_busy || !_form.currentState!.validate()) return;
-    final periodError = validateCompletedAttendancePeriod(_start, _end);
-    if (periodError != null) return setState(() => _error = periodError);
-    setState(() => (_busy = true, _error = null));
-    try {
-      await submitAttendanceDayEdit(
-        repository: widget.repository,
-        workspaceId: widget.workspaceId,
-        manager: widget.manager,
-        entry: widget.entry,
-        date: widget.date,
-        reasonKind: _kind,
-        start: _start,
-        end: _end,
-        reason: _reason.text,
-        overtimeOverrideMinutes: int.tryParse(_overtime.text),
-      );
-      if (mounted) Navigator.pop(context, true);
-    } catch (error) {
-      if (mounted) {
-        setState(
-          () => (_busy = false, _error = ApiErrorParser.parse(error).message),
-        );
-      }
-    }
-  }
-
+class EditAttendanceDayDialogState extends EditAttendanceDayDialogActions {
   @override
   Widget build(BuildContext context) => PopScope(
-    canPop: !_busy,
+    canPop: !busy,
     child: EmployeeFormSurface(
       title: Text(
         context.tr(
@@ -68,31 +20,31 @@ class EditAttendanceDayDialogState extends State<EditAttendanceDayDialog> {
       ),
       scrollable: true,
       content: EditAttendanceDayForm(
-        formKey: _form,
+        formKey: form,
         employeeName: widget.entry.employee.displayName,
         manager: widget.manager,
-        kind: _kind,
-        start: _start,
-        end: _end,
+        kind: kind,
+        start: start,
+        end: end,
         overtime: ManagerOvertimeAdjuster(
-          preview: previewAttendanceOvertime(widget.entry, _start, _end),
-          busy: _busy,
+          preview: previewAttendanceOvertime(widget.entry, start, end),
+          busy: busy,
           manager: widget.manager,
-          controller: _overtime,
+          controller: overtime,
         ),
         timezone: widget.timezone,
-        busy: _busy,
-        reasonController: _reason,
-        error: _error,
-        onKindChanged: (value) => setState(() => _kind = value),
-        onStartChanged: (value) => setState(() => _start = value),
-        onEndChanged: (value) => setState(() => _end = value),
+        busy: busy,
+        reasonController: reason,
+        error: error,
+        onKindChanged: (value) => setState(() => kind = value),
+        onStartChanged: (value) => setState(() => start = value),
+        onEndChanged: (value) => setState(() => end = value),
       ),
       actions: attendanceDayEditorActions(
         context,
-        busy: _busy,
+        busy: busy,
         manager: widget.manager,
-        onSave: _save,
+        onSave: save,
       ),
     ),
   );

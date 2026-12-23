@@ -16,7 +16,12 @@ void openSalaryExpensesScreen(
   required EmployeeDashboardSummary summary,
   EmployeeDashboardData? dashboard,
 }) {
-  final workspaceId = context.read<SessionCoordinator?>()?.state.activeMembership?.workspace.id;
+  final workspaceId = context
+      .read<SessionCoordinator?>()
+      ?.state
+      .activeMembership
+      ?.workspace
+      .id;
   if (workspaceId == null || !getIt.isRegistered<SalaryExpensesRepository>()) {
     return;
   }
@@ -29,8 +34,12 @@ void openSalaryExpensesScreen(
   );
   final now = settings.now;
   final date = dashboard?.date ?? '';
-  final year = date.length >= 4 ? int.tryParse(date.substring(0, 4)) ?? now.year : now.year;
-  final month = date.length >= 7 ? int.tryParse(date.substring(5, 7)) ?? now.month : now.month;
+  final year = date.length >= 4
+      ? int.tryParse(date.substring(0, 4)) ?? now.year
+      : now.year;
+  final month = date.length >= 7
+      ? int.tryParse(date.substring(5, 7)) ?? now.month
+      : now.month;
   Navigator.of(context).push(
     MaterialPageRoute<void>(
       builder: (_) => BlocBuilder<SessionCoordinator, SessionState>(

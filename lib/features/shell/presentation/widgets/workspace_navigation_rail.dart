@@ -51,13 +51,15 @@ class WorkspaceNavigationRail extends StatelessWidget {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           OutlinedButton.icon(
-                            onPressed: () => showDesktopQuickJumpDialog(context),
+                            onPressed: () =>
+                                showDesktopQuickJumpDialog(context),
                             icon: const Icon(Icons.search_rounded),
                             label: Text('${context.tr('Quick jump')} (Ctrl+K)'),
                           ),
                           const SizedBox(height: 10),
                           OutlinedButton.icon(
-                            onPressed: () => context.push('/attendance/reports'),
+                            onPressed: () =>
+                                context.push('/attendance/reports'),
                             icon: const Icon(Icons.bar_chart_rounded),
                             label: Text(context.tr('Attendance reports')),
                           ),

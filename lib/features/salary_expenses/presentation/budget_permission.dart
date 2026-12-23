@@ -4,10 +4,14 @@ Future<bool> requestBudgetAlerts() async {
   try {
     final plugin = FlutterLocalNotificationsPlugin();
     final a = plugin
-        .resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
+        .resolvePlatformSpecificImplementation<
+          AndroidFlutterLocalNotificationsPlugin
+        >();
     if (a != null) return await a.requestNotificationsPermission() == true;
     return await plugin
-            .resolvePlatformSpecificImplementation<IOSFlutterLocalNotificationsPlugin>()
+            .resolvePlatformSpecificImplementation<
+              IOSFlutterLocalNotificationsPlugin
+            >()
             ?.requestPermissions(alert: true, sound: true) ==
         true;
   } catch (_) {

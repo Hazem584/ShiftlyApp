@@ -14,8 +14,12 @@ Future<void> previewCopy(BuildContext context, SalaryExpensesCubit c) async {
     builder: (ctx) => FutureBuilder(
       future: source,
       builder: (ctx, result) {
-        if (result.hasError) return Center(child: Text(ctx.tr('Unable to load expenses')));
-        if (!result.hasData) return const Center(child: CircularProgressIndicator());
+        if (result.hasError) {
+          return Center(child: Text(ctx.tr('Unable to load expenses')));
+        }
+        if (!result.hasData) {
+          return const Center(child: CircularProgressIndicator());
+        }
         final copied = s.items.map((e) => e.copiedFrom).toSet();
         final rows = result.data!.items
             .where((e) => e.seriesId == null && !copied.contains(e.id))
@@ -47,8 +51,11 @@ Future<void> previewCopy(BuildContext context, SalaryExpensesCubit c) async {
                           title: Text(e.title),
                           subtitle: Text(s.money(e.amount)),
                           value: selected.contains(e.id),
-                          onChanged: (v) =>
-                              set(() => v == true ? selected.add(e.id) : selected.remove(e.id)),
+                          onChanged: (v) => set(
+                            () => v == true
+                                ? selected.add(e.id)
+                                : selected.remove(e.id),
+                          ),
                         );
                       },
                     ),
@@ -57,7 +64,9 @@ Future<void> previewCopy(BuildContext context, SalaryExpensesCubit c) async {
                     onPressed: selected.isEmpty
                         ? null
                         : () => Navigator.pop(ctx, selected.toList()),
-                    child: Text('${ctx.tr("Copy")} (${selected.length}) • ${s.money(total / 100)}'),
+                    child: Text(
+                      '${ctx.tr("Copy")} (${selected.length}) • ${s.money(total / 100)}',
+                    ),
                   ),
                 ],
               ),
@@ -67,7 +76,10 @@ Future<void> previewCopy(BuildContext context, SalaryExpensesCubit c) async {
       },
     ),
   );
-  if (ids != null && !c.isClosed && s.year == c.state.year && s.month == c.state.month) {
+  if (ids != null &&
+      !c.isClosed &&
+      s.year == c.state.year &&
+      s.month == c.state.month) {
     await c.copyPreviousMonth(ids);
   }
 }

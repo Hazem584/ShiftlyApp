@@ -3,6 +3,7 @@ import 'package:shiftly/core/localization/app_localizations.dart';
 
 import '../cubit/budget_filter.dart';
 import '../cubit/salary_expenses_cubit.dart';
+import 'budget_payment_filter.dart';
 
 Future<void> budgetFilters(BuildContext context, SalaryExpensesCubit c) async {
   final f = c.state.filter;
@@ -14,9 +15,16 @@ Future<void> budgetFilters(BuildContext context, SalaryExpensesCubit c) async {
     builder: (ctx) => StatefulBuilder(
       builder: (context, set) => SafeArea(
         child: SingleChildScrollView(
-          padding: EdgeInsets.fromLTRB(20, 16, 20, 20 + MediaQuery.viewInsetsOf(context).bottom),
+          padding: EdgeInsets.fromLTRB(
+            20,
+            16,
+            20,
+            20 + MediaQuery.viewInsetsOf(context).bottom,
+          ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 12,
             children: [
               TextFormField(
                 initialValue: text,
@@ -26,27 +34,14 @@ Future<void> budgetFilters(BuildContext context, SalaryExpensesCubit c) async {
                   prefixIcon: const Icon(Icons.search),
                 ),
               ),
-              Wrap(
-                spacing: 6,
-                children: [
-                  for (final p in <bool?>[null, true, false])
-                    ChoiceChip(
-                      label: Text(
-                        context.tr(
-                          p == null
-                              ? 'All'
-                              : p
-                              ? 'Paid'
-                              : 'Planned',
-                        ),
-                      ),
-                      selected: paid == p,
-                      onSelected: (_) => set(() => paid = p),
-                    ),
-                ],
+              budgetPaymentFilter(
+                context,
+                paid,
+                (value) => set(() => paid = value),
               ),
               Wrap(
-                spacing: 6,
+                spacing: 8,
+                runSpacing: 8,
                 children: [
                   for (final o in ['Newest', 'Oldest', 'Highest', 'Lowest'])
                     ChoiceChip(
@@ -56,17 +51,19 @@ Future<void> budgetFilters(BuildContext context, SalaryExpensesCubit c) async {
                     ),
                 ],
               ),
-              Wrap(
-                spacing: 6,
-                children: [
-                  for (final v in c.state.info.labels)
-                    FilterChip(
-                      label: Text(v),
-                      selected: label == v,
-                      onSelected: (on) => set(() => label = on ? v : null),
-                    ),
-                ],
-              ),
+              if (c.state.info.labels.isNotEmpty)
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    for (final v in c.state.info.labels)
+                      FilterChip(
+                        label: Text(v),
+                        selected: label == v,
+                        onSelected: (on) => set(() => label = on ? v : null),
+                      ),
+                  ],
+                ),
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [

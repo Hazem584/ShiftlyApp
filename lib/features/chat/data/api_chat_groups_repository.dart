@@ -78,7 +78,8 @@ class ApiChatGroupsRepository {
   });
 
   Future<void> archiveGroup(String workspaceId, String groupId) => _request(
-    () async => dio.patch<Object?>('${_groupPath(workspaceId, groupId)}/archive'),
+    () async =>
+        dio.patch<Object?>('${_groupPath(workspaceId, groupId)}/archive'),
   );
 
   Future<void> addMembers(String w, String g, List<String> ids) =>

@@ -23,7 +23,10 @@ class AttendanceCalendarDayManagerButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final membership = context.watch<SessionCoordinator?>()?.state.activeMembership;
+    final membership = context
+        .watch<SessionCoordinator?>()
+        ?.state
+        .activeMembership;
     if (membership == null ||
         membership.role != WorkspaceRole.manager ||
         date.isAfter(DateTime.now()) ||

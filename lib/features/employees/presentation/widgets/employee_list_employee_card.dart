@@ -11,8 +11,11 @@ class EmployeeListEmployeeCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
-    final (label, icon, tone) = employee.employmentStatus ==
-            EmploymentStatus.active
+    final (
+      label,
+      icon,
+      tone,
+    ) = employee.employmentStatus == EmploymentStatus.active
         ? switch (employee.attendanceStatus) {
             AttendanceStatus.present => (
               'On shift',
@@ -35,7 +38,11 @@ class EmployeeListEmployeeCard extends StatelessWidget {
               colors.onSurfaceVariant,
             ),
           }
-        : ('Inactive', Icons.pause_circle_outline_rounded, colors.onSurfaceVariant);
+        : (
+            'Inactive',
+            Icons.pause_circle_outline_rounded,
+            colors.onSurfaceVariant,
+          );
 
     return Card(
       child: MergeSemantics(

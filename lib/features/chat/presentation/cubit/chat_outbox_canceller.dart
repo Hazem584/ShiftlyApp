@@ -33,8 +33,9 @@ Future<void> cancelChatOutboxPending(
   if (!host.isClosed && host.cacheScope?.key == key.key) {
     host.emitState(
       host.state.copyWith(
-        pending:
-            host.state.pending.where((p) => p.clientMessageId != id).toList(),
+        pending: host.state.pending
+            .where((p) => p.clientMessageId != id)
+            .toList(),
       ),
     );
   }

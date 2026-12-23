@@ -10,7 +10,8 @@ class BudgetGuardState extends State<BudgetGuard> with WidgetsBindingObserver {
   Future<void> protect(bool active) async {
     if (!widget.settings.mobile) return;
     try {
-      await const MethodChannel('shiftly/budget_privacy').invokeMethod<void>('protect', active);
+      await const MethodChannel('shiftly/budget_privacy')
+          .invokeMethod<void>('protect', active);
     } on MissingPluginException {
       return;
     } on PlatformException {
@@ -39,7 +40,11 @@ class BudgetGuardState extends State<BudgetGuard> with WidgetsBindingObserver {
   void didChangeAppLifecycleState(AppLifecycleState state) {
     setState(() {
       inactive = state != AppLifecycleState.resumed;
-      if (!checking && state == AppLifecycleState.paused && widget.settings.locked) locked = true;
+      if (!checking &&
+          state == AppLifecycleState.paused &&
+          widget.settings.locked) {
+        locked = true;
+      }
     });
   }
 
@@ -59,7 +64,8 @@ class BudgetGuardState extends State<BudgetGuard> with WidgetsBindingObserver {
           onPopWithResult: (v) => nav.currentState?.pop(v),
           child: Navigator(
             key: nav,
-            onGenerateRoute: (_) => MaterialPageRoute<void>(builder: (_) => widget.child),
+            onGenerateRoute: (_) =>
+                MaterialPageRoute<void>(builder: (_) => widget.child),
           ),
         ),
       if (inactive || locked)

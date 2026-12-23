@@ -1,0 +1,33 @@
+const attendanceSummaryHeaders = [
+  'Employee',
+  'Attendance days',
+  'Approved records',
+  'Pending records',
+  'Rejected records',
+  'Open records',
+  'Late records',
+  'Late hours',
+  'Worked hours',
+  'Extra shift hours',
+  'Schedule excess hours',
+  'Hourly rate',
+  'Base pay',
+  'Overtime pay',
+  'Bonuses',
+  'Salary advances',
+  'Deductions',
+  'Net payable',
+];
+
+const attendanceDetailHeaders = [
+  'Employee',
+  'Clock in',
+  'Clock out',
+  'Review status',
+  'Shift kind',
+  'Late hours',
+  'Worked hours',
+  'Overtime hours',
+  'Saved schedule',
+  'Schedule exception reason',
+];

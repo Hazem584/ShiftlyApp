@@ -36,8 +36,9 @@ class SalaryExpensesState {
   double get paidExpenses => sum(items.where((e) => e.isPaid));
   double get plannedExpenses => sum(items.where((e) => !e.isPaid));
   double get remaining => (cents(netPayable) - cents(totalExpenses)) / 100;
-  double get spentRatio =>
-      netPayable <= 0 ? (totalExpenses > 0 ? 1 : 0) : (totalExpenses / netPayable).clamp(0.0, 1.0);
+  double get spentRatio => netPayable <= 0
+      ? (totalExpenses > 0 ? 1 : 0)
+      : (totalExpenses / netPayable).clamp(0.0, 1.0);
   bool get isOverBudget => remaining < 0;
   List<SalaryExpense> get visibleItems => filter.apply(items);
   String money(num v) => hidden ? '••••' : '${v.toStringAsFixed(2)} $currency';

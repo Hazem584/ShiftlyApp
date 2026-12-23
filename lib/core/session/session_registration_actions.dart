@@ -36,8 +36,7 @@ Future<void> performSignUp(
       const SessionState(
         status: SessionStatus.failure,
         failure: Failure(
-          message:
-              'Account creation could not be completed. Please try again.',
+          message: 'Account creation could not be completed. Please try again.',
         ),
       ),
     );

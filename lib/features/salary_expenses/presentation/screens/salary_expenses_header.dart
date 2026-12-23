@@ -19,34 +19,46 @@ Widget buildSalaryExpensesHeader(
   final now = p?.now ?? DateTime.now();
   final delta = (now.year - s.year) * 12 + now.month - s.month;
   return Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    spacing: 14,
     children: [
       Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           IconButton(
             tooltip: context.tr('Previous month'),
-            onPressed: s.busy || s.year == 2020 && s.month == 1 ? null : () => c.changeMonth(-1),
+            onPressed: s.busy || s.year == 2020 && s.month == 1
+                ? null
+                : () => c.changeMonth(-1),
             icon: const Icon(Icons.chevron_left),
           ),
           Text(
-            MaterialLocalizations.of(context).formatMonthYear(DateTime(s.year, s.month)),
+            MaterialLocalizations.of(context)
+                .formatMonthYear(DateTime(s.year, s.month)),
             style: Theme.of(context).textTheme.titleMedium,
           ),
           IconButton(
             tooltip: context.tr('Next month'),
-            onPressed: s.busy || s.year == 2100 && s.month == 12 ? null : () => c.changeMonth(1),
+            onPressed: s.busy || s.year == 2100 && s.month == 12
+                ? null
+                : () => c.changeMonth(1),
             icon: const Icon(Icons.chevron_right),
           ),
         ],
       ),
       if (delta != 0)
-        TextButton(
-          onPressed: s.busy ? null : () => c.changeMonth(delta),
-          child: Text(context.tr('Current month')),
+        Center(
+          child: TextButton(
+            onPressed: s.busy ? null : () => c.changeMonth(delta),
+            child: Text(context.tr('Current month')),
+          ),
         ),
       if (s.loading) const AppContentLoading(rows: 3),
       if (s.error != null) ...[
-        Text(context.tr(s.error!), style: TextStyle(color: Theme.of(context).colorScheme.error)),
+        Text(
+          context.tr(s.error!),
+          style: TextStyle(color: Theme.of(context).colorScheme.error),
+        ),
         TextButton(onPressed: c.load, child: Text(context.tr('Retry'))),
       ],
       if (s.ready) ...[
@@ -54,16 +66,29 @@ Widget buildSalaryExpensesHeader(
         budgetInsights(context, s, p?.payday ?? 1, now),
         if (!s.hidden) budgetGoals(context, c),
         if (s.notice != null) Text(context.tr(s.notice!)),
-        TextButton.icon(
-          onPressed: s.busy ? null : () => budgetFilters(context, c),
-          icon: const Icon(Icons.tune),
-          label: Text(context.tr('Search, filter and sort')),
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: TextButton.icon(
+            onPressed: s.busy ? null : () => budgetFilters(context, c),
+            icon: const Icon(Icons.tune),
+            label: Text(context.tr('Search, filter and sort')),
+          ),
         ),
-        SalaryExpenseCategoryChips(selected: s.categoryFilter, onSelected: c.setCategoryFilter),
+        SalaryExpenseCategoryChips(
+          selected: s.categoryFilter,
+          onSelected: c.setCategoryFilter,
+        ),
         if (s.visibleItems.isEmpty)
-          Text(
-            context.tr(
-              s.items.isEmpty ? 'No expenses recorded for this month yet.' : 'No matching expenses',
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 24),
+            child: Center(
+              child: Text(
+                context.tr(
+                  s.items.isEmpty
+                      ? 'No expenses recorded for this month yet.'
+                      : 'No matching expenses',
+                ),
+              ),
             ),
           ),
       ],

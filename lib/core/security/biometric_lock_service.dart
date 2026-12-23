@@ -42,14 +42,16 @@ class BiometricLockService {
           e.code == LocalAuthExceptionCode.noBiometricHardware) {
         return (
           ok: false,
-          errorKey: 'Set up a screen lock or fingerprint in device settings first',
+          errorKey:
+              'Set up a screen lock or fingerprint in device settings first',
         );
       }
       if (e.code == LocalAuthExceptionCode.temporaryLockout ||
           e.code == LocalAuthExceptionCode.biometricLockout) {
         return (
           ok: false,
-          errorKey: 'Biometrics temporarily locked. Unlock your device and retry',
+          errorKey:
+              'Biometrics temporarily locked. Unlock your device and retry',
         );
       }
       return (ok: false, errorKey: 'Biometric verification cancelled');

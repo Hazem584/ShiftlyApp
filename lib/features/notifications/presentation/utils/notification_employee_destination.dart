@@ -50,7 +50,9 @@ NotificationDestination? _shiftDestination(
 ) {
   final memberId = readNotificationId(data, 'employeeMembershipId');
   if (memberId.isNotEmpty && memberId != scope.membershipId) return null;
-  final key = data.containsKey('assignedShiftId') ? 'assignedShiftId' : 'shiftId';
+  final key = data.containsKey('assignedShiftId')
+      ? 'assignedShiftId'
+      : 'shiftId';
   return NotificationDestination(
     id: readNotificationId(data, key),
     location: '/employee?tab=shifts',

@@ -70,6 +70,9 @@ class ApiSalaryExpensesRepository extends BudgetReads {
       '$budgetPath/copy-previous',
       data: {'workspaceId': ws, 'year': year, 'month': month, 'ids': ?ids},
     )).data!;
-    return (data['items'] as List).cast<Json>().map(SalaryExpense.fromJson).toList();
+    return (data['items'] as List)
+        .cast<Json>()
+        .map(SalaryExpense.fromJson)
+        .toList();
   }
 }

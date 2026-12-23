@@ -30,11 +30,15 @@ class EmployeePunctualityCard extends StatelessWidget {
         ),
         title: Text(
           context.tr('Monthly punctuality'),
-          style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+          style: theme.textTheme.titleSmall?.copyWith(
+            fontWeight: FontWeight.w700,
+          ),
         ),
         subtitle: Text(
           '${context.tr('On-time check-ins')}: ${summary.onTimeCountMonth} / ${summary.totalCheckInsMonth} · ${context.tr('Late')}: ${summary.lateCountMonth}',
-          style: theme.textTheme.bodySmall?.copyWith(color: palette.textSecondary),
+          style: theme.textTheme.bodySmall?.copyWith(
+            color: palette.textSecondary,
+          ),
         ),
         trailing: Text(
           '$rate%',

@@ -3,6 +3,8 @@ import 'package:shiftly/core/localization/app_localizations.dart';
 import 'package:shiftly/core/utils/app_haptics.dart';
 import 'package:shiftly/features/employees/domain/repositories/employee_repository.dart';
 
+import 'employee_summary_items.dart';
+
 class EmployeeTeamSummaryBar extends StatelessWidget {
   const EmployeeTeamSummaryBar({
     super.key,
@@ -19,11 +21,7 @@ class EmployeeTeamSummaryBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
-    final items = [
-      (EmployeeAttendanceFilter.present, 'Present', summary.present, Icons.check_circle_outline_rounded, const Color(0xFF34D399)),
-      (EmployeeAttendanceFilter.late, 'Late', summary.late, Icons.schedule_rounded, const Color(0xFFF59E0B)),
-      (EmployeeAttendanceFilter.absent, 'Absent', summary.absent, Icons.person_off_outlined, colors.error),
-    ];
+    final items = employeeSummaryItems(summary, colors);
     return Padding(
       padding: const EdgeInsets.fromLTRB(18, 0, 18, 8),
       child: Row(
@@ -45,7 +43,10 @@ class EmployeeTeamSummaryBar extends StatelessWidget {
                       onSelected(selected == filter ? null : filter);
                     },
                     child: Container(
-                      padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
+                      padding: const EdgeInsets.symmetric(
+                        vertical: 10,
+                        horizontal: 8,
+                      ),
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(14),
                         border: Border.all(
@@ -58,12 +59,20 @@ class EmployeeTeamSummaryBar extends StatelessWidget {
                         children: [
                           Icon(icon, size: 16, color: accent),
                           const SizedBox(height: 2),
-                          Text('$count', style: theme.textTheme.titleMedium?.copyWith(color: accent, fontWeight: FontWeight.w800)),
+                          Text(
+                            '$count',
+                            style: theme.textTheme.titleMedium?.copyWith(
+                              color: accent,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
                           Text(
                             context.tr(label),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: theme.textTheme.labelSmall?.copyWith(color: colors.onSurfaceVariant),
+                            style: theme.textTheme.labelSmall?.copyWith(
+                              color: colors.onSurfaceVariant,
+                            ),
                           ),
                         ],
                       ),

@@ -2,7 +2,8 @@ const arabicPhase4SecurityAuditTranslations = <String, String>{
   'Workspace activity log': 'سجل نشاط مساحة العمل',
   'Review changes to payroll, shifts, leaves, and documents':
       'مراجعة تعديلات الرواتب والورديات والإجازات والمستندات',
-  'No workspace activity recorded yet.': 'لا يوجد نشاط مسجل في مساحة العمل بعد.',
+  'No workspace activity recorded yet.':
+      'لا يوجد نشاط مسجل في مساحة العمل بعد.',
   'Payroll': 'الرواتب',
   'Leaves': 'الإجازات',
   'Biometric app lock': 'قفل التطبيق بالبصمة / الوجه',

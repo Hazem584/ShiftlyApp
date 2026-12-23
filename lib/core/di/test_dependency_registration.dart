@@ -55,11 +55,7 @@ void registerTestDependencies({
     ..registerSingleton<AttendanceRepository>(attendanceRepository)
     ..registerSingleton<LeaveRequestRepository>(leaveRequestRepository)
     ..registerLazySingleton<AttendanceCalendarRepository>(
-      () => ApiAttendanceCalendarRepository(
-        locator(),
-        locator(),
-        dio: null,
-      ),
+      () => ApiAttendanceCalendarRepository(locator(), locator(), dio: null),
     )
     ..registerSingleton<NotificationRepository>(notificationRepository)
     ..registerSingleton<DashboardRepository>(dashboardRepository)

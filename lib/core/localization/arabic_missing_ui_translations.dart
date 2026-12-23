@@ -42,5 +42,6 @@ const arabicMissingUiTranslations = <String, String>{
   'Leave & off days': 'الإجازات والعطلات',
   'Correction requests': 'طلبات التصحيح',
   'Monthly overview': 'عرض الشهر',
-  'Invalid verification code. Please try again.': 'رمز التحقق غير صحيح. حاول مرة أخرى.',
+  'Invalid verification code. Please try again.':
+      'رمز التحقق غير صحيح. حاول مرة أخرى.',
 };

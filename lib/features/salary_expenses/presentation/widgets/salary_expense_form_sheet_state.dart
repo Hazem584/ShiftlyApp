@@ -5,6 +5,7 @@ import '../../domain/budget_math.dart';
 import 'budget_category_fields.dart';
 import 'budget_dates.dart';
 import 'budget_draft.dart';
+import 'budget_form_title.dart';
 import 'salary_expense_form_fields.dart';
 import 'salary_expense_form_sheet.dart';
 
@@ -15,24 +16,17 @@ class SalaryExpenseFormSheetState extends State<SalaryExpenseFormSheet> {
   void update() => setState(() {});
   Future<void> save() async {
     if (parseMoney(d.amount) == null || d.title.trim().isEmpty) {
-      setState(() => error = 'Enter a valid title and positive amount.');
-      return;
+      return setState(() => error = 'Enter a valid title and positive amount.');
     }
     if (d.frequency != null && (d.length < 2 || d.length > 520)) {
-      setState(() => error = 'Payments (2–520)');
-      return;
+      return setState(() => error = 'Payments (2–520)');
     }
     setState(() => saving = true);
     final ok = await d.save();
     if (!mounted) return;
-    if (ok) {
-      Navigator.pop(context);
-      return;
-    }
-    setState(() {
-      saving = false;
-      error = d.c.state.error ?? 'Please try again';
-    });
+    if (ok) return Navigator.pop(context);
+    final message = d.c.state.error ?? 'Please try again';
+    setState(() => (saving = false, error = message));
   }
 
   @override
@@ -40,24 +34,20 @@ class SalaryExpenseFormSheetState extends State<SalaryExpenseFormSheet> {
     canPop: !saving,
     child: SafeArea(
       child: SingleChildScrollView(
-        padding: EdgeInsets.fromLTRB(20, 0, 20, 20 + MediaQuery.viewInsetsOf(context).bottom),
+        padding: EdgeInsets.fromLTRB(
+          20,
+          8,
+          20,
+          20 + MediaQuery.viewInsetsOf(context).bottom,
+        ),
         child: AbsorbPointer(
           absorbing: saving,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 12,
             children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      context.tr(widget.initial == null ? 'Add expense' : 'Edit expense'),
-                      style: Theme.of(context).textTheme.titleLarge,
-                    ),
-                  ),
-                  const CloseButton(),
-                ],
-              ),
+              budgetFormTitle(context, widget.initial == null),
               buildSalaryExpenseFormTextFields(context, d),
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
@@ -66,16 +56,28 @@ class SalaryExpenseFormSheetState extends State<SalaryExpenseFormSheet> {
                 onChanged: (v) => setState(() => d.paid = v),
               ),
               ExpansionTile(
+                tilePadding: EdgeInsets.zero,
+                shape: const Border(),
+                collapsedShape: const Border(),
+                childrenPadding: const EdgeInsets.symmetric(vertical: 8),
                 initiallyExpanded: widget.initial != null,
                 title: Text(context.tr('Category, dates and repeat')),
                 children: [
-                  budgetCategories(context, d, update),
-                  budgetDates(context, d, update),
-                  TextFormField(
-                    initialValue: d.note,
-                    maxLength: 500,
-                    onChanged: (v) => d.note = v,
-                    decoration: InputDecoration(labelText: context.tr('Note (optional)')),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: 12,
+                    children: [
+                      budgetCategories(context, d, update),
+                      budgetDates(context, d, update),
+                      TextFormField(
+                        initialValue: d.note,
+                        maxLength: 500,
+                        onChanged: (v) => d.note = v,
+                        decoration: InputDecoration(
+                          labelText: context.tr('Note (optional)'),
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),

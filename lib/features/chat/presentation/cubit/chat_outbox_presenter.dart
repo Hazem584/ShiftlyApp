@@ -43,7 +43,8 @@ void showChatOutboxOperation(
     durationMs: operation.durationMs,
     fileName: operation.fileName,
     failure: failure,
-    canCancel: !operation.submitted &&
+    canCancel:
+        !operation.submitted &&
         operation.phase != 'uploading' &&
         operation.phase != 'preparing',
   );

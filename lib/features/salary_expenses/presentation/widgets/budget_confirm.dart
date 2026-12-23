@@ -8,8 +8,14 @@ Future<bool> confirmBudget(BuildContext context, String text) async =>
       builder: (ctx) => AlertDialog(
         title: Text(context.tr(text)),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(ctx.tr('Cancel'))),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(ctx.tr('Confirm'))),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(ctx.tr('Cancel')),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(ctx.tr('Confirm')),
+          ),
         ],
       ),
     ) ??

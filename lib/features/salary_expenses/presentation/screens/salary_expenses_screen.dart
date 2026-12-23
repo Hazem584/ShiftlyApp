@@ -40,9 +40,11 @@ class SalaryExpensesScreen extends StatelessWidget {
       currency: currency,
     )..load(),
     child: BlocConsumer<SalaryExpensesCubit, SalaryExpensesState>(
-      listenWhen: (a, b) => a.busy && !b.busy && b.ready && settings?.notify == true,
-      listener: (context, s) =>
-          unawaited(syncBudgetAlerts(settings!, s, AppLocalizations.of(context))),
+      listenWhen: (a, b) =>
+          a.busy && !b.busy && b.ready && settings?.notify == true,
+      listener: (context, s) => unawaited(
+        syncBudgetAlerts(settings!, s, AppLocalizations.of(context)),
+      ),
       builder: (context, s) {
         final c = context.read<SalaryExpensesCubit>();
         final disabled = s.busy || !s.ready;
@@ -51,7 +53,8 @@ class SalaryExpensesScreen extends StatelessWidget {
             leading: settings == null
                 ? null
                 : BackButton(
-                    onPressed: () => Navigator.of(context, rootNavigator: true).maybePop(),
+                    onPressed: () =>
+                        Navigator.of(context, rootNavigator: true).maybePop(),
                   ),
             title: Text(context.tr('My budget')),
             actions: [
@@ -68,7 +71,9 @@ class SalaryExpensesScreen extends StatelessWidget {
               if (settings != null)
                 IconButton(
                   tooltip: context.tr('Settings'),
-                  onPressed: disabled ? null : () => budgetSettings(context, settings!, c),
+                  onPressed: disabled
+                      ? null
+                      : () => budgetSettings(context, settings!, c),
                   icon: const Icon(Icons.settings_outlined),
                 ),
             ],
@@ -79,7 +84,9 @@ class SalaryExpensesScreen extends StatelessWidget {
               padding: const EdgeInsets.all(14),
               child: FilledButton.icon(
                 key: const Key('salary-expense-add-fab'),
-                onPressed: disabled ? null : () => showSalaryExpenseFormSheet(context, c),
+                onPressed: disabled
+                    ? null
+                    : () => showSalaryExpenseFormSheet(context, c),
                 icon: const Icon(Icons.add),
                 label: Text(context.tr('Add expense')),
               ),

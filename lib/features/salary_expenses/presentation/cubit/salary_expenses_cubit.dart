@@ -17,7 +17,8 @@ class SalaryExpensesCubit extends SalaryExpensesCubitBase with BudgetCopy {
     required super.currency,
   });
   void filter(BudgetFilter f) => emit(state.copyWith(filter: f));
-  void setCategoryFilter(SalaryExpenseCategory? c) => filter(state.filter.withCategory(c));
+  void setCategoryFilter(SalaryExpenseCategory? c) =>
+      filter(state.filter.withCategory(c));
   void hide() => emit(state.copyWith(hidden: !state.hidden));
   Future<bool> add({
     required String title,
@@ -39,7 +40,14 @@ class SalaryExpensesCubit extends SalaryExpensesCubitBase with BudgetCopy {
         isPaid: isPaid,
         extra: extra,
       );
-      if (!isClosed) emit(state.copyWith(items: [c, ...state.items], filter: const BudgetFilter()));
+      if (!isClosed) {
+        emit(
+          state.copyWith(
+            items: [c, ...state.items],
+            filter: const BudgetFilter(),
+          ),
+        );
+      }
     },
     sync:
         extra['dueOn'] != null ||
@@ -66,16 +74,25 @@ class SalaryExpensesCubit extends SalaryExpensesCubitBase with BudgetCopy {
         isPaid: isPaid,
         extra: extra,
       );
-      if (!isClosed) emit(state.copyWith(items: [for (final i in state.items) i.id == id ? u : i]));
+      if (!isClosed) {
+        emit(
+          state.copyWith(
+            items: [for (final i in state.items) i.id == id ? u : i],
+          ),
+        );
+      }
     },
     sync:
         extra.isNotEmpty ||
         state.items.any(
-          (e) => e.id == id && (e.dueOn != null || e.goalId != null || e.seriesId != null),
+          (e) =>
+              e.id == id &&
+              (e.dueOn != null || e.goalId != null || e.seriesId != null),
         ),
   );
   Future<bool> togglePaid(SalaryExpense e) => edit(e.id, isPaid: !e.isPaid);
-  Future<bool> remove(String id) => mutate(() => repository.remove(id), sync: true);
+  Future<bool> remove(String id) =>
+      mutate(() => repository.remove(id), sync: true);
   Future<bool> stop(String id) => mutate(() => repository.stop(id), sync: true);
   Future<bool> goal(Json? data, String? id) =>
       mutate(() => repository.goal(workspaceId, data, id), sync: true);

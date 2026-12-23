@@ -2,13 +2,24 @@ import '../../domain/salary_expense.dart';
 import '../../domain/salary_expense_category.dart';
 
 class BudgetFilter {
-  const BudgetFilter({this.category, this.paid, this.text = '', this.order = 'Newest', this.label});
+  const BudgetFilter({
+    this.category,
+    this.paid,
+    this.text = '',
+    this.order = 'Newest',
+    this.label,
+  });
   final SalaryExpenseCategory? category;
   final bool? paid;
   final String text, order;
   final String? label;
-  BudgetFilter withCategory(SalaryExpenseCategory? c) =>
-      BudgetFilter(category: c, paid: paid, text: text, order: order, label: label);
+  BudgetFilter withCategory(SalaryExpenseCategory? c) => BudgetFilter(
+    category: c,
+    paid: paid,
+    text: text,
+    order: order,
+    label: label,
+  );
   List<SalaryExpense> apply(List<SalaryExpense> rows) {
     final result = rows
         .where(

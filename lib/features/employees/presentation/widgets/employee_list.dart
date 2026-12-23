@@ -35,7 +35,10 @@ class EmployeeList extends StatelessWidget {
               if (hasMore || loadingMore)
                 Center(
                   child: loadingMore
-                      ? const Padding(padding: EdgeInsets.all(12), child: CircularProgressIndicator())
+                      ? const Padding(
+                          padding: EdgeInsets.all(12),
+                          child: CircularProgressIndicator(),
+                        )
                       : TextButton.icon(
                           key: const Key('load-more-employees'),
                           onPressed: onLoadMore,

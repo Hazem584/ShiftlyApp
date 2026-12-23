@@ -23,7 +23,8 @@ mixin ChatMediaCacheLookup
     var ex = await record.get(storage.database);
     check();
     final name = ex?['file'];
-    if (ex != null && (name is! String || !chatMediaFilePattern.hasMatch(name))) {
+    if (ex != null &&
+        (name is! String || !chatMediaFilePattern.hasMatch(name))) {
       await record.delete(storage.database);
       return null;
     }
@@ -59,7 +60,11 @@ mixin ChatMediaCacheLookup
   ) async {
     final att = msg.attachment!;
     for (var attempt = 0; attempt < 2; attempt++) {
-      final media = await repo.mediaUrl(scope.workspaceId, scope.groupId, msg.id);
+      final media = await repo.mediaUrl(
+        scope.workspaceId,
+        scope.groupId,
+        msg.id,
+      );
       check();
       if (media.url.scheme != 'https' || media.url.userInfo.isNotEmpty) {
         throw const FormatException('Invalid media URL');

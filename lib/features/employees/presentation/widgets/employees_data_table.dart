@@ -31,7 +31,8 @@ class EmployeesDataTable extends StatelessWidget {
               rows: [
                 for (final emp in employees)
                   DataRow(
-                    onSelectChanged: (_) => context.push('/employees/${emp.id}'),
+                    onSelectChanged: (_) =>
+                        context.push('/employees/${emp.id}'),
                     cells: [
                       DataCell(
                         Row(
@@ -47,14 +48,18 @@ class EmployeesDataTable extends StatelessWidget {
                             const SizedBox(width: 10),
                             Text(
                               emp.displayName,
-                              style: const TextStyle(fontWeight: FontWeight.w600),
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w600,
+                              ),
                             ),
                           ],
                         ),
                       ),
                       DataCell(Text(emp.displayJobTitle)),
                       DataCell(Text(emp.displayPhone)),
-                      DataCell(EmployeeStatusBadge(status: emp.employmentStatus)),
+                      DataCell(
+                        EmployeeStatusBadge(status: emp.employmentStatus),
+                      ),
                       DataCell(
                         Text(
                           emp.monthlySalary != null

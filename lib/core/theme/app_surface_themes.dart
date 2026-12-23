@@ -57,9 +57,7 @@ BottomSheetThemeData buildBottomSheetTheme(AppPalette colors) =>
       showDragHandle: true,
       dragHandleColor: colors.borderColor,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(
-          top: Radius.circular(AppRadii.xl),
-        ),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadii.xl)),
       ),
       clipBehavior: Clip.antiAlias,
     );

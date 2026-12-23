@@ -7,7 +7,8 @@ import 'package:shiftly/features/workspaces/domain/repositories/workspace_activi
 import '../widgets/workspace_activity_log_content.dart';
 import 'workspace_activity_log_screen.dart';
 
-class WorkspaceActivityLogScreenState extends State<WorkspaceActivityLogScreen> {
+class WorkspaceActivityLogScreenState
+    extends State<WorkspaceActivityLogScreen> {
   String _category = '';
   bool _loading = true, _loadingMore = false, _hasNext = false;
   int _page = 1, _revision = 0;
@@ -15,12 +16,18 @@ class WorkspaceActivityLogScreenState extends State<WorkspaceActivityLogScreen> 
   List<WorkspaceActivityLog> _items = const [];
 
   @override
-  void initState() { super.initState(); _load(); }
+  void initState() {
+    super.initState();
+    _load();
+  }
 
   @override
   void didUpdateWidget(covariant WorkspaceActivityLogScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.workspaceId != oldWidget.workspaceId) { _items = const []; _load(); }
+    if (widget.workspaceId != oldWidget.workspaceId) {
+      _items = const [];
+      _load();
+    }
   }
 
   Future<void> _load({bool more = false}) async {
@@ -30,9 +37,15 @@ class WorkspaceActivityLogScreenState extends State<WorkspaceActivityLogScreen> 
       setState(() => (_loading = false, _loadingMore = false));
       return;
     }
-    setState(() => more ? _loadingMore = true : (_loading = true, _error = null));
+    setState(
+      () => more ? _loadingMore = true : (_loading = true, _error = null),
+    );
     try {
-      final res = await getIt<WorkspaceActivityRepository>().list(widget.workspaceId, category: _category, page: nextPage);
+      final res = await getIt<WorkspaceActivityRepository>().list(
+        widget.workspaceId,
+        category: _category,
+        page: nextPage,
+      );
       if (!mounted || _revision != revision) return;
       setState(() {
         _page = nextPage;
@@ -43,16 +56,32 @@ class WorkspaceActivityLogScreenState extends State<WorkspaceActivityLogScreen> 
       });
     } catch (error) {
       if (mounted && _revision == revision) {
-        setState(() => (_loading = false, _loadingMore = false, _error = ApiErrorParser.parse(error).message));
+        setState(
+          () => (
+            _loading = false,
+            _loadingMore = false,
+            _error = ApiErrorParser.parse(error).message,
+          ),
+        );
       }
     }
   }
 
   @override
   Widget build(BuildContext context) => WorkspaceActivityLogContent(
-    category: _category, loading: _loading, loadingMore: _loadingMore,
-    hasNext: _hasNext, error: _error, items: _items,
-    onRefresh: () => _load(), onLoadMore: () => _load(more: true),
-    onCategory: (c) { if (_category != c) { _category = c; _load(); } },
+    category: _category,
+    loading: _loading,
+    loadingMore: _loadingMore,
+    hasNext: _hasNext,
+    error: _error,
+    items: _items,
+    onRefresh: () => _load(),
+    onLoadMore: () => _load(more: true),
+    onCategory: (c) {
+      if (_category != c) {
+        _category = c;
+        _load();
+      }
+    },
   );
 }

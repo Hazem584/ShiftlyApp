@@ -55,9 +55,8 @@ abstract class ChatMediaCacheBase implements ChatMediaStore {
     await waiter.future;
   }
 
-  void releaseTransferSlot() => waiting.isNotEmpty
-      ? waiting.removeAt(0).complete()
-      : activeTransfers--;
+  void releaseTransferSlot() =>
+      waiting.isNotEmpty ? waiting.removeAt(0).complete() : activeTransfers--;
 
   void invalidateActiveTransfers() {
     for (final e in tokens.entries) {

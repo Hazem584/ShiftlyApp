@@ -6,7 +6,8 @@ import 'budget_filter.dart';
 import 'budget_mutation.dart';
 import 'salary_expenses_state.dart';
 
-abstract class SalaryExpensesCubitBase extends Cubit<SalaryExpensesState> with BudgetMutation {
+abstract class SalaryExpensesCubitBase extends Cubit<SalaryExpensesState>
+    with BudgetMutation {
   SalaryExpensesCubitBase({
     required this.repository,
     required this.workspaceId,
@@ -15,7 +16,12 @@ abstract class SalaryExpensesCubitBase extends Cubit<SalaryExpensesState> with B
     required double netPayable,
     required String currency,
   }) : super(
-         SalaryExpensesState(year: year, month: month, netPayable: netPayable, currency: currency),
+         SalaryExpensesState(
+           year: year,
+           month: month,
+           netPayable: netPayable,
+           currency: currency,
+         ),
        );
   @override
   final SalaryExpensesRepository repository;
@@ -37,7 +43,9 @@ abstract class SalaryExpensesCubitBase extends Cubit<SalaryExpensesState> with B
         currency: state.currency,
         busy: true,
         hidden: state.hidden,
-        filter: state.year == y && state.month == m ? state.filter : const BudgetFilter(),
+        filter: state.year == y && state.month == m
+            ? state.filter
+            : const BudgetFilter(),
       ),
     );
     try {
@@ -66,7 +74,13 @@ abstract class SalaryExpensesCubitBase extends Cubit<SalaryExpensesState> with B
   @override
   void failure(Object e) {
     if (!isClosed) {
-      emit(state.copyWith(loading: false, busy: false, error: ApiErrorParser.parse(e).message));
+      emit(
+        state.copyWith(
+          loading: false,
+          busy: false,
+          error: ApiErrorParser.parse(e).message,
+        ),
+      );
     }
   }
 }

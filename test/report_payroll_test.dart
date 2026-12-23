@@ -73,33 +73,39 @@ void main() {
     expect(row.netPay, 7100);
   });
 
-  test('PdfPayslipExporter creates valid Arabic and English PDF payslips', () async {
-    final exporter = PdfPayslipExporter();
-    const row = ReportEmployeeRow(
-      ReportEmployee(
-        'emp-3',
-        'أحمد محمد',
-        monthlySalary: 9000,
-        hourlyRate: 60,
-        payrollWorkDays: 26,
-      ),
-      ReportMetrics(
-        workMinutes: 9600,
-        excessMinutes: 120,
-        late: 2,
-        lateMinutes: 30,
-      ),
-      payrollDays: (absent: 0, leave: 1),
-      ledger: (advances: 1000, bonuses: 500, penalties: 0),
-    );
-    final file = await exporter.createPayslip(
-      row.toPayslipInput(workspaceName: 'شركة الاختبار', periodLabel: '2026-12'),
-      strings: ReportLabels(
-        const AppLocalizations(Locale('ar')).text,
-        isArabic: true,
-      ),
-    );
-    expect(file.name, 'payslip_2026-12.pdf');
-    expect(ascii.decode(file.bytes.take(5).toList()), '%PDF-');
-  });
+  test(
+    'PdfPayslipExporter creates valid Arabic and English PDF payslips',
+    () async {
+      final exporter = PdfPayslipExporter();
+      const row = ReportEmployeeRow(
+        ReportEmployee(
+          'emp-3',
+          'أحمد محمد',
+          monthlySalary: 9000,
+          hourlyRate: 60,
+          payrollWorkDays: 26,
+        ),
+        ReportMetrics(
+          workMinutes: 9600,
+          excessMinutes: 120,
+          late: 2,
+          lateMinutes: 30,
+        ),
+        payrollDays: (absent: 0, leave: 1),
+        ledger: (advances: 1000, bonuses: 500, penalties: 0),
+      );
+      final file = await exporter.createPayslip(
+        row.toPayslipInput(
+          workspaceName: 'شركة الاختبار',
+          periodLabel: '2026-12',
+        ),
+        strings: ReportLabels(
+          const AppLocalizations(Locale('ar')).text,
+          isArabic: true,
+        ),
+      );
+      expect(file.name, 'payslip_2026-12.pdf');
+      expect(ascii.decode(file.bytes.take(5).toList()), '%PDF-');
+    },
+  );
 }

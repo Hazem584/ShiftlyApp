@@ -76,8 +76,10 @@ class ChatGroupsCubit extends Cubit<ChatGroupsState>
     ),
   );
 
-  Future<ChatMutationResult> archive(String groupId) =>
-      mutateChatGroup(this, (s) => repository.archiveGroup(s.workspaceId, groupId));
+  Future<ChatMutationResult> archive(String groupId) => mutateChatGroup(
+    this,
+    (s) => repository.archiveGroup(s.workspaceId, groupId),
+  );
 
   @override
   Future<void> close() {

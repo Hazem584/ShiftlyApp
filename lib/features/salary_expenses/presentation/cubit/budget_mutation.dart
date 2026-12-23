@@ -7,7 +7,10 @@ mixin BudgetMutation on Cubit<SalaryExpensesState> {
   SalaryExpensesRepository get repository;
   String get workspaceId;
   void failure(Object e);
-  Future<bool> mutate(Future<dynamic> Function() action, {bool sync = false}) async {
+  Future<bool> mutate(
+    Future<dynamic> Function() action, {
+    bool sync = false,
+  }) async {
     if (isClosed || state.busy || !state.ready) return false;
     emit(state.copyWith(busy: true));
     try {
@@ -24,7 +27,14 @@ mixin BudgetMutation on Cubit<SalaryExpensesState> {
           repository.overview(workspaceId, state.year, state.month),
         ).wait;
         if (!isClosed) {
-          emit(state.copyWith(items: b.items, info: i, busy: false, notice: state.notice));
+          emit(
+            state.copyWith(
+              items: b.items,
+              info: i,
+              busy: false,
+              notice: state.notice,
+            ),
+          );
         }
       } catch (e) {
         if (!isClosed) {

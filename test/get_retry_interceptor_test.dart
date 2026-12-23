@@ -16,7 +16,8 @@ class _SequenceAdapter implements HttpClientAdapter {
     Stream<Uint8List>? requestStream,
     Future<void>? cancelFuture,
   ) async {
-    final code = responses[calls < responses.length ? calls : responses.length - 1];
+    final code =
+        responses[calls < responses.length ? calls : responses.length - 1];
     calls++;
     return ResponseBody.fromString(
       '{"ok":${code == 200}}',
@@ -32,14 +33,16 @@ class _SequenceAdapter implements HttpClientAdapter {
 }
 
 void main() {
-  Dio buildDio(_SequenceAdapter adapter) => Dio(BaseOptions(baseUrl: 'https://api.test'))
-    ..httpClientAdapter = adapter
-    ..interceptors.add(
-      GetRetryInterceptor(
-        Dio(BaseOptions(baseUrl: 'https://api.test'))..httpClientAdapter = adapter,
-        baseDelay: Duration.zero,
-      ),
-    );
+  Dio buildDio(_SequenceAdapter adapter) =>
+      Dio(BaseOptions(baseUrl: 'https://api.test'))
+        ..httpClientAdapter = adapter
+        ..interceptors.add(
+          GetRetryInterceptor(
+            Dio(BaseOptions(baseUrl: 'https://api.test'))
+              ..httpClientAdapter = adapter,
+            baseDelay: Duration.zero,
+          ),
+        );
 
   test('retries GET on 503 and succeeds on next attempt', () async {
     final adapter = _SequenceAdapter([503, 200]);
@@ -56,7 +59,10 @@ void main() {
     final dio = buildDio(adapter);
     addTearDown(dio.close);
 
-    await expectLater(dio.post<Object?>('/shifts'), throwsA(isA<DioException>()));
+    await expectLater(
+      dio.post<Object?>('/shifts'),
+      throwsA(isA<DioException>()),
+    );
     expect(adapter.calls, 1);
   });
 
@@ -65,7 +71,10 @@ void main() {
     final dio = buildDio(adapter);
     addTearDown(dio.close);
 
-    await expectLater(dio.get<Object?>('/shifts'), throwsA(isA<DioException>()));
+    await expectLater(
+      dio.get<Object?>('/shifts'),
+      throwsA(isA<DioException>()),
+    );
     expect(adapter.calls, 1);
   });
 }

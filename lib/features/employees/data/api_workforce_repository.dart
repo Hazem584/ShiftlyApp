@@ -8,6 +8,8 @@ import 'package:shiftly/features/employees/data/workforce_entity_mapper.dart';
 import 'package:shiftly/features/employees/data/workforce_json_parser.dart';
 import 'package:shiftly/features/employees/domain/repositories/employee_repository.dart';
 
+import 'employee_page_parser.dart';
+
 class ApiWorkforceRepository extends ApiWorkforceBase
     with ApiInvitationMixin
     implements EmployeeRepository {
@@ -30,42 +32,36 @@ class ApiWorkforceRepository extends ApiWorkforceBase
         'limit': limit,
         if (q.isNotEmpty) 'search': q,
         if (status != null) 'status': employeeStatusValue(status),
-        if (attendance != null) 'attendance': employeeAttendanceFilterValue(attendance),
+        if (attendance != null)
+          'attendance': employeeAttendanceFilterValue(attendance),
       },
     );
-    final body = asJsonMap(res.data), pg = asJsonMap(body['pagination']);
-    final sm = body['summary'] is Map ? asJsonMap(body['summary']) : const <String, Object?>{};
-    return EmployeePage(
-      data: asJsonList(body['data']).map((i) => parseEmployee(asJsonMap(i))).toList(growable: false),
-      page: readInt(pg, 'page'),
-      limit: readInt(pg, 'limit'),
-      total: readInt(pg, 'total'),
-      totalPages: readInt(pg, 'totalPages'),
-      summary: EmployeeTeamSummary(
-        present: (sm['present'] as num?)?.toInt() ?? 0,
-        late: (sm['late'] as num?)?.toInt() ?? 0,
-        absent: (sm['absent'] as num?)?.toInt() ?? 0,
-        onShift: (sm['onShift'] as num?)?.toInt() ?? 0,
-      ),
-    );
+    return parseEmployeePage(asJsonMap(res.data));
   });
 
   @override
-  Future<Employee> getWorkspaceEmployee({required String workspaceId, required String membershipId}) => request(() async => parseEmployee(
-    asJsonMap((await dio.get<Object?>(ApiEndpoints.employee(workspaceId, membershipId))).data),
-  ));
+  Future<Employee> getWorkspaceEmployee({
+    required String workspaceId,
+    required String membershipId,
+  }) => request(() async {
+    final response = await dio.get<Object?>(
+      ApiEndpoints.employee(workspaceId, membershipId),
+    );
+    return parseEmployee(asJsonMap(response.data));
+  });
 
   @override
   Future<Employee> setEmployeeStatus({
     required String workspaceId,
     required String membershipId,
     required EmployeeStatusFilter status,
-  }) => request(() async => parseEmployee(
-    asJsonMap((await dio.patch<Object?>(
+  }) => request(() async {
+    final response = await dio.patch<Object?>(
       ApiEndpoints.employee(workspaceId, membershipId),
       data: {'status': employeeStatusValue(status)},
-    )).data),
-  ));
+    );
+    return parseEmployee(asJsonMap(response.data));
+  });
 
   @override
   Future<Employee> updateCompensation({
@@ -74,23 +70,27 @@ class ApiWorkforceRepository extends ApiWorkforceBase
     double? monthlySalary,
     double? hourlyRate,
     int? payrollWorkDays,
-  }) => request(() async => parseEmployee(
-    asJsonMap((await dio.patch<Object?>(
+  }) => request(() async {
+    final response = await dio.patch<Object?>(
       ApiEndpoints.employee(workspaceId, membershipId),
       data: {
         'monthlySalary': monthlySalary,
         'hourlyRate': hourlyRate,
         'payrollWorkDays': ?payrollWorkDays,
       },
-    )).data),
-  ));
+    );
+    return parseEmployee(asJsonMap(response.data));
+  });
 
   @override
-  Future<List<Employee>> getEmployees({String query = ''}) async => throw UnsupportedError('A workspace scope is required');
+  Future<List<Employee>> getEmployees({String query = ''}) async =>
+      throw UnsupportedError('A workspace scope is required');
   @override
-  Future<Employee?> getEmployee(String id) async => throw UnsupportedError('A workspace scope is required');
+  Future<Employee?> getEmployee(String id) async =>
+      throw UnsupportedError('A workspace scope is required');
   @override
-  Future<void> addEmployee(Employee employee) async => throw UnsupportedError('Employees are created through invitations');
+  Future<void> addEmployee(Employee employee) async =>
+      throw UnsupportedError('Employees are created through invitations');
   @override
   List<Shift> get availableShifts => const [];
   @override

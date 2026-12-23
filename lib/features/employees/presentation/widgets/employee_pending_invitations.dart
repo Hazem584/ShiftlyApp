@@ -35,9 +35,8 @@ class EmployeePendingInvitations extends StatelessWidget {
             ),
             title: Text(
               title,
-              style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                fontWeight: FontWeight.w700,
-              ),
+              style: Theme.of(context).textTheme.titleSmall
+                  ?.copyWith(fontWeight: FontWeight.w700),
             ),
             children: [
               for (final invite in invitations)
@@ -56,9 +55,8 @@ class EmployeePendingInvitations extends StatelessWidget {
                       const SizedBox(width: 8),
                       Text(
                         invite.jobTitle ?? '',
-                        style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                          color: colors.onSurfaceVariant,
-                        ),
+                        style: Theme.of(context).textTheme.labelSmall
+                            ?.copyWith(color: colors.onSurfaceVariant),
                       ),
                     ],
                   ),

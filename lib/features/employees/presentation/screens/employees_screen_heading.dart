@@ -11,7 +11,12 @@ class EmployeesScreenHeading extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final wsId = context.watch<SessionCoordinator?>()?.state.activeMembership?.workspace.id;
+    final wsId = context
+        .watch<SessionCoordinator?>()
+        ?.state
+        .activeMembership
+        ?.workspace
+        .id;
     return Padding(
       padding: const EdgeInsets.fromLTRB(24, 24, 24, 8),
       child: Row(
@@ -20,7 +25,10 @@ class EmployeesScreenHeading extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(context.tr('Your team'), style: Theme.of(context).textTheme.headlineSmall),
+                Text(
+                  context.tr('Your team'),
+                  style: Theme.of(context).textTheme.headlineSmall,
+                ),
                 const SizedBox(height: 8),
                 Text(
                   total != null
@@ -36,7 +44,10 @@ class EmployeesScreenHeading extends StatelessWidget {
               tooltip: context.tr('Import employees from Excel'),
               icon: const Icon(Icons.upload_file_rounded),
               onPressed: () async {
-                final ok = await showBulkImportEmployeesDialog(context, workspaceId: wsId);
+                final ok = await showBulkImportEmployeesDialog(
+                  context,
+                  workspaceId: wsId,
+                );
                 if (ok && context.mounted) {
                   context.read<EmployeesCubit>().load(refresh: true);
                 }

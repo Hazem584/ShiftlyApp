@@ -140,27 +140,24 @@ void main() {
     },
   );
 
-  testWidgets(
-    'request form treats reason as optional',
-    (tester) async {
-      final cubit = EmployeeLeaveRequestsCubit(_Repository())
-        ..bindSession(_scope);
-      addTearDown(cubit.close);
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: BlocProvider.value(
-              value: cubit,
-              child: const EmployeeLeaveRequestsPanel(timezone: 'Etc/UTC'),
-            ),
+  testWidgets('request form treats reason as optional', (tester) async {
+    final cubit = EmployeeLeaveRequestsCubit(_Repository())
+      ..bindSession(_scope);
+    addTearDown(cubit.close);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: BlocProvider.value(
+            value: cubit,
+            child: const EmployeeLeaveRequestsPanel(timezone: 'Etc/UTC'),
           ),
         ),
-      );
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const Key('request-leave')));
-      await tester.pumpAndSettle();
-      expect(find.text('Reason (optional)'), findsOneWidget);
-      expect(find.text('A reason is required'), findsNothing);
-    },
-  );
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('request-leave')));
+    await tester.pumpAndSettle();
+    expect(find.text('Reason (optional)'), findsOneWidget);
+    expect(find.text('A reason is required'), findsNothing);
+  });
 }

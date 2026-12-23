@@ -4,6 +4,8 @@ import 'package:shiftly/core/utils/workspace_time.dart';
 import 'package:shiftly/features/fixed_shifts/domain/repositories/fixed_shift_repository.dart';
 import 'package:shiftly/features/fixed_shifts/presentation/widgets/active_template_selector.dart';
 
+export 'confirm_assignment_dialog.dart';
+
 const _weekdayLabels = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
 Widget buildAssignmentFormContent({
@@ -74,9 +76,7 @@ Widget buildAssignmentFormContent({
         OutlinedButton.icon(
           onPressed: busy ? null : onPickDate,
           icon: const Icon(Icons.calendar_today_outlined, size: 18),
-          label: Text(
-            context.tr('Start date: {value1}', {'value1': dateText}),
-          ),
+          label: Text(context.tr('Start date: {value1}', {'value1': dateText})),
         ),
         if (error != null) ...[
           const SizedBox(height: 12),
@@ -89,32 +89,3 @@ Widget buildAssignmentFormContent({
     ),
   );
 }
-
-Future<bool?> showConfirmAssignmentDialog({
-  required BuildContext context,
-  required String templateName,
-  required String dateKey,
-  required String timezone,
-}) => showDialog<bool>(
-  context: context,
-  builder: (c) => AlertDialog(
-    title: Text(context.tr('Confirm shift schedule')),
-    content: Text(
-      context.tr('{value1}\nStart date: {value2}', {
-        'value1': templateName,
-        'value2': dateKey,
-      }),
-    ),
-    actions: [
-      TextButton(
-        onPressed: () => Navigator.pop(c, false),
-        child: Text(context.tr('Back')),
-      ),
-      FilledButton(
-        key: const Key('confirm-work-pattern'),
-        onPressed: () => Navigator.pop(c, true),
-        child: Text(context.tr('Save schedule')),
-      ),
-    ],
-  ),
-);

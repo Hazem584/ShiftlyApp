@@ -31,29 +31,28 @@ class _OfflineAdapter implements HttpClientAdapter {
 }
 
 void main() {
-  testWidgets(
-    'PlatformGate allows signed-in users through when offline',
-    (tester) async {
-      final auth = OnboardingTestAuth()
-        ..session = const AuthSession(accessToken: 'cached-token');
-      final public = Dio()..httpClientAdapter = _OfflineAdapter();
-      final api = Dio()..httpClientAdapter = _OfflineAdapter();
-      await tester.pumpWidget(
-        MaterialApp(
-          home: PlatformGate(
-            statusClient: public,
-            apiClient: api,
-            authentication: auth,
-            child: const Scaffold(body: Text('Employee Dashboard')),
-          ),
+  testWidgets('PlatformGate allows signed-in users through when offline', (
+    tester,
+  ) async {
+    final auth = OnboardingTestAuth()
+      ..session = const AuthSession(accessToken: 'cached-token');
+    final public = Dio()..httpClientAdapter = _OfflineAdapter();
+    final api = Dio()..httpClientAdapter = _OfflineAdapter();
+    await tester.pumpWidget(
+      MaterialApp(
+        home: PlatformGate(
+          statusClient: public,
+          apiClient: api,
+          authentication: auth,
+          child: const Scaffold(body: Text('Employee Dashboard')),
         ),
-      );
-      await tester.pumpAndSettle();
-      expect(find.text('Employee Dashboard'), findsOneWidget);
-      await tester.pumpWidget(const SizedBox());
-      await auth.events.close();
-    },
-  );
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Employee Dashboard'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+    await auth.events.close();
+  });
 
   test('OfflineSessionCache saves, reads, and clears CurrentUser', () async {
     SharedPreferences.setMockInitialValues({});

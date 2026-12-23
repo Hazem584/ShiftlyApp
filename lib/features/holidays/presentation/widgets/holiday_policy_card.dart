@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:shiftly/core/localization/app_localizations.dart';
 import 'package:shiftly/features/holidays/domain/holiday_models.dart';
 
+import 'holiday_multiplier_field.dart';
+
 class HolidayPolicyCard extends StatelessWidget {
   const HolidayPolicyCard({
     required this.policy,
@@ -34,7 +36,9 @@ class HolidayPolicyCard extends StatelessWidget {
             DropdownButtonFormField<String>(
               initialValue: policy.countryCode,
               isExpanded: true,
-              decoration: InputDecoration(labelText: context.tr('Country / region')),
+              decoration: InputDecoration(
+                labelText: context.tr('Country / region'),
+              ),
               items: [
                 for (final c in kSupportedHolidayCountries)
                   DropdownMenuItem(value: c.$1, child: Text(context.tr(c.$2))),
@@ -49,24 +53,15 @@ class HolidayPolicyCard extends StatelessWidget {
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
               title: Text(context.tr('Paid holiday by default')),
-              subtitle: Text(context.tr('Do not deduct absence if employee is off')),
+              subtitle: Text(
+                context.tr('Do not deduct absence if employee is off'),
+              ),
               value: policy.holidayDefaultPaid,
               onChanged: busy
                   ? null
                   : (v) => onChanged(policy.copyWith(holidayDefaultPaid: v)),
             ),
-            DropdownButtonFormField<double>(
-              initialValue: const [1.0, 1.5, 2.0, 3.0].contains(policy.holidayWorkMultiplier) ? policy.holidayWorkMultiplier : 2.0,
-              isExpanded: true,
-              decoration: InputDecoration(labelText: context.tr('Pay multiplier when worked')),
-              items: [
-                DropdownMenuItem(value: 1.0, child: Text(context.tr('1x (Normal day)'))),
-                DropdownMenuItem(value: 1.5, child: Text(context.tr('1.5x (Time and a half)'))),
-                DropdownMenuItem(value: 2.0, child: Text(context.tr('2x (Double pay)'))),
-                DropdownMenuItem(value: 3.0, child: Text(context.tr('3x (Triple pay)'))),
-              ],
-              onChanged: busy ? null : (v) { if (v != null) onChanged(policy.copyWith(holidayWorkMultiplier: v)); },
-            ),
+            holidayMultiplierField(context, policy, busy, onChanged),
             const SizedBox(height: 14),
             Row(
               children: [

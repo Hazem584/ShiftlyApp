@@ -9,6 +9,8 @@ import 'package:shiftly/features/chat/domain/repositories/chat_media_store.dart'
 import 'package:shiftly/features/chat/domain/repositories/chat_repository.dart';
 import 'package:shiftly/features/chat/domain/services/chat_document_validation.dart';
 
+import 'chat_document_download.dart';
+
 class ChatDocumentController {
   ChatDocumentController({Dio? downloader})
     : _download =
@@ -32,7 +34,8 @@ class ChatDocumentController {
     if (message.type != 'DOCUMENT' ||
         attachment == null ||
         attachment.category != 'DOCUMENT' ||
-        ChatDocumentValidation.mimeForName(attachment.fileName ?? '') != attachment.mimeType ||
+        ChatDocumentValidation.mimeForName(attachment.fileName ?? '') !=
+            attachment.mimeType ||
         attachment.sizeBytes > ChatDocumentValidation.maxBytes ||
         attachment.sizeBytes < 1) {
       throw const FormatException('Invalid document');
@@ -61,27 +64,12 @@ class ChatDocumentController {
         message.id,
       );
       check();
-      if (media.url.scheme != 'https' || media.url.userInfo.isNotEmpty) {
-        throw const FormatException('Invalid media URL');
-      }
-      final response = await _download.get<ResponseBody>(
-        media.url.toString(),
-        options: Options(
-          responseType: ResponseType.stream,
-          followRedirects: false,
-        ),
+      bytes = await downloadChatDocument(
+        _download,
+        media.url,
+        attachment.sizeBytes,
+        check,
       );
-      final body = response.data;
-      if (body == null) throw const FormatException('Empty document');
-      final buffer = BytesBuilder(copy: false);
-      await for (final chunk in body.stream) {
-        check();
-        if (buffer.length + chunk.length > attachment.sizeBytes) {
-          throw const FormatException('Invalid document size');
-        }
-        buffer.add(chunk);
-      }
-      bytes = buffer.takeBytes();
     }
     check();
     if (bytes.length != attachment.sizeBytes ||

@@ -5,9 +5,15 @@ import '../../domain/salary_expense_category.dart';
 import 'budget_draft.dart';
 import 'salary_expense_category_wrap.dart';
 
-Widget budgetCategories(BuildContext context, BudgetDraft d, VoidCallback update) {
+Widget budgetCategories(
+  BuildContext context,
+  BudgetDraft d,
+  VoidCallback update,
+) {
   final info = d.c.state.info;
   return Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    spacing: 12,
     children: [
       buildSalaryExpenseCategoryWrap(
         context,
@@ -26,7 +32,8 @@ Widget budgetCategories(BuildContext context, BudgetDraft d, VoidCallback update
           onChanged: (v) => d.custom = v,
         ),
         Wrap(
-          spacing: 4,
+          spacing: 8,
+          runSpacing: 8,
           children: [
             for (final label in info.labels)
               ActionChip(
@@ -47,7 +54,10 @@ Widget budgetCategories(BuildContext context, BudgetDraft d, VoidCallback update
           items: [
             DropdownMenuItem(value: '', child: Text(context.tr('None'))),
             for (final g in info.goals)
-              DropdownMenuItem(value: g['id'] as String, child: Text(g['title'] as String)),
+              DropdownMenuItem(
+                value: g['id'] as String,
+                child: Text(g['title'] as String),
+              ),
           ],
           onChanged: (v) => d.goal = v == '' ? null : v,
         ),

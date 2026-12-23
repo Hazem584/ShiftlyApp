@@ -74,7 +74,10 @@ const _frontCameraOverlayTemplate = r'''
 
 final _frontCameraOverlayScript = _frontCameraOverlayTemplate
     .replaceAll('__TITLE__', attendanceSelfieTitle)
-    .replaceFirst('__INSTRUCTIONS__', attendanceSelfieInstructions.replaceAll('\n', '<br/>'))
+    .replaceFirst(
+      '__INSTRUCTIONS__',
+      attendanceSelfieInstructions.replaceAll('\n', '<br/>'),
+    )
     .replaceFirst('__BUTTON__', attendanceSelfieButtonLabel);
 
 Future<String?> showFrontCamera(BuildContext context) async {
@@ -87,5 +90,9 @@ Future<String?> showFrontCamera(BuildContext context) async {
     final result = (await promise.toDart)?.toDart ?? '';
     if (result != '__ERROR__') return result.isEmpty ? null : result;
   } catch (_) {}
-  throw const ApiException(code: 'SELFIE_CAMERA_UNAVAILABLE', message: 'Allow camera access and take a front-camera selfie to clock in.', kind: FailureKind.validation);
+  throw const ApiException(
+    code: 'SELFIE_CAMERA_UNAVAILABLE',
+    message: 'Allow camera access and take a front-camera selfie to clock in.',
+    kind: FailureKind.validation,
+  );
 }

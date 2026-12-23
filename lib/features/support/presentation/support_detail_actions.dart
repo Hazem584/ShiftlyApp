@@ -6,9 +6,8 @@ import 'package:shiftly/core/widgets/app_content_loading.dart';
 String supportLoadError(Object e) =>
     e is ApiException ? e.message : 'Could not load the support report.';
 
-String supportReplyError(Object e) => e is ApiException
-    ? e.message
-    : 'Could not send the reply. Retry safely.';
+String supportReplyError(Object e) =>
+    e is ApiException ? e.message : 'Could not send the reply. Retry safely.';
 
 Widget buildSupportDetailPlaceholder(
   BuildContext context, {

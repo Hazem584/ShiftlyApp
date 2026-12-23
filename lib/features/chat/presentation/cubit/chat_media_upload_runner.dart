@@ -13,10 +13,15 @@ Future<void> prepareAndUploadChatMedia(
   final host = delivery.host, queue = delivery.queue;
   final scope = host.scope!, group = host.groupId!;
   await phase('preparing');
-  final auth = await ensureChatUploadAuthorization(delivery, operation, current);
+  final auth = await ensureChatUploadAuthorization(
+    delivery,
+    operation,
+    current,
+  );
   if (auth == null) return;
   await phase('uploading');
-  final bytes = queue.localBytes[operation.id] ??
+  final bytes =
+      queue.localBytes[operation.id] ??
       await host.outbox!.mediaFile(operation.file!).readAsBytes();
   if (!current()) return;
   queue.uploadCancellation = ChatUploadCancellation();
@@ -46,7 +51,11 @@ Future<void> prepareAndUploadChatMedia(
   } catch (_) {
     if (current()) {
       try {
-        await host.repository.cancelUpload(scope.workspaceId, group, auth.uploadId);
+        await host.repository.cancelUpload(
+          scope.workspaceId,
+          group,
+          auth.uploadId,
+        );
       } catch (_) {}
       operation.uploadId = null;
       queue.authorizations.remove(operation.id);

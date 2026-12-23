@@ -1,16 +1,9 @@
-import 'package:dio/dio.dart';
 import 'package:get_it/get_it.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shiftly/core/security/biometric_lock_service.dart';
 import 'package:shiftly/core/security/totp_two_factor_service.dart';
-import 'package:shiftly/features/attendance/data/api_attendance_calendar_repository.dart';
 import 'package:shiftly/features/attendance/data/api_attendance_controls_repository.dart';
-import 'package:shiftly/features/attendance/data/api_attendance_repository.dart';
-import 'package:shiftly/features/attendance/data/api_leave_request_repository.dart';
-import 'package:shiftly/features/attendance/domain/repositories/attendance_calendar_repository.dart';
 import 'package:shiftly/features/attendance/domain/repositories/attendance_controls_repository.dart';
-import 'package:shiftly/features/attendance/domain/repositories/attendance_repository.dart';
-import 'package:shiftly/features/attendance/domain/repositories/leave_request_repository.dart';
 import 'package:shiftly/features/employees/data/api_bulk_invitation_repository.dart';
 import 'package:shiftly/features/employees/data/api_workforce_repository.dart';
 import 'package:shiftly/features/employees/data/employee_documents_api_repository.dart';
@@ -39,6 +32,8 @@ import 'package:shiftly/features/workspaces/data/api_workspace_activity_reposito
 import 'package:shiftly/features/workspaces/domain/repositories/workspace_activity_repository.dart';
 import 'package:shiftly/features/workspaces/domain/repositories/workspace_repository.dart';
 
+import 'attendance_read_registration.dart';
+
 void registerWorkforceProductionDependencies(GetIt t) {
   t
     ..registerLazySingleton<SupportRepository>(() => ApiSupportRepository(t()))
@@ -47,13 +42,15 @@ void registerWorkforceProductionDependencies(GetIt t) {
     )
     ..registerLazySingleton<TaskRepository>(() => ApiTaskRepository(t()))
     ..registerLazySingleton<TaskReminders>(
-      () => DeviceTaskReminders(
-        t<SharedPreferences>(),
-        t<PushPreferenceStore>(),
-      ),
+      () =>
+          DeviceTaskReminders(t<SharedPreferences>(), t<PushPreferenceStore>()),
     )
-    ..registerLazySingleton<TeamWorkRepository>(() => ApiTeamWorkRepository(t()))
-    ..registerLazySingleton<HolidaysRepository>(() => HolidaysApiRepository(t()))
+    ..registerLazySingleton<TeamWorkRepository>(
+      () => ApiTeamWorkRepository(t()),
+    )
+    ..registerLazySingleton<HolidaysRepository>(
+      () => HolidaysApiRepository(t()),
+    )
     ..registerLazySingleton<EmployeeDocumentsRepository>(
       () => EmployeeDocumentsApiRepository(t()),
     )
@@ -76,13 +73,17 @@ void registerWorkforceProductionDependencies(GetIt t) {
       () => ApiBulkInvitationRepository(t()),
     )
     ..registerLazySingleton<TotpTwoFactorService>(TotpTwoFactorService.new)
-    ..registerLazySingleton<ApiWorkforceRepository>(() => ApiWorkforceRepository(t()))
-    ..registerLazySingleton<EmployeeRepository>(() => t<ApiWorkforceRepository>())
-    ..registerLazySingleton<InvitationRepository>(() => t<ApiWorkforceRepository>())
-    ..registerLazySingleton<WorkspaceRepository>(() => t<ApiWorkforceRepository>())
-    ..registerLazySingleton<AttendanceRepository>(() => ApiAttendanceRepository(t()))
-    ..registerLazySingleton<LeaveRequestRepository>(() => ApiLeaveRequestRepository(t()))
-    ..registerLazySingleton<AttendanceCalendarRepository>(
-      () => ApiAttendanceCalendarRepository(t(), t(), dio: t<Dio>()),
+    ..registerLazySingleton<ApiWorkforceRepository>(
+      () => ApiWorkforceRepository(t()),
+    )
+    ..registerLazySingleton<EmployeeRepository>(
+      () => t<ApiWorkforceRepository>(),
+    )
+    ..registerLazySingleton<InvitationRepository>(
+      () => t<ApiWorkforceRepository>(),
+    )
+    ..registerLazySingleton<WorkspaceRepository>(
+      () => t<ApiWorkforceRepository>(),
     );
+  registerAttendanceReads(t);
 }

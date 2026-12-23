@@ -30,8 +30,9 @@ Widget buildChatConversationMessagesSection(
               messages: state.messages,
               currentMembershipId: scope.membershipId,
               loading: state.loading,
-              failureMessage:
-                  state.messages.isEmpty ? state.failure?.message : null,
+              failureMessage: state.messages.isEmpty
+                  ? state.failure?.message
+                  : null,
               hasMore: state.hasMore,
               loadingOlder: state.loadingOlder,
               onLoadOlder: cubit.loadOlder,

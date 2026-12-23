@@ -16,7 +16,10 @@ abstract class BudgetReads implements SalaryExpensesRepository {
   Future<BudgetSalary> salary(String ws, int y, int m) async {
     final r = (await dio.get<Json>(
       '/dashboard/me',
-      queryParameters: {'workspaceId': ws, 'date': '$y-${m.toString().padLeft(2, '0')}-01'},
+      queryParameters: {
+        'workspaceId': ws,
+        'date': '$y-${m.toString().padLeft(2, '0')}-01',
+      },
     )).data!;
     final s = r['summary'] as Json;
     return (

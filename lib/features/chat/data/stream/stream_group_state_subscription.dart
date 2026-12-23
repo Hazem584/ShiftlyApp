@@ -8,12 +8,8 @@ ChatRealtimeSubscription subscribeStreamGroupState(
   StreamChatConnection connection,
   String groupId,
   void Function() changed,
-) => listenStreamEvents(
-  connection,
-  (event) {
-    if (isStreamGroupStateEvent(event, groupId)) {
-      changed();
-    }
-  },
-  changed,
-);
+) => listenStreamEvents(connection, (event) {
+  if (isStreamGroupStateEvent(event, groupId)) {
+    changed();
+  }
+}, changed);

@@ -4,10 +4,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shiftly/core/error/api_exception.dart';
 import 'package:shiftly/core/session/session_coordinator.dart';
 import 'package:shiftly/features/auth/domain/entities/current_user.dart';
-import 'package:shiftly/features/invitations/domain/repositories/invitation_repository.dart';
 import 'package:shiftly/features/workspaces/domain/repositories/workspace_exit_repository.dart';
 import 'package:shiftly/features/workspaces/domain/repositories/workspace_repository.dart';
 import 'package:shiftly/features/workspaces/presentation/cubit/workspaces_cubit.dart';
+
+import 'support/workspaces_fake_invitation_repository.dart';
+
 const _workspace = WorkspaceRecord(
   id: 'workspace-1',
   name: 'Shiftly Cairo',
@@ -15,12 +17,6 @@ const _workspace = WorkspaceRecord(
   timezone: 'Africa/Cairo',
   role: WorkspaceAccessRole.manager,
   status: WorkspaceAccessStatus.active,
-);
-
-const _invitation = WorkspaceInvitation(
-  id: 'invitation-1',
-  workspaceId: 'workspace-2',
-  status: InvitationStatus.pending,
 );
 
 MembershipRefreshResult _authorized(
@@ -40,7 +36,7 @@ void main() {
     String? removed;
     final cubit = WorkspacesCubit(
       repo,
-      _FakeInvitationRepository(),
+      FakeInvitationRepository(),
       onMembershipChanged: (id, user) async => _authorized(id),
       onWorkspaceLeft: (id, user) async {
         removed = id;
@@ -67,7 +63,7 @@ void main() {
       var changes = 0;
       final cubit = WorkspacesCubit(
         repo,
-        _FakeInvitationRepository(),
+        FakeInvitationRepository(),
         onMembershipChanged: (id, user) async => _authorized(id),
         onWorkspaceLeft: (_, _) async {
           changes++;
@@ -88,7 +84,7 @@ void main() {
   test(
     'accepts the listed invitation by ID and refreshes that workspace',
     () async {
-      final invitations = _FakeInvitationRepository();
+      final invitations = FakeInvitationRepository();
       String? selected;
       final cubit = WorkspacesCubit(
         _FakeWorkspaceRepository(),
@@ -103,8 +99,8 @@ void main() {
         },
       )..bindUser('user-1');
       await _settle();
-      expect(await cubit.acceptById(_invitation.id), isTrue);
-      expect(invitations.acceptedId, _invitation.id);
+      expect(await cubit.acceptById(invitation.id), isTrue);
+      expect(invitations.acceptedId, invitation.id);
       expect(selected, 'workspace-2');
       expect(cubit.state.busy, isFalse);
       await cubit.close();
@@ -112,7 +108,7 @@ void main() {
   );
   test('decline removes the invitation without switching memberships or duplicating requests', () async {
     final gate = Completer<void>();
-    final invitations = _FakeInvitationRepository()..declineGate = gate.future;
+    final invitations = FakeInvitationRepository()..declineGate = gate.future;
     var membershipChanges = 0;
     final cubit = WorkspacesCubit(
       _FakeWorkspaceRepository(),
@@ -123,10 +119,10 @@ void main() {
       },
     )..bindUser('user-1');
     await _settle();
-    final request = cubit.decline(_invitation.id);
-    expect(cubit.state.respondingInvitationId, _invitation.id);
-    expect(await cubit.acceptById(_invitation.id), isFalse);
-    expect(await cubit.decline(_invitation.id), isFalse);
+    final request = cubit.decline(invitation.id);
+    expect(cubit.state.respondingInvitationId, invitation.id);
+    expect(await cubit.acceptById(invitation.id), isFalse);
+    expect(await cubit.decline(invitation.id), isFalse);
     gate.complete();
     expect(await request, isTrue);
     expect(cubit.state.invitations, isEmpty);
@@ -136,7 +132,7 @@ void main() {
     await cubit.close();
   });
   test('failed decline keeps the invitation and can be retried', () async {
-    final invitations = _FakeInvitationRepository(
+    final invitations = FakeInvitationRepository(
       acceptError: const ApiException(message: 'Offline'),
     );
     final cubit = WorkspacesCubit(
@@ -146,8 +142,8 @@ void main() {
           const MembershipRefreshResult.failed(),
     )..bindUser('user-1');
     await _settle();
-    expect(await cubit.decline(_invitation.id), isFalse);
-    expect(cubit.state.invitations, [_invitation]);
+    expect(await cubit.decline(invitation.id), isFalse);
+    expect(cubit.state.invitations, [invitation]);
     expect(cubit.state.failure?.message, 'Offline');
     expect(cubit.state.busy, isFalse);
     expect(cubit.state.respondingInvitationId, isNull);
@@ -158,14 +154,14 @@ void main() {
     final workspaces = _FakeWorkspaceRepository();
     final cubit = WorkspacesCubit(
       workspaces,
-      _FakeInvitationRepository(),
+      FakeInvitationRepository(),
       onMembershipChanged: (_, _) async =>
           const MembershipRefreshResult.failed(),
     )..bindUser('user-1');
     await _settle();
     workspaces.pendingList = stale.future;
     final oldLoad = cubit.load();
-    expect(await cubit.decline(_invitation.id), isTrue);
+    expect(await cubit.decline(invitation.id), isTrue);
     stale.complete([_workspace]);
     await oldLoad;
     expect(cubit.state.invitations, isEmpty);
@@ -173,7 +169,7 @@ void main() {
   });
   test('binding a user loads workspaces and personal invitations', () async {
     final workspaces = _FakeWorkspaceRepository();
-    final invitations = _FakeInvitationRepository();
+    final invitations = FakeInvitationRepository();
     final cubit = WorkspacesCubit(
       workspaces,
       invitations,
@@ -186,7 +182,7 @@ void main() {
 
     expect(cubit.state.loading, isFalse);
     expect(cubit.state.workspaces, [_workspace]);
-    expect(cubit.state.invitations, [_invitation]);
+    expect(cubit.state.invitations, [invitation]);
     await cubit.close();
   });
 
@@ -196,7 +192,7 @@ void main() {
       late WorkspacesCubit cubit;
       cubit = WorkspacesCubit(
         _FakeWorkspaceRepository(),
-        _FakeInvitationRepository(),
+        FakeInvitationRepository(),
         onMembershipChanged: (workspaceId, expectedUserId) async {
           cubit.bindUser(null);
           cubit.bindUser(expectedUserId);
@@ -217,7 +213,7 @@ void main() {
       late WorkspacesCubit cubit;
       cubit = WorkspacesCubit(
         _FakeWorkspaceRepository(),
-        _FakeInvitationRepository(),
+        FakeInvitationRepository(),
         onMembershipChanged: (workspaceId, expectedUserId) async {
           cubit.bindUser(null);
           cubit.bindUser(expectedUserId);
@@ -240,7 +236,7 @@ void main() {
     late WorkspacesCubit cubit;
     cubit = WorkspacesCubit(
       _FakeWorkspaceRepository(),
-      _FakeInvitationRepository(),
+      FakeInvitationRepository(),
       onMembershipChanged: (workspaceId, expectedUserId) async {
         cubit.bindUser(null);
         return const MembershipRefreshResult.failed();
@@ -259,7 +255,7 @@ void main() {
       late WorkspacesCubit cubit;
       cubit = WorkspacesCubit(
         _FakeWorkspaceRepository(),
-        _FakeInvitationRepository(),
+        FakeInvitationRepository(),
         onMembershipChanged: (workspaceId, expectedUserId) async {
           cubit.bindUser(null);
           cubit.bindUser('user-2');
@@ -277,7 +273,7 @@ void main() {
   test('membership refresh failure is returned as a real failure', () async {
     final cubit = WorkspacesCubit(
       _FakeWorkspaceRepository(),
-      _FakeInvitationRepository(),
+      FakeInvitationRepository(),
       onMembershipChanged: (_, _) async =>
           const MembershipRefreshResult.failed(),
     )..bindUser('user-1');
@@ -291,7 +287,7 @@ void main() {
   test('backend create and acceptance failures remain failures', () async {
     final cubit = WorkspacesCubit(
       _FakeWorkspaceRepository(createError: const ApiException(message: 'x')),
-      _FakeInvitationRepository(acceptError: const ApiException(message: 'x')),
+      FakeInvitationRepository(acceptError: const ApiException(message: 'x')),
       onMembershipChanged: (workspaceId, userId) async =>
           _authorized(workspaceId, userId: userId),
     )..bindUser('user-1');
@@ -308,7 +304,7 @@ void main() {
       final createRefresh = Completer<MembershipRefreshResult>();
       final acceptRefresh = Completer<MembershipRefreshResult>();
       final workspaces = _FakeWorkspaceRepository();
-      final invitations = _FakeInvitationRepository();
+      final invitations = FakeInvitationRepository();
       final cubit = WorkspacesCubit(
         workspaces,
         invitations,
@@ -342,7 +338,7 @@ void main() {
     final pending = Completer<List<WorkspaceRecord>>();
     final cubit = WorkspacesCubit(
       _FakeWorkspaceRepository(pendingList: pending.future),
-      _FakeInvitationRepository(),
+      FakeInvitationRepository(),
       onMembershipChanged: (_, _) async =>
           const MembershipRefreshResult.failed(),
     )..bindUser('user-1');
@@ -394,58 +390,4 @@ class _FakeWorkspaceRepository
   @override
   Future<List<WorkspaceRecord>> listWorkspaces() async =>
       pendingList ?? const [_workspace];
-}
-
-class _FakeInvitationRepository implements InvitationRepository {
-  _FakeInvitationRepository({this.acceptError});
-
-  final Object? acceptError;
-  int acceptCalls = 0;
-  String? acceptedId;
-  String? declinedId;
-  Future<void>? declineGate;
-  List<WorkspaceInvitation> items = const [_invitation];
-  @override
-  Future<WorkspaceRecord> acceptInvitationById(String invitationId) {
-    acceptedId = invitationId;
-    return acceptInvitation(invitationId);
-  }
-
-  @override
-  Future<void> declineInvitation(String invitationId) async {
-    declinedId = invitationId;
-    await declineGate;
-    if (acceptError case final Object error) throw error;
-    items = items.where((item) => item.id != invitationId).toList();
-  }
-
-  @override
-  Future<WorkspaceRecord> acceptInvitation(String inviteToken) async {
-    acceptCalls += 1;
-    if (acceptError case final Object error) throw error;
-    return const WorkspaceRecord(
-      id: 'workspace-2',
-      name: 'Accepted workspace',
-      code: 'ACCEPTED',
-      timezone: 'Africa/Cairo',
-      role: WorkspaceAccessRole.employee,
-      status: WorkspaceAccessStatus.active,
-    );
-  }
-
-  @override
-  Future<WorkspaceInvitation> createInvitation({
-    required String workspaceId,
-    required String email,
-    String? jobTitle,
-  }) => throw UnimplementedError();
-
-  @override
-  Future<List<WorkspaceInvitation>> listMyInvitations() async => items;
-
-  @override
-  Future<List<WorkspaceInvitation>> listWorkspaceInvitations({
-    required String workspaceId,
-    InvitationStatus? status,
-  }) => throw UnimplementedError();
 }

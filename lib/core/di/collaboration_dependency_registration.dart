@@ -36,7 +36,9 @@ void registerCollaborationProductionDependencies(GetIt t) {
       () => ApiPushDeviceRepository(t()),
     )
     ..registerLazySingleton<PushMessaging>(FirebasePushMessaging.new)
-    ..registerLazySingleton<PushPreferenceStore>(() => PreferencesPushStore(t()))
+    ..registerLazySingleton<PushPreferenceStore>(
+      () => PreferencesPushStore(t()),
+    )
     ..registerLazySingleton<ApiChatGroupsRepository>(
       () => ApiChatGroupsRepository(t()),
     )

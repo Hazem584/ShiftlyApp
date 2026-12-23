@@ -22,7 +22,9 @@ Widget buildSalaryExpensesBody(
       slivers: [
         SliverPadding(
           padding: const EdgeInsets.all(14),
-          sliver: SliverToBoxAdapter(child: buildSalaryExpensesHeader(context, c, s, p)),
+          sliver: SliverToBoxAdapter(
+            child: buildSalaryExpensesHeader(context, c, s, p),
+          ),
         ),
         if (s.ready)
           SliverPadding(
@@ -43,14 +45,18 @@ Widget buildSalaryExpensesBody(
                         : '${context.tr("Paid / total • remaining • end")}\n$plan',
                     busy: s.busy,
                     onTogglePaid: () => c.togglePaid(e),
-                    onEdit: () => showSalaryExpenseFormSheet(context, c, initial: e),
+                    onEdit: () =>
+                        showSalaryExpenseFormSheet(context, c, initial: e),
                     onDelete: () async {
                       if (await confirmBudget(context, 'Delete expense?')) {
                         await c.remove(e.id);
                       }
                     },
                     onStop: () async {
-                      if (await confirmBudget(context, 'Remove future unpaid payments?')) {
+                      if (await confirmBudget(
+                        context,
+                        'Remove future unpaid payments?',
+                      )) {
                         await c.stop(e.id);
                       }
                     },

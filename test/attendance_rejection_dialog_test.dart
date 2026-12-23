@@ -220,41 +220,40 @@ void main() {
     });
   }
 
-  testWidgets(
-    'request failure retains retry input on rejection dialog',
-    (tester) async {
-      final repository = _Repository();
-      final cubit = await _mount(tester, repository);
-      await tester.enterText(find.byKey(_reasonKey), 'Needs correction');
-      // Both taps occur before the disabled button is rebuilt.
-      await tester.tap(find.byKey(_confirmKey));
-      await tester.tap(find.byKey(_confirmKey));
-      await tester.pump();
-      expect(repository.requests, hasLength(1));
-      expect(
-        tester.widget<FilledButton>(find.byKey(_confirmKey)).onPressed,
-        isNull,
-      );
-      repository.requests.single.completeError(StateError('Offline'));
-      await tester.pumpAndSettle();
-      expect(find.byType(AttendanceRejectionDialog), findsOneWidget);
-      expect(find.text('Unable to review attendance.'), findsWidgets);
-      expect(
-        tester.widget<TextField>(find.byKey(_reasonKey)).controller!.text,
-        'Needs correction',
-      );
-      expect(cubit.state.pending, hasLength(1));
-      expect(
-        cubit.state.records.single.reviewStatus,
-        AttendanceReviewStatus.pending,
-      );
-      expect(tester.takeException(), isNull);
-      await tester.tap(find.byKey(_confirmKey));
-      expect(repository.requests, hasLength(2));
-      repository.requests.last.complete(_record(rejected: true));
-      await _finishClosing(tester);
-    },
-  );
+  testWidgets('request failure retains retry input on rejection dialog', (
+    tester,
+  ) async {
+    final repository = _Repository();
+    final cubit = await _mount(tester, repository);
+    await tester.enterText(find.byKey(_reasonKey), 'Needs correction');
+    // Both taps occur before the disabled button is rebuilt.
+    await tester.tap(find.byKey(_confirmKey));
+    await tester.tap(find.byKey(_confirmKey));
+    await tester.pump();
+    expect(repository.requests, hasLength(1));
+    expect(
+      tester.widget<FilledButton>(find.byKey(_confirmKey)).onPressed,
+      isNull,
+    );
+    repository.requests.single.completeError(StateError('Offline'));
+    await tester.pumpAndSettle();
+    expect(find.byType(AttendanceRejectionDialog), findsOneWidget);
+    expect(find.text('Unable to review attendance.'), findsWidgets);
+    expect(
+      tester.widget<TextField>(find.byKey(_reasonKey)).controller!.text,
+      'Needs correction',
+    );
+    expect(cubit.state.pending, hasLength(1));
+    expect(
+      cubit.state.records.single.reviewStatus,
+      AttendanceReviewStatus.pending,
+    );
+    expect(tester.takeException(), isNull);
+    await tester.tap(find.byKey(_confirmKey));
+    expect(repository.requests, hasLength(2));
+    repository.requests.last.complete(_record(rejected: true));
+    await _finishClosing(tester);
+  });
 
   for (final duringAnimation in [true, false]) {
     testWidgets(

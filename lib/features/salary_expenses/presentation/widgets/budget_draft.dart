@@ -8,7 +8,11 @@ class BudgetDraft {
     final s = c.state, e = initial, now = DateTime.now();
     date =
         e?.spentOn ??
-        DateTime(s.year, s.month, now.year == s.year && now.month == s.month ? now.day : 1);
+        DateTime(
+          s.year,
+          s.month,
+          now.year == s.year && now.month == s.month ? now.day : 1,
+        );
     due = e?.dueOn;
     title = e?.title ?? '';
     note = e?.note ?? '';
@@ -38,7 +42,8 @@ class BudgetDraft {
     final extra = {
       'spentOn': isoDay(date),
       'dueOn': due == null ? null : isoDay(due!),
-      'customCategory': category == SalaryExpenseCategory.other && custom.trim().isNotEmpty
+      'customCategory':
+          category == SalaryExpenseCategory.other && custom.trim().isNotEmpty
           ? custom.trim()
           : null,
       'goalId': category == SalaryExpenseCategory.savings ? goal : null,

@@ -18,10 +18,14 @@ class _FakeRepo implements SalaryExpensesRepository {
   int _seq = 1;
   bool fail = false;
   @override
-  Future<BudgetSalary> salary(String ws, int year, int month) async =>
-      (amount: month == 11 ? 6500.0 : 8000.0, currency: 'EGP', closed: month == 11);
+  Future<BudgetSalary> salary(String ws, int year, int month) async => (
+    amount: month == 11 ? 6500.0 : 8000.0,
+    currency: 'EGP',
+    closed: month == 11,
+  );
   @override
-  Future<BudgetInfo> overview(String ws, int year, int month) async => const BudgetInfo();
+  Future<BudgetInfo> overview(String ws, int year, int month) async =>
+      const BudgetInfo();
   @override
   Future<void> goal(String ws, Json? data, String? id) async {}
   @override
@@ -30,7 +34,9 @@ class _FakeRepo implements SalaryExpensesRepository {
   @override
   Future<SalaryExpensesBundle> list(String ws, int year, int month) async {
     if (fail) throw Exception();
-    final items = store.where((e) => e.year == year && e.month == month).toList();
+    final items = store
+        .where((e) => e.year == year && e.month == month)
+        .toList();
     final total = items.fold(0.0, (s, e) => s + e.amount);
     final paid = items.where((e) => e.isPaid).fold(0.0, (s, e) => s + e.amount);
     return SalaryExpensesBundle(
@@ -103,7 +109,9 @@ class _FakeRepo implements SalaryExpensesRepository {
     List<String>? ids,
   }) async {
     final prev = DateTime(year, month - 1, 1);
-    final source = store.where((e) => e.year == prev.year && e.month == prev.month).toList();
+    final source = store
+        .where((e) => e.year == prev.year && e.month == prev.month)
+        .toList();
     return [
       for (final s in source)
         await create(
@@ -122,7 +130,8 @@ class _FakeRepo implements SalaryExpensesRepository {
 
 void main() {
   test('reminder slots are stable and isolated across workspaces', () {
-    const a = BudgetPreferences('user-A.w1', 'UTC'), b = BudgetPreferences('user-A.w2', 'UTC');
+    const a = BudgetPreferences('user-A.w1', 'UTC'),
+        b = BudgetPreferences('user-A.w2', 'UTC');
     expect(a.alarmBase, const BudgetPreferences('user-A.w1', 'UTC').alarmBase);
     expect((a.alarmBase - b.alarmBase).abs(), greaterThan(20));
   });
@@ -131,7 +140,9 @@ void main() {
     expect(ar.text('My budget'), 'ميزانيتي');
     expect(ar.text('End date'), isNot('End date'));
   });
-  testWidgets('small budget screen masks amounts and covers the inactive app', (tester) async {
+  testWidgets('small budget screen masks amounts and covers the inactive app', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(360, 740);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -209,113 +220,140 @@ void main() {
     expect(parseMoney('1.001'), isNull);
     expect(parseMoney('NaN'), isNull);
     expect(daysLeft(DateTime(2028, 2, 27), 31), 2);
-    expect(occurrenceCount(DateTime(2028, 1, 31), DateTime(2028, 2, 29), 'monthly'), 2);
-  });
-  test('monthly payroll and failed transitions cannot reuse old rows', () async {
-    final repo = _FakeRepo();
-    final c = SalaryExpensesCubit(
-      repository: repo,
-      workspaceId: 'w',
-      year: 2026,
-      month: 12,
-      netPayable: 8000,
-      currency: 'EGP',
+    expect(
+      occurrenceCount(DateTime(2028, 1, 31), DateTime(2028, 2, 29), 'monthly'),
+      2,
     );
-    addTearDown(c.close);
-    await c.load();
-    await c.changeMonth(-1);
-    expect(c.state.netPayable, 6500);
-    await c.add(title: 'A', amount: .1, category: SalaryExpenseCategory.food);
-    await c.add(title: 'B', amount: .2, category: SalaryExpenseCategory.food);
-    expect(c.state.totalExpenses, .3);
-    repo.fail = true;
-    await c.changeMonth(1);
-    expect(c.state.items, isEmpty);
-    expect(c.state.loading, isFalse);
-    expect(c.state.error, isNotNull);
-    repo.fail = false;
-    await c.load();
-    expect(c.state.netPayable, 8000);
   });
-  test('cubit tracks remaining budget, categories, paid status, and copy previous', () async {
-    final repo = _FakeRepo();
-    await repo.create(
-      workspaceId: 'ws',
-      year: 2026,
-      month: 11,
-      title: 'Rent',
-      amount: 2000,
-      category: SalaryExpenseCategory.housing,
-      isPaid: true,
-    );
-    final cubit = SalaryExpensesCubit(
-      repository: repo,
-      workspaceId: 'ws',
-      year: 2026,
-      month: 12,
-      netPayable: 8000,
-      currency: 'EGP',
-    );
-    addTearDown(cubit.close);
+  test(
+    'monthly payroll and failed transitions cannot reuse old rows',
+    () async {
+      final repo = _FakeRepo();
+      final c = SalaryExpensesCubit(
+        repository: repo,
+        workspaceId: 'w',
+        year: 2026,
+        month: 12,
+        netPayable: 8000,
+        currency: 'EGP',
+      );
+      addTearDown(c.close);
+      await c.load();
+      await c.changeMonth(-1);
+      expect(c.state.netPayable, 6500);
+      await c.add(title: 'A', amount: .1, category: SalaryExpenseCategory.food);
+      await c.add(title: 'B', amount: .2, category: SalaryExpenseCategory.food);
+      expect(c.state.totalExpenses, .3);
+      repo.fail = true;
+      await c.changeMonth(1);
+      expect(c.state.items, isEmpty);
+      expect(c.state.loading, isFalse);
+      expect(c.state.error, isNotNull);
+      repo.fail = false;
+      await c.load();
+      expect(c.state.netPayable, 8000);
+    },
+  );
+  test(
+    'cubit tracks remaining budget, categories, paid status, and copy previous',
+    () async {
+      final repo = _FakeRepo();
+      await repo.create(
+        workspaceId: 'ws',
+        year: 2026,
+        month: 11,
+        title: 'Rent',
+        amount: 2000,
+        category: SalaryExpenseCategory.housing,
+        isPaid: true,
+      );
+      final cubit = SalaryExpensesCubit(
+        repository: repo,
+        workspaceId: 'ws',
+        year: 2026,
+        month: 12,
+        netPayable: 8000,
+        currency: 'EGP',
+      );
+      addTearDown(cubit.close);
 
-    await cubit.load();
-    expect(cubit.state.remaining, 8000);
+      await cubit.load();
+      expect(cubit.state.remaining, 8000);
 
-    await cubit.add(title: 'Transport', amount: 500, category: SalaryExpenseCategory.transport);
-    await cubit.add(title: 'Food', amount: 500, category: SalaryExpenseCategory.food);
-    expect(cubit.state.totalExpenses, 1000);
-    expect(cubit.state.remaining, 7000);
+      await cubit.add(
+        title: 'Transport',
+        amount: 500,
+        category: SalaryExpenseCategory.transport,
+      );
+      await cubit.add(
+        title: 'Food',
+        amount: 500,
+        category: SalaryExpenseCategory.food,
+      );
+      expect(cubit.state.totalExpenses, 1000);
+      expect(cubit.state.remaining, 7000);
 
-    cubit.setCategoryFilter(SalaryExpenseCategory.food);
-    expect(cubit.state.visibleItems.map((e) => e.title), ['Food']);
-    cubit.setCategoryFilter(null);
+      cubit.setCategoryFilter(SalaryExpenseCategory.food);
+      expect(cubit.state.visibleItems.map((e) => e.title), ['Food']);
+      cubit.setCategoryFilter(null);
 
-    await cubit.togglePaid(cubit.state.items.first);
-    expect(cubit.state.paidExpenses, 500);
+      await cubit.togglePaid(cubit.state.items.first);
+      expect(cubit.state.paidExpenses, 500);
 
-    await cubit.copyPreviousMonth();
-    expect(cubit.state.totalExpenses, 3000);
-    expect(cubit.state.remaining, 5000);
-    expect(cubit.state.items.firstWhere((e) => e.title == 'Rent').isPaid, isFalse);
+      await cubit.copyPreviousMonth();
+      expect(cubit.state.totalExpenses, 3000);
+      expect(cubit.state.remaining, 5000);
+      expect(
+        cubit.state.items.firstWhere((e) => e.title == 'Rent').isPaid,
+        isFalse,
+      );
 
-    await cubit.remove(cubit.state.items.first.id);
-    expect(cubit.state.items.length, 2);
-  });
+      await cubit.remove(cubit.state.items.first.id);
+      expect(cubit.state.items.length, 2);
+    },
+  );
 
-  testWidgets('SalaryExpensesScreen shows net payable, remaining, privacy note, and adds expense', (
-    tester,
-  ) async {
-    final repo = _FakeRepo();
-    await tester.pumpWidget(
-      MaterialApp(
-        home: SalaryExpensesScreen(
-          repository: repo,
-          workspaceId: 'ws',
-          year: 2026,
-          month: 12,
-          netPayable: 8000,
-          currency: 'EGP',
+  testWidgets(
+    'SalaryExpensesScreen shows net payable, remaining, privacy note, and adds expense',
+    (tester) async {
+      final repo = _FakeRepo();
+      await tester.pumpWidget(
+        MaterialApp(
+          home: SalaryExpensesScreen(
+            repository: repo,
+            workspaceId: 'ws',
+            year: 2026,
+            month: 12,
+            netPayable: 8000,
+            currency: 'EGP',
+          ),
         ),
-      ),
-    );
-    await tester.pumpAndSettle();
+      );
+      await tester.pumpAndSettle();
 
-    expect(find.textContaining('8000.00 EGP'), findsWidgets);
-    expect(find.textContaining('hidden from managers'), findsOneWidget);
+      expect(find.textContaining('8000.00 EGP'), findsWidgets);
+      expect(find.textContaining('hidden from managers'), findsOneWidget);
 
-    await tester.tap(find.byKey(const Key('salary-expense-add-fab')));
-    await tester.pumpAndSettle();
-    await tester.enterText(find.byKey(const Key('salary-expense-title-input')), 'Internet');
-    await tester.enterText(find.byKey(const Key('salary-expense-amount-input')), '500');
-    await tester.tap(find.byKey(const Key('salary-expense-save-btn')));
-    await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('salary-expense-add-fab')));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(const Key('salary-expense-title-input')),
+        'Internet',
+      );
+      await tester.enterText(
+        find.byKey(const Key('salary-expense-amount-input')),
+        '500',
+      );
+      await tester.tap(find.byKey(const Key('salary-expense-save-btn')));
+      await tester.pumpAndSettle();
 
-    expect(find.text('7500.00 EGP'), findsWidgets);
-    await tester.scrollUntilVisible(
-      find.text('Internet'),
-      220,
-      scrollable: find.byType(Scrollable).first,
-    );
-    expect(find.text('Internet'), findsOneWidget);
-  });
+      expect(find.text('7500.00 EGP'), findsWidgets);
+      await tester.scrollUntilVisible(
+        find.text('Internet'),
+        220,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(find.text('Internet'), findsOneWidget);
+    },
+  );
 }

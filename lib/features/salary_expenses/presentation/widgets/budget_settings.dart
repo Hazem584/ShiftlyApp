@@ -28,7 +28,8 @@ Future<void> budgetSettings(
                 trailing: DropdownButton<int>(
                   value: p.payday,
                   items: [
-                    for (int i = 1; i <= 31; i++) DropdownMenuItem(value: i, child: Text('$i')),
+                    for (int i = 1; i <= 31; i++)
+                      DropdownMenuItem(value: i, child: Text('$i')),
                   ],
                   onChanged: (v) async {
                     await prefs.setInt('${p.key}.day', v!);
@@ -52,16 +53,27 @@ Future<void> budgetSettings(
                 SwitchListTile(
                   value: p.notify,
                   title: Text(ctx.tr('Budget reminders')),
-                  subtitle: Text(ctx.tr('No names or amounts on the lock screen')),
+                  subtitle: Text(
+                    ctx.tr('No names or amounts on the lock screen'),
+                  ),
                   onChanged: (v) async {
                     if (v && !await requestBudgetAlerts()) {
-                      if (ctx.mounted) set(() => error = 'Enable notifications in device settings');
+                      if (ctx.mounted) {
+                        set(
+                          () =>
+                              error = 'Enable notifications in device settings',
+                        );
+                      }
                       return;
                     }
                     await prefs.setBool('${p.key}.notify', v);
                     if (ctx.mounted) {
                       set(() => error = null);
-                      await syncBudgetAlerts(p, c.state, AppLocalizations.of(ctx));
+                      await syncBudgetAlerts(
+                        p,
+                        c.state,
+                        AppLocalizations.of(ctx),
+                      );
                     }
                   },
                 ),

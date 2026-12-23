@@ -15,23 +15,19 @@ class MockEmployeeRepository implements EmployeeRepository {
   final Duration delay;
   final bool shouldFail;
   final List<Employee> _employees;
-
   @override
   List<Shift> get availableShifts => List.unmodifiable(mockShifts);
-
   @override
   List<WorkLocation> get availableLocations =>
       List.unmodifiable(mockWorkLocations);
-
   @override
   Future<List<Employee>> getEmployees({String query = ''}) async {
     if (delay > Duration.zero) await Future<void>.delayed(delay);
     if (shouldFail) throw Exception('Unable to load employees');
     final q = query.trim().toLowerCase();
+    if (q.isEmpty) return List.unmodifiable(_employees);
     return List.unmodifiable(
-      _employees.where(
-        (e) => q.isEmpty || e.displayName.toLowerCase().contains(q),
-      ),
+      _employees.where((e) => e.displayName.toLowerCase().contains(q)),
     );
   }
 
@@ -57,8 +53,12 @@ class MockEmployeeRepository implements EmployeeRepository {
     EmployeeAttendanceFilter? attendance,
     int page = 1,
     int limit = 20,
-  }) async => paginateMockEmployees(await getEmployees(query: search), status: status, page: page, limit: limit);
-
+  }) async => paginateMockEmployees(
+    await getEmployees(query: search),
+    status: status,
+    page: page,
+    limit: limit,
+  );
   @override
   Future<Employee> getWorkspaceEmployee({
     required String workspaceId,

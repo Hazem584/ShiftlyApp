@@ -1,0 +1,86 @@
+const arabicShiftsWorkflowTranslationsSection1 = <String, String>{
+  'New shift assigned': 'اتحددلك شيفت جديد',
+  'A new shift has been assigned to you.': 'اتحددلك شيفت جديد.',
+  'Your assigned shift has been updated.': 'الشيفت اللي عليك اتعدّل.',
+  'Your assigned shift has been cancelled.': 'الشيفت اللي عليك اتلغى.',
+  'Tap a card or Quick action to jump to employees, shifts, or leave reviews.': 'دوس على كارت أو إجراء سريع عشان تفتح الموظفين أو الشيفتات أو مراجعة الإجازات.',
+  'The server returned an invalid shift response.':
+      'معرفناش نقرا بيانات الشيفت. حدّث البيانات.',
+  'Minimum work time cannot exceed shift duration.':
+      'الحد الأدنى للشغل مينفعش يزيد عن مدة الشيفت.',
+  'Welcome to Shiftly': 'نوّرت Shiftly يا صاحبي',
+  'Tell us how your name and phone should appear in Shiftly.':
+      'قولنا اسمك ورقمك عشان يظهروا في Shiftly.',
+  'Give your team a space to plan shifts and stay in touch.':
+      'اعمل مكان لفريقك يرتّبوا فيه الشيفتات ويتواصلوا مع بعض.',
+  'Scheduled shift': 'شيفت مجدول',
+  'Next scheduled shift': 'الشيفت الجاي',
+  'Shift {start}–{end}': 'الشيفت {start}–{end}',
+  'Enter a template name up to 100 characters.':
+      'اكتب اسم قالب ميزيدش عن 100 حرف.',
+  'Choose a valid template color.': 'اختار لونًا صحيح للقالب.',
+  'BASELINE': 'أساسي',
+  'Historical template attendance; assignment evidence not recorded':
+      'حضور سابق لقالب شيفت؛ بيانات التعيين مش متسجّلة',
+  'Rejected; occurrence remains used': 'مرفوض؛ الشيفت لسه محسوب إنه اتستخدم',
+  'Extra shift attendance': 'حضور شيفت إضافي',
+  'BASELINE attendance': 'حضور الشيفت الأساسي',
+  'Create fixed shift': 'اعمل شيفت ثابت',
+  'Edit fixed shift': 'عدّل الشيفت الثابت',
+  'Authorize an extra shift': 'تصريح بشيفت إضافي',
+  'Legacy shift attendance is active': 'عندك حضور نشط في جدول سابق',
+  'Open My Shifts, then Legacy shift history / active clock-out to finish this attendance.': 'افتح شيفتاتي، وبعدها سجل الشيفتات السابقة / الخروج النشط لإنهاء الحضور ده.',
+  'Historical assignment evidence is not recorded.':
+      'بيانات التعيين السابق مش متسجّلة.',
+  'Future assignment': 'تعيين مستقبلي',
+  'Historical assignment': 'تعيين سابق',
+  'Template color': 'لون القالب',
+  'No fixed shifts yet': 'لسه مفيش شيفتات ثابتة',
+  'Templates unavailable': 'القوالب مش متاحة',
+  'Create one reusable schedule for many employees.':
+      'اعمل جدول واحد تقدر تستخدمه مع أكتر من موظف.',
+  'Template archived.': 'اتأرشف القالب.',
+  'Unable to load active templates. Retry.':
+      'معرفناش نحمّل القوالب النشطة. جرّب تاني.',
+  'Unable to save assignment. Your selections are retained.':
+      'معرفناش نحفظ التعيين. احتفظنا باختياراتك.',
+  'Unable to load shift templates.': 'معرفناش نحمّل قوالب الشيفتات.',
+  'Unable to save this template.': 'معرفناش نحفظ القالب.',
+  'Unable to archive this template.': 'معرفناش نأرشف القالب.',
+  'Unable to load work patterns.': 'معرفناش نحمّل جداول الشغل.',
+  'Recover the saved extra operation before replacing an assignment.':
+      'اتأكد من نتيجة العملية الإضافية المحفوظة قبل ما تبدّل التعيين.',
+  'Unable to replace the work pattern.': 'معرفناش نبدّل جدول الشغل.',
+  'Assignment evidence not recorded': 'بيانات التعيين مش متسجّلة',
+  'Recover the saved operation in Extra Shifts before submitting again.':
+      'اتأكد من نتيجة العملية المحفوظة في الشيفتات الإضافية قبل الإرسال تاني.',
+  'The original baseline window is no longer available. The saved operation is retained. Contact support with the original date and saved request ID; this app has no review or date-pinned retry endpoint and it cannot be replayed against a later occurrence.': 'وقت تسجيل الشيفت الأساسي الأصلي خلص. الطلب لسه محفوظ. كلّم الدعم وابعتهملهم بالتاريخ الأصلي ورقم الطلب؛ مينفعش تنفّذه تاني على شيفت جاي.',
+  'Clock-in may have succeeded. Recover the saved operation before starting another shift.': 'ممكن يكون تسجيل الحضور نجح. اتأكد من نتيجة الطلب المحفوظ قبل ما تبدأ شيفت تاني.',
+  'Attendance saved. Schedule refresh failed; retry refresh before another clock-in.':
+      'اتحفظ الحضور، لكن معرفناش نحدّث الجدول. حدّثه قبل تسجيل حضور تاني.',
+  'Shift assigned': 'شيفت معيّن',
+  'Shift updated': 'شيفت مُحدّث',
+  'Shift cancelled': 'شيفت ملغى',
+  'Unable to load your shifts.': 'معرفناش نحمّل شيفتاتك.',
+  'Unable to load more shifts.': 'معرفناش نحمّل باقي الشيفتات.',
+  'Unable to load shift details.': 'معرفناش نحمّل تفاصيل الشيفت.',
+  'Unable to load shifts.': 'معرفناش نحمّل الشيفتات.',
+  'Unable to create the shift.': 'معرفناش نعمل الشيفت.',
+  'Unable to update the shift.': 'معرفناش نعدّل الشيفت.',
+  'Unable to cancel the shift.': 'معرفناش نلغي الشيفت.',
+  'Shift end must be after its start.': 'الشيفت لازم يخلص بعد بدايته.',
+  'Shift duration cannot exceed 24 hours.':
+      'مدة الشيفت مينفعش تزيد عن 24 ساعة.',
+  'Break must be shorter than the shift.': 'البريك لازم يكون أقصر من الشيفت.',
+  'Legacy shifts': 'الشيفتات السابقة',
+  'Historical assigned schedules': 'الجداول المعيّنة قبل كده',
+  'No legacy shift history': 'مفيش سجل شيفتات سابقة',
+  'Could not load shifts': 'معرفناش نحمّل الشيفتات',
+  'Use Fixed shifts for available templates and attendance.':
+      'استخدم الشيفتات الثابتة للقوالب المتاحة وتسجيل الحضور.',
+  'Historical assigned schedules and active clock-out':
+      'الجداول السابقة وتسجيل الخروج النشط',
+  'Workplace locations & Geofence': 'أماكن الشغل ونطاق الحضور (Geofence)',
+  'Verify that employees clock in from an approved branch radius.':
+      'اتأكد إن الموظفين بيسجّلوا حضورهم من جوّه نطاق الفرع المحدّد.',
+};

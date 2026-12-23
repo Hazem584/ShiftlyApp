@@ -78,10 +78,7 @@ void main() {
 
       final knownList = buildTimezoneOptionsWithDetected('Africa/Cairo');
       expect(knownList.length, workspaceTimezoneOptions.length);
-      expect(
-        knownList.where((o) => o.iana == 'Africa/Cairo').length,
-        1,
-      );
+      expect(knownList.where((o) => o.iana == 'Africa/Cairo').length, 1);
     });
   });
 }

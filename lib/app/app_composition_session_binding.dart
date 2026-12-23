@@ -36,12 +36,18 @@ void bindInitialOrCoordinatorSession(AppCompositionState c) {
         await push.revoke();
       }
     };
-    c.sessionSubscription = coordinator.stream.listen(c.featureCoordinator.bind);
+    c.sessionSubscription = coordinator.stream.listen(
+      c.featureCoordinator.bind,
+    );
     c.featureCoordinator.bind(coordinator.state);
   }
 }
 
-void applyCompositionSession(AppCompositionState c, SessionState state, int generation) {
+void applyCompositionSession(
+  AppCompositionState c,
+  SessionState state,
+  int generation,
+) {
   c.readSyncCubit.bind(state);
   c.profileCubit.bindSession(profileScopeForSession(state));
   c.employeesCubit.bindSession(employeeScopeForSession(state), eager: false);

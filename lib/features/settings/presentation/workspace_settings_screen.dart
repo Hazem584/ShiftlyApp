@@ -54,7 +54,9 @@ class WorkspaceSettingsScreen extends StatelessWidget {
                 leading: const Icon(Icons.history_rounded),
                 title: Text(context.tr('Workspace activity log')),
                 subtitle: Text(
-                  context.tr('Review changes to payroll, shifts, leaves, and documents'),
+                  context.tr(
+                    'Review changes to payroll, shifts, leaves, and documents',
+                  ),
                 ),
                 onTap: () => openCommunicationPage(
                   context,
