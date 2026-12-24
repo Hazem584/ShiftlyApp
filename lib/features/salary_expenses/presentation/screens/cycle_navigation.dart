@@ -6,7 +6,7 @@ import '../cubit/salary_expenses_cubit.dart';
 
 Widget cycleNavigation(BuildContext context, SalaryExpensesCubit c) {
   final s = c.state, p = s.cycle;
-  final next = c.move(c.current, 1);
+  final next = budgetPayday(c.today, c.payday!);
   Widget tab(String label, bool selected, VoidCallback action) => ChoiceChip(
     label: Text(context.tr(label)),
     selected: selected,

@@ -32,9 +32,7 @@ class SalaryExpensesState {
           cents(cycle?.received ?? 0) -
           cents(paidExpenses)) /
       100;
-  double get reserve => cycle == null
-      ? 0
-      : goalReserve(info.goals, items, span: cycle?.span, start: cycle?.start);
+  double get reserve => cycle == null ? 0 : goalReserve(info.goals, items);
   double get budget => (cents(income) + cents(cycle?.opening ?? 0)) / 100;
   double get allocated => (cents(totalExpenses) + cents(reserve)) / 100;
   final double netPayable;

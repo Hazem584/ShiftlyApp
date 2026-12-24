@@ -96,13 +96,3 @@ Backend setup and the signed webhook used by Firebase push notifications are doc
 Deploy the budget cycle migration and API first. Set Payday under My budget settings on each device. The cycle beginning 7 January uses the December salary estimate and ends 6 February. A closed payslip never confirms receipt. Enter opening funds separately or copy the previous uncommitted balance. Confirm the actual salary once received. Daily spending uses confirmed funds after expenses and unallocated savings commitments, rounded down to cents.
 
 Select Next salary to plan payments. The payment date selects a cycle automatically, with a funding override for the first payment. An optional deadline takes precedence in the payment calendar. Monthly schedules may continue until stopped within the supported calendar. Enable budget reminders for private local notifications. The calendar projects recorded funds and the next salary only, even for 90 days. Undated legacy expenses stay in their original month.
-
-## Employee pay
-
-Deploy the pay-rule migration and backend before enabling the updated client. In Reports & payroll choose a work date, select employees under Payroll and set a dated wage policy. The amount is per hour, day, week or month. The independent payment schedule uses a day of the following month or an anchor ending a weekly or fortnightly period. Daily pay uses the same work date. Old months retain the existing calculation until a rule takes effect.
-
-Review incomplete attendance and overtime before approval. Approval freezes the dated statement. Record partial disbursements externally and then log the amount, channel and reference. Closing requires full payment. Employees can acknowledge payments or request review under My pay periods. Budget receipt remains private. Short pay cycles use dated funding, separate opening balances and a proportional share of monthly savings goals. The payment calendar shows expected income and suggested amounts to reserve. Estimates do not initiate transfers.
-
-### Employee pay preview
-
-In Salary and work policy, enter shift length in hours (8.5 means eight hours and thirty minutes). The sample month previews regular paid hours, overtime days and extra minutes per overtime day. It assumes approved overtime and ordinary workdays. Monthly pay stays fixed before short hours and entered deductions. Sample values stay local and are excluded from saved rules and templates.

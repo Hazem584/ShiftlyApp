@@ -47,9 +47,8 @@ class EmployeeDashboardView extends StatelessWidget {
           key: const Key('employee-my-payroll'),
           icon: Icons.account_balance_wallet_outlined,
           title: context.tr('My salary & earnings'),
-          subtitle: data.summary.earned == null
-              ? '${context.tr('Net payable')}: ${data.summary.netPayMonth.toStringAsFixed(2)} ${data.summary.currency}'
-              : '${context.tr("earned")} ${data.summary.earned!.toStringAsFixed(2)} • ${context.tr("projected")} ${data.summary.projected!.toStringAsFixed(2)} ${data.summary.currency}',
+          subtitle:
+              '${context.tr('Net payable')}: ${data.summary.netPayMonth.toStringAsFixed(2)} ${data.summary.currency}',
           onTap: () => showEmployeeMyPayrollSheet(
             context,
             data.summary,

@@ -1,5 +1,3 @@
-import 'arabic_book_0.dart';
-import 'arabic_book_1.dart';
 import 'arabic_missing_ui_translations.dart';
 import 'arabic_password_recovery_translations.dart';
 import 'arabic_phase1_ux_translations.dart';
@@ -14,7 +12,6 @@ import 'arabic_translations_section_3.dart';
 import 'arabic_translations_section_4.dart';
 import 'arabic_translations_section_5.dart';
 import 'arabic_translations_section_6.dart';
-import 'arabic_wage_editor.dart';
 
 const arabicTranslations = <String, String>{
   ...arabicTranslationSection1,
@@ -31,7 +28,4 @@ const arabicTranslations = <String, String>{
   ...arabicPasswordRecoveryTranslations,
   ...arabicMissingUiTranslations,
   ...arabicSalaryExpensesTranslations,
-  ...bookTranslations0,
-  ...bookTranslations1,
-  ...wageEditorArabic,
 };

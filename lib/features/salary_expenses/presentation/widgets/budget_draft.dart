@@ -36,15 +36,13 @@ class BudgetDraft {
   String? goal, frequency;
   String? funding;
   bool ongoing = false;
-  DateTime get target => funding?.length == 10
-      ? DateTime.parse("${funding}T00:00:00Z")
-      : funding != null
+  DateTime get target => funding != null
       ? paydayAt(
           int.parse(funding!.substring(0, 4)),
           int.parse(funding!.substring(5)),
           c.payday!,
         )
-      : c.period(date);
+      : cycleOf(date, c.payday ?? 1);
   String count = '12';
   int get length {
     if (end != null) return occurrenceCount(date, end!, frequency!);

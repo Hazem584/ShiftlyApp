@@ -3,9 +3,14 @@ import 'package:shiftly/core/localization/app_localizations.dart';
 
 import '../../domain/budget_math.dart';
 import '../../domain/pay_cycle.dart';
+import '../../domain/salary_expense.dart';
 import '../cubit/salary_expenses_cubit.dart';
-import 'calendar_data.dart';
 
+typedef CalendarData = ({
+  SalaryExpensesState current,
+  SalaryExpensesState next,
+  List<SalaryExpense> items,
+});
 List<Widget> timelineRows(
   BuildContext ctx,
   SalaryExpensesCubit c,
@@ -36,17 +41,6 @@ List<Widget> timelineRows(
       salary: true,
     ));
   }
-  for (final row in data.forecast) {
-    final date = DateTime.parse('${row["date"]}T00:00:00Z');
-    if (date.isAfter(pay) && date.isBefore(end) && row['amount'] > 0) {
-      events.add((
-        date: date,
-        title: ctx.tr("Estimated salary"),
-        change: cents(row["amount"]),
-        salary: true,
-      ));
-    }
-  }
   events.sort(
     (a, b) => a.date.compareTo(b.date) != 0
         ? a.date.compareTo(b.date)
@@ -63,7 +57,7 @@ List<Widget> timelineRows(
     ),
     Text(
       ctx.tr(
-        c.span != null ? 'Automatic pay schedule' : 'Forecast uses recorded cash, listed payments and only the next salary.',
+        'Forecast uses recorded cash, listed payments and only the next salary.',
       ),
     ),
     if (events.isEmpty) Text(ctx.tr('No payments in this period')),

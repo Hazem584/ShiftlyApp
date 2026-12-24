@@ -2,15 +2,12 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:shiftly/core/di/service_locator.dart';
 import 'package:shiftly/core/localization/app_localizations.dart';
-import 'package:shiftly/features/payroll/domain/book_repository.dart';
 
 import '../../domain/cycle_repository.dart';
 import '../../domain/salary_expenses_repository.dart';
 import '../budget_alerts.dart';
 import '../budget_preferences.dart';
-import '../cubit/budget_schedule.dart';
 import '../cubit/salary_expenses_cubit.dart';
 import '../widgets/salary_expense_form_sheet.dart';
 import 'budget_actions.dart';
@@ -47,10 +44,7 @@ class SalaryExpensesScreen extends StatelessWidget {
         unawaited(c.load());
       } else {
         c.clock = () => settings!.now;
-        if (getIt.isRegistered<BookRepository>()) {
-          c.schedule = BudgetSchedule(getIt<BookRepository>(), workspaceId);
-        }
-        unawaited(c.start(settings!.payday));
+        unawaited(c.configure(settings!.payday));
       }
       return c;
     },
