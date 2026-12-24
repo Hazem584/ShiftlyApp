@@ -15,7 +15,14 @@ List<Widget> scheduleInputs(BuildContext ctx, PayData r, VoidCallback update) {
       pickValue(ctx, label, r[k], options, (v) => set(k, v));
   return [
     if (r['unit'] == 'monthly')
-      numberField(ctx, r, 'divisor', 'Deduction days', update, max: 31),
+      numberField(
+        ctx,
+        r,
+        'divisor',
+        'Days used to calculate one day of pay',
+        update,
+        max: 31,
+      ),
     Text(ctx.tr('Working weekdays')),
     Wrap(
       spacing: 5,
@@ -35,18 +42,18 @@ List<Widget> scheduleInputs(BuildContext ctx, PayData r, VoidCallback update) {
           ),
       ],
     ),
-    choose('cadence', 'Pay frequency', [
+    choose('cadence', 'How often do you pay?', [
       'daily',
       'weekly',
       'fortnight',
       'monthly',
     ]),
     if (r['cadence'] == 'monthly')
-      numberField(ctx, r, 'payday', 'Payday', update, max: 31)
+      numberField(ctx, r, 'payday', 'Payday next month (1–31)', update, max: 31)
     else if (r['cadence'] != 'daily')
       dateField(
         ctx,
-        'First pay period end',
+        'Choose a payday to repeat',
         r['anchor'],
         (v) => set('anchor', v),
       ),

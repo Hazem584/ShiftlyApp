@@ -55,10 +55,10 @@ Widget ruleBody(BuildContext ctx, RuleEditorState s, PayData data) => Column(
       key: ValueKey(s.version),
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 12,
-      children: ruleOptions(ctx, s.rule, s.update),
+      children: ruleOptions(ctx, s.rule, s.sample, s.update),
     ),
     TextFormField(
-      decoration: InputDecoration(labelText: ctx.tr('Reason')),
+      decoration: InputDecoration(labelText: ctx.tr('Why set this wage?')),
       maxLength: 240,
       onChanged: (v) => s.reason = v,
       validator: (v) => v!.trim().isEmpty ? ctx.tr('Required') : null,

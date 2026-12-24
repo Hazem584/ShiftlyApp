@@ -12,6 +12,13 @@ class RuleEditorState extends State<RuleEditor> {
   final form = GlobalKey<FormState>();
   late var effective = widget.date;
   late var rule = defaultRule(effective);
+  final sample = <String, dynamic>{
+    'days': 30,
+    'worked': 480,
+    'extraDays': 20,
+    'extraMinutes': 60,
+    'deduct': 0.0,
+  };
   var reason = '', template = '', saving = false, version = 0;
   String? error;
   late var history = read();
@@ -27,6 +34,7 @@ class RuleEditorState extends State<RuleEditor> {
 
   void apply(PayData data) {
     rule = {...data, 'weekdays': List<int>.from(data['weekdays'])};
+    sample['worked'] = rule['minutes'];
     version++;
   }
 
@@ -38,6 +46,7 @@ class RuleEditorState extends State<RuleEditor> {
       error = null;
     });
     try {
+      if (rule['unit'] == 'hourly') rule['partial'] = 'actual';
       await widget.repo.write(widget.ws, 'rules', {
         'ids': widget.ids,
         'rule': rule,

@@ -102,3 +102,7 @@ Select Next salary to plan payments. The payment date selects a cycle automatica
 Deploy the pay-rule migration and backend before enabling the updated client. In Reports & payroll choose a work date, select employees under Payroll and set a dated wage policy. The amount is per hour, day, week or month. The independent payment schedule uses a day of the following month or an anchor ending a weekly or fortnightly period. Daily pay uses the same work date. Old months retain the existing calculation until a rule takes effect.
 
 Review incomplete attendance and overtime before approval. Approval freezes the dated statement. Record partial disbursements externally and then log the amount, channel and reference. Closing requires full payment. Employees can acknowledge payments or request review under My pay periods. Budget receipt remains private. Short pay cycles use dated funding, separate opening balances and a proportional share of monthly savings goals. The payment calendar shows expected income and suggested amounts to reserve. Estimates do not initiate transfers.
+
+### Employee pay preview
+
+In Salary and work policy, enter shift length in hours (8.5 means eight hours and thirty minutes). The sample month previews regular paid hours, overtime days and extra minutes per overtime day. It assumes approved overtime and ordinary workdays. Monthly pay stays fixed before short hours and entered deductions. Sample values stay local and are excluded from saved rules and templates.

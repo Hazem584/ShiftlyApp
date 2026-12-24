@@ -150,7 +150,11 @@ void main() {
       await render(const BookPanel(1));
       expect(find.text('Omar'), findsOneWidget);
       await render(RuleEditor(repo, 'w', const ['m'], '2026-12-24'));
-      expect(find.byType(Form), findsOneWidget);
+      expect(find.byType(Form), findsNWidgets(2));
+      await t.enterText(find.byKey(const ValueKey('rate')), '307');
+      await t.enterText(find.byKey(const ValueKey('extra')), '50');
+      await t.pumpAndSettle();
+      expect(find.text('10210.00'), findsOneWidget);
       t.view.viewInsets = const FakeViewPadding(bottom: 260);
       addTearDown(t.view.resetViewInsets);
       await t.pumpAndSettle();

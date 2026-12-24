@@ -45,33 +45,44 @@ Widget numberField(
   String label,
   VoidCallback update, {
   int? max,
-  int min = 1,
+  num? min,
+  bool hours = false,
+  num? limit,
 }) {
   num? parse(String value) {
     var v = value.trim().replaceAll('٫', '.');
     for (var i = 0; i < 10; i++) {
       v = v.replaceAll('٠١٢٣٤٥٦٧٨٩'[i], '$i');
     }
+    if (hours) {
+      final minutes = (double.tryParse(v) ?? double.nan) * 60;
+      return minutes.isFinite && (minutes - minutes.round()).abs() < 0.001
+          ? minutes.round()
+          : null;
+    }
     return max == null ? double.tryParse(v) : int.tryParse(v);
   }
 
+  bool valid(num? n) =>
+      n != null &&
+      n.isFinite &&
+      n >= (min ?? (max == null ? 0.01 : 1)) &&
+      n <= (limit ?? max ?? 9999999) &&
+      (max != null || (n * 100 - (n * 100).round()).abs() < 0.00001);
   return TextFormField(
     key: ValueKey(field),
-    initialValue: r[field].toString(),
-    keyboardType: TextInputType.numberWithOptions(decimal: max == null),
+    initialValue: hours
+        ? (r[field] / 60).toStringAsFixed(5).replaceFirst(RegExp(r'\.?0+$'), '')
+        : r[field].toString(),
+    keyboardType: TextInputType.numberWithOptions(
+      decimal: hours || max == null,
+    ),
     decoration: InputDecoration(labelText: ctx.tr(label)),
-    validator: (v) {
-      final n = parse(v ?? '');
-      return n == null ||
-              !n.isFinite ||
-              n < (max == null && min == 1 ? 0.01 : min) ||
-              n > (max ?? 9999999)
-          ? ctx.tr('Invalid value')
-          : null;
-    },
+    autovalidateMode: AutovalidateMode.onUserInteraction,
+    validator: (v) => valid(parse(v ?? '')) ? null : ctx.tr('Invalid value'),
     onChanged: (v) {
       final n = parse(v);
-      if (n != null && n.isFinite && n >= 0) {
+      if (valid(n)) {
         r[field] = n;
         update();
       }

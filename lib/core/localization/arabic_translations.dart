@@ -14,6 +14,7 @@ import 'arabic_translations_section_3.dart';
 import 'arabic_translations_section_4.dart';
 import 'arabic_translations_section_5.dart';
 import 'arabic_translations_section_6.dart';
+import 'arabic_wage_editor.dart';
 
 const arabicTranslations = <String, String>{
   ...arabicTranslationSection1,
@@ -32,4 +33,5 @@ const arabicTranslations = <String, String>{
   ...arabicSalaryExpensesTranslations,
   ...bookTranslations0,
   ...bookTranslations1,
+  ...wageEditorArabic,
 };
