@@ -102,11 +102,15 @@ jobs:
         PY
         echo "$sdk_dir/flutter/bin" >> "$GITHUB_PATH"
 
-    - name: Set up Java
-      uses: actions/setup-java@c5195efecf7bdfc987ee8bae7a71cb8b11521c00 # v4.7.1
-      with:
-        distribution: temurin
-        java-version: '17.0.14+7'
+    - name: Use runner JDK 17
+      shell: bash
+      run: |
+        set -euo pipefail
+        jdk="${JAVA_HOME_17_X64:?Runner JDK 17 is missing}"
+        "$jdk/bin/java" -version
+        "$jdk/bin/javac" -version 2>&1 | grep -E '^javac 17([.]|$)'
+        echo "JAVA_HOME=$jdk" >> "$GITHUB_ENV"
+        echo "$jdk/bin" >> "$GITHUB_PATH"
 
     - name: Set up Node
       uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
