@@ -33,7 +33,8 @@ Widget buildSalaryExpensesHeader(
         ),
         TextButton(onPressed: c.load, child: Text(context.tr('Retry'))),
       ],
-      if (s.ready &&
+      if (c.schedule?.rule == null &&
+          s.ready &&
           p != null &&
           s.cycle != null &&
           p.prefs?.containsKey('${p.key}.day') == false)

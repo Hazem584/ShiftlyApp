@@ -4,16 +4,38 @@ import '../../domain/budget_math.dart';
 import '../../domain/cycle_repository.dart';
 import '../../domain/pay_cycle.dart';
 import 'budget_mutation.dart';
+import 'budget_schedule.dart';
 import 'salary_expenses_state.dart';
 
 mixin CycleActions on Cubit<SalaryExpensesState>, BudgetMutation {
   int? payday;
+  BudgetSchedule? schedule;
+  int? get span => schedule?.span;
+  DateTime? focus;
+  DateTime period(DateTime d) =>
+      span == null ? cycleOf(d, payday ?? 1) : schedule!.anchor(d);
+  DateTime move(DateTime d, int n) => span == null
+      ? paydayAt(d.year, d.month + n, payday!)
+      : d.add(Duration(days: n * span!));
+  Future<void> start(int day) async {
+    try {
+      final v = await schedule?.init(today, day);
+      if (!isClosed) await configure(v ?? day);
+    } catch (e) {
+      failure(e);
+    }
+  }
+
   DateTime Function() clock = DateTime.now;
   DateTime get today => civil(clock());
-  DateTime get current => cycleOf(today, payday ?? 1);
+  DateTime get current => period(today);
   CycleRepository get cycles => repository as CycleRepository;
   Future<void> fetch(int y, int m);
-  Future<void> select(DateTime d) => fetch(d.year, d.month);
+  Future<void> select(DateTime d) {
+    if (!state.busy) focus = d;
+    return fetch(d.year, d.month);
+  }
+
   Future<void> configure(int day) {
     if (state.busy) return Future.value();
     payday = day;
@@ -24,8 +46,10 @@ mixin CycleActions on Cubit<SalaryExpensesState>, BudgetMutation {
     final day = payday!;
     final earned = DateTime.utc(start.year, start.month - 1);
     final (page, salary, info) = await (
-      cycles.cycle(workspaceId, start, day),
-      repository.salary(workspaceId, earned.year, earned.month),
+      cycles.cycle(workspaceId, start, day, span: span),
+      schedule?.rule != null
+          ? schedule!.amount(start)
+          : repository.salary(workspaceId, earned.year, earned.month),
       repository.overview(workspaceId, start.year, start.month),
     ).wait;
     return SalaryExpensesState(
@@ -34,7 +58,7 @@ mixin CycleActions on Cubit<SalaryExpensesState>, BudgetMutation {
       netPayable: salary.amount,
       currency: salary.currency,
       closed: salary.closed,
-      cycle: PayCycle(start, day, page.received, page.opening),
+      cycle: PayCycle(start, day, page.received, page.opening, span: span),
       items: page.items,
       info: info,
       loading: false,
@@ -52,12 +76,18 @@ mixin CycleActions on Cubit<SalaryExpensesState>, BudgetMutation {
   }
 
   Future<bool> record(double opening, double? received) => mutate(
-    () => cycles.receipt(workspaceId, state.cycle!.start, opening, received),
+    () => cycles.receipt(
+      workspaceId,
+      state.cycle!.start,
+      opening,
+      received,
+      span: span,
+    ),
     sync: true,
   );
   void calendar() => emit(state.copyWith(timeline: true));
   Future<double> carry() async {
-    final prev = await snapshot(paydayAt(state.year, state.month - 1, payday!));
+    final prev = await snapshot(move(state.cycle!.start, -1));
     return (cents(prev.cash) -
                 cents(prev.plannedExpenses) -
                 cents(prev.reserve))

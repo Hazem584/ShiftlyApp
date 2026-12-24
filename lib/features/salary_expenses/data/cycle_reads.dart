@@ -12,6 +12,7 @@ mixin CycleReads on BudgetReads implements CycleRepository {
     DateTime start,
     int day, {
     DateTime? from,
+    int? span,
   }) async {
     String? cursor;
     final items = <SalaryExpense>[];
@@ -24,7 +25,8 @@ mixin CycleReads on BudgetReads implements CycleRepository {
           'workspaceId': ws,
           'year': start.year,
           'month': start.month,
-          'day': day,
+          'day': span == null ? day : start.day,
+          'span': ?span,
           'cursor': ?cursor,
           if (from != null) 'from': isoDay(from),
         },
@@ -46,8 +48,9 @@ mixin CycleReads on BudgetReads implements CycleRepository {
     String ws,
     DateTime start,
     double opening,
-    double? received,
-  ) async {
+    double? received, {
+    int? span,
+  }) async {
     await dio.post(
       '$budgetPath/receipt',
       data: {
@@ -55,6 +58,7 @@ mixin CycleReads on BudgetReads implements CycleRepository {
         'year': start.year,
         'month': start.month,
         'opening': opening,
+        if (span != null) 'slot': start.day,
         'received': received,
       },
     );

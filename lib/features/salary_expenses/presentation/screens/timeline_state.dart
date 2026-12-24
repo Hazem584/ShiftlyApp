@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:shiftly/core/localization/app_localizations.dart';
 
-import '../../domain/budget_math.dart';
 import '../cubit/salary_expenses_cubit.dart';
+import 'calendar_data.dart';
 import 'cycle_navigation.dart';
 import 'timeline.dart';
 import 'timeline_rows.dart';
@@ -13,15 +13,16 @@ class TimelineState extends State<Timeline> {
   late var data = load();
   Future<CalendarData> load() async {
     final now = c.today;
-    final next = budgetPayday(now, c.payday!);
+    final next = c.move(c.current, 1);
     Future<SalaryExpensesState> read(DateTime d) =>
         c.state.cycle?.start == d ? Future.value(c.state) : c.snapshot(d);
-    final (a, b, page) = await (
+    final (a, b, page, forecast) = await (
       read(c.current),
       read(next),
       c.cycles.cycle(c.workspaceId, c.current, c.payday!, from: now),
+      c.schedule?.payments(now) ?? Future.value(<Map<String, dynamic>>[]),
     ).wait;
-    return (current: a, next: b, items: page.items);
+    return (current: a, next: b, items: page.items, forecast: forecast);
   }
 
   @override

@@ -18,12 +18,21 @@ typedef CyclePage = ({
 });
 
 class PayCycle {
-  const PayCycle(this.start, this.day, this.received, this.opening);
+  const PayCycle(
+    this.start,
+    this.day,
+    this.received,
+    this.opening, {
+    this.span,
+  });
+  final int? span;
   final DateTime start;
   final int day;
   final double? received;
   final double opening;
-  DateTime get next => paydayAt(start.year, start.month + 1, day);
+  DateTime get next => span == null
+      ? paydayAt(start.year, start.month + 1, day)
+      : start.add(Duration(days: span!));
   DateTime get earned => DateTime.utc(start.year, start.month - 1);
   bool contains(DateTime now) =>
       !civil(now).isBefore(start) && civil(now).isBefore(next);
@@ -35,7 +44,12 @@ class PayCycle {
   }
 }
 
-double goalReserve(List<Json> goals, List<SalaryExpense> items) {
+double goalReserve(
+  List<Json> goals,
+  List<SalaryExpense> items, {
+  int? span,
+  DateTime? start,
+}) {
   var reserve = 0;
   for (final g in goals) {
     final target = cents(g['target']), saved = cents(g['saved']);
@@ -46,10 +60,14 @@ double goalReserve(List<Json> goals, List<SalaryExpense> items) {
     final planned = rows
         .where((e) => !e.isPaid)
         .fold<int>(0, (a, e) => a + cents(e.amount));
-    final need = (cents(g['monthly']) - paid).clamp(
-      0,
-      (target - saved).clamp(0, 1 << 52),
-    );
+    var goal = cents(g['monthly']);
+    if (span != null && start != null) {
+      final last = DateTime.utc(start.year, start.month + 1, 0).day;
+      final index = (start.day - 1) ~/ span;
+      final count = 1 + index + (last - start.day) ~/ span;
+      goal = (goal * (index + 1) ~/ count) - (goal * index ~/ count);
+    }
+    final need = (goal - paid).clamp(0, (target - saved).clamp(0, 1 << 52));
     if (need > planned) reserve += need - planned;
   }
   return reserve / 100;

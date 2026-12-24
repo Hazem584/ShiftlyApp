@@ -2,16 +2,17 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:shiftly/core/di/service_locator.dart';
 import 'package:shiftly/core/localization/app_localizations.dart';
+import 'package:shiftly/features/payroll/domain/book_repository.dart';
+import 'package:shiftly/features/payroll/presentation/book_home.dart';
 import 'package:shiftly/features/reports/domain/report_export.dart';
 import 'package:shiftly/features/reports/presentation/attendance_report_actions.dart';
-import 'package:shiftly/features/reports/presentation/attendance_report_overview.dart';
 import 'package:shiftly/features/reports/presentation/attendance_reports_cubit.dart';
 
 import 'attendance_reports_screen.dart';
+import 'attendance_tab.dart';
 import 'report_app_bar.dart';
-import 'report_details_section.dart';
-import 'report_loading_controls.dart';
 
 class AttendanceReportsScreenState extends State<AttendanceReportsScreen> {
   bool _exporting = false;
@@ -34,44 +35,26 @@ class AttendanceReportsScreenState extends State<AttendanceReportsScreen> {
           unawaited(context.read<AttendanceReportsCubit>().open()),
       builder: (context, state) {
         final cubit = context.read<AttendanceReportsCubit>();
-        final busy = state.loading || _exporting, report = state.report;
-        return RefreshIndicator(
-          onRefresh: () => _exporting ? Future.value() : cubit.load(),
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 920),
-              child: ListView(
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
-                physics: const AlwaysScrollableScrollPhysics(),
-                children: [
-                  ...reportLoadingControls(
-                    context,
-                    state,
-                    cubit,
-                    busy,
-                    _message,
-                  ),
-                  if (report != null) ...[
-                    ...buildReportOverviewSection(
-                      context,
-                      report: report,
-                      state: state,
-                      busy: busy,
-                      exporting: _exporting,
-                      onExport: (format) => _export(format, state),
-                    ),
-                    ...reportDetailsSection(
-                      context,
-                      report,
-                      state.employeeId,
-                      _showDetails,
-                      () => setState(() => _showDetails = !_showDetails),
-                    ),
-                  ],
-                ],
-              ),
-            ),
-          ),
+        final report = state.report;
+        final attendance = attendanceTab(
+          context,
+          cubit,
+          state,
+          _exporting,
+          _showDetails,
+          () => setState(() => _showDetails = !_showDetails),
+          _message,
+          _export,
+        );
+        if (report == null || !getIt.isRegistered<BookRepository>()) {
+          return attendance;
+        }
+        return bookHome(
+          context,
+          report.workspaceId,
+          report.workspaceName,
+          dayKey(DateTime.now()),
+          attendance: attendance,
         );
       },
     ),

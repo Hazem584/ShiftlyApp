@@ -29,8 +29,11 @@ abstract class SalaryExpensesCubitBase extends Cubit<SalaryExpensesState>
   final SalaryExpensesRepository repository;
   @override
   final String workspaceId;
-  Future<void> load() => fetch(state.year, state.month);
+  Future<void> load() => schedule != null && payday == null
+      ? start(1)
+      : fetch(state.year, state.month);
   Future<void> changeMonth(int delta) {
+    if (state.cycle != null) return select(move(state.cycle!.start, delta));
     final dt = DateTime(state.year, state.month + delta);
     return fetch(dt.year, dt.month);
   }
@@ -53,7 +56,7 @@ abstract class SalaryExpensesCubitBase extends Cubit<SalaryExpensesState>
     );
     try {
       if (payday != null) {
-        final fresh = await snapshot(paydayAt(y, m, payday!));
+        final fresh = await snapshot(focus ?? paydayAt(y, m, payday!));
         if (!isClosed) emit(fresh.copyWith(filter: state.filter));
         return;
       }

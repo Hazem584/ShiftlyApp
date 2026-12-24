@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:shiftly/core/localization/app_localizations.dart';
 
 import '../../domain/budget_math.dart';
-import '../../domain/pay_cycle.dart';
 import '../../domain/salary_expense.dart';
 import '../../domain/salary_expense_category.dart';
 import '../cubit/salary_expenses_cubit.dart';
@@ -18,7 +17,7 @@ Widget preview(
   if (value == null || d.c.payday == null || d.c.state.hidden) {
     return const SizedBox.shrink();
   }
-  final key = monthKey(d.target);
+  final key = isoDay(d.target);
   Widget render(SalaryExpensesState s) {
     final expense = SalaryExpense(
       id: 'draft',
@@ -38,8 +37,15 @@ Widget preview(
       ],
     );
     final after = cents(revised.remaining);
+    final span = d.c.span;
+    final n = span == null
+        ? 1
+        : 1 + d.target.difference(d.c.current).inDays ~/ span;
+    final suggestion = n > 1
+        ? '\n${context.tr("Set aside per payment")} × $n • ${s.money((cents(value) / n).ceil() / 100)}'
+        : '';
     return Text(
-      '${context.tr("First payment impact")} • ${isoDay(d.target)}\n${context.tr("Before payment")} ${s.money(s.remaining)}\n${context.tr("After payment")} ${s.money(after / 100)}',
+      '${context.tr("First payment impact")} • ${isoDay(d.target)}\n${context.tr("Before payment")} ${s.money(s.remaining)}\n${context.tr("After payment")} ${s.money(after / 100)}$suggestion',
       style: Theme.of(context).textTheme.titleSmall,
     );
   }

@@ -1,3 +1,5 @@
+import 'arabic_book_0.dart';
+import 'arabic_book_1.dart';
 import 'arabic_missing_ui_translations.dart';
 import 'arabic_password_recovery_translations.dart';
 import 'arabic_phase1_ux_translations.dart';
@@ -28,4 +30,6 @@ const arabicTranslations = <String, String>{
   ...arabicPasswordRecoveryTranslations,
   ...arabicMissingUiTranslations,
   ...arabicSalaryExpensesTranslations,
+  ...bookTranslations0,
+  ...bookTranslations1,
 };

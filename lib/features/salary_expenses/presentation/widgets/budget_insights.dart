@@ -33,7 +33,8 @@ Widget budgetInsights(
               '${context.tr(confirmed ? "Salary received" : "Awaiting receipt")} • ${isoDay(p.start)}',
               style: Theme.of(context).textTheme.titleMedium,
             ),
-            Text('${context.tr("Salary month")} ${monthKey(p.earned)}'),
+            if (p.span == null)
+              Text('${context.tr("Salary month")} ${monthKey(p.earned)}'),
             if (!confirmed && upcoming)
               Text(
                 '${p.start.difference(today).inDays} ${context.tr("days until payday")}',

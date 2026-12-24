@@ -6,16 +6,16 @@ import '../../domain/pay_cycle.dart';
 import 'budget_draft.dart';
 
 Widget fundingPicker(BuildContext context, BudgetDraft d, VoidCallback update) {
-  final c = d.c, auto = cycleOf(d.date, c.payday!);
+  final c = d.c, auto = c.period(d.date);
+  String key(DateTime d) => c.span == null ? monthKey(d) : isoDay(d);
   final keys = <String>{
-    monthKey(c.current),
-    monthKey(c.state.cycle!.start),
-    for (final i in [-1, 0, 1])
-      monthKey(DateTime.utc(auto.year, auto.month + i)),
+    key(c.current),
+    key(c.state.cycle!.start),
+    for (final i in [-1, 0, 1]) key(c.move(auto, i)),
     ?d.funding,
   };
   return DropdownButtonFormField<String>(
-    key: ValueKey(monthKey(auto)),
+    key: ValueKey(key(auto)),
     initialValue: d.funding ?? '',
     isExpanded: true,
     decoration: InputDecoration(
@@ -27,18 +27,20 @@ Widget fundingPicker(BuildContext context, BudgetDraft d, VoidCallback update) {
         child: Text('${context.tr("Automatic")} • ${isoDay(auto)}'),
       ),
       for (final key in keys.where(
-        (k) => k.compareTo('2020-01') >= 0 && k.compareTo('2100-12') <= 0,
+        (k) => k.compareTo('2020-01') >= 0 && k.compareTo('2100-12-31') <= 0,
       ))
         DropdownMenuItem(
           value: key,
           child: Text(
-            isoDay(
-              paydayAt(
-                int.parse(key.substring(0, 4)),
-                int.parse(key.substring(5)),
-                c.payday!,
-              ),
-            ),
+            key.length == 10
+                ? key
+                : isoDay(
+                    paydayAt(
+                      int.parse(key.substring(0, 4)),
+                      int.parse(key.substring(5)),
+                      c.payday!,
+                    ),
+                  ),
           ),
         ),
     ],

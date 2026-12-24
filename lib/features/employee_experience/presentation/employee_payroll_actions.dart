@@ -5,6 +5,7 @@ import 'package:shiftly/core/session/session_coordinator.dart';
 import 'package:shiftly/features/dashboard/domain/entities/dashboard_data.dart';
 import 'package:shiftly/features/dashboard/domain/entities/employee_dashboard_summary.dart';
 import 'package:shiftly/features/payroll/domain/payslip_input.dart';
+import 'package:shiftly/features/payroll/presentation/book_home.dart';
 import 'package:shiftly/features/payroll/presentation/employee_payroll_history_sheet.dart';
 import 'package:shiftly/features/payroll/presentation/payslip_export_action.dart';
 import 'package:shiftly/features/payroll/presentation/request_advance_dialog.dart';
@@ -25,6 +26,8 @@ Widget payrollActions(
     spacing: 8,
     runSpacing: 8,
     children: [
+      if (workspaceId != null)
+        employeeBookButton(context, workspaceId, workspaceName),
       if (workspaceId != null)
         FilledButton.icon(
           key: const Key('employee-request-advance'),

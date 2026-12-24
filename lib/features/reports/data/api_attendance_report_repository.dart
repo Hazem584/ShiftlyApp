@@ -65,7 +65,14 @@ class ApiAttendanceReportRepository implements AttendanceReportRepository {
             )
           : Future<Map<String, ({int absent, int leave})>?>.value(null),
       loadReportLedger(payroll, ledgerClient, workspaceId, range),
-      fetchMonthlyReportPayroll(dio, workspaceId, range, employees, isCurrent),
+      fetchMonthlyReportPayroll(
+        dio,
+        workspaceId,
+        range,
+        employees,
+        isCurrent,
+        includePartial: true,
+      ),
     ).wait;
     ReportPageValidator.checkCurrent(isCurrent);
     final report = await prepareAttendanceReport(

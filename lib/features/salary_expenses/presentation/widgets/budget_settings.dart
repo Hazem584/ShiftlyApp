@@ -23,20 +23,21 @@ Future<void> budgetSettings(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              ListTile(
-                title: Text(ctx.tr('Payday')),
-                trailing: DropdownButton<int>(
-                  value: p.payday,
-                  items: [
-                    for (int i = 1; i <= 31; i++)
-                      DropdownMenuItem(value: i, child: Text('$i')),
-                  ],
-                  onChanged: (v) async {
-                    await prefs.setInt('${p.key}.day', v!);
-                    if (ctx.mounted) set(() {});
-                  },
+              if (c.schedule?.rule == null)
+                ListTile(
+                  title: Text(ctx.tr('Payday')),
+                  trailing: DropdownButton<int>(
+                    value: p.payday,
+                    items: [
+                      for (int i = 1; i <= 31; i++)
+                        DropdownMenuItem(value: i, child: Text('$i')),
+                    ],
+                    onChanged: (v) async {
+                      await prefs.setInt('${p.key}.day', v!);
+                      if (ctx.mounted) set(() {});
+                    },
+                  ),
                 ),
-              ),
               if (p.mobile) ...[
                 SwitchListTile(
                   value: p.locked,
@@ -85,7 +86,10 @@ Future<void> budgetSettings(
       ),
     ),
   );
-  if (!c.isClosed && c.payday != null && c.payday != p.payday) {
+  if (c.schedule?.rule == null &&
+      !c.isClosed &&
+      c.payday != null &&
+      c.payday != p.payday) {
     await c.configure(p.payday);
   }
 }
