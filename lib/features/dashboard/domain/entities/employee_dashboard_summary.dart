@@ -52,25 +52,49 @@ class EmployeeDashboardSummary extends Equatable {
   final double deductionsMonth, overtimePayMonth, netPayMonth;
   final int punctualityRateMonth, onTimeCountMonth, totalCheckInsMonth;
 
-  double get effectiveDailyRate =>
-      dailyRate > 0
-          ? dailyRate
-          : (monthlySalary != null && payrollWorkDays > 0
-                ? monthlySalary! / payrollWorkDays
-                : 0);
+  double get effectiveDailyRate => dailyRate > 0
+      ? dailyRate
+      : (monthlySalary != null && payrollWorkDays > 0
+            ? monthlySalary! / payrollWorkDays
+            : 0);
 
   factory EmployeeDashboardSummary.fromJson(Map<String, Object?> json) =>
       parseEmployeeDashboardSummary(json);
 
   @override
   List<Object?> get props => [
-    pendingLeaveRequests, approvedLeaveRequests, unreadNotifications,
-    currency, latePolicyMode, payType, monthlySalary, dailyRate, weeklySalary,
-    weeklyWorkDays, standardShiftHours, hourlyRate, payrollWorkDays,
-    workedDaysMonth, projectedMonthlyPay, workedMinutesMonth, lateCountMonth,
-    lateMinutesMonth, overtimeMinutesMonth, absentDaysMonth, basePayMonth,
-    absenceDeductionMonth, lateDeductionMonth, advancesMonth, bonusesMonth,
-    penaltiesMonth, pendingAdvancesCount, deductionsMonth, overtimePayMonth,
-    netPayMonth, punctualityRateMonth, onTimeCountMonth, totalCheckInsMonth,
+    pendingLeaveRequests,
+    approvedLeaveRequests,
+    unreadNotifications,
+    currency,
+    latePolicyMode,
+    payType,
+    monthlySalary,
+    dailyRate,
+    weeklySalary,
+    weeklyWorkDays,
+    standardShiftHours,
+    hourlyRate,
+    payrollWorkDays,
+    workedDaysMonth,
+    projectedMonthlyPay,
+    workedMinutesMonth,
+    lateCountMonth,
+    lateMinutesMonth,
+    overtimeMinutesMonth,
+    absentDaysMonth,
+    basePayMonth,
+    absenceDeductionMonth,
+    lateDeductionMonth,
+    advancesMonth,
+    bonusesMonth,
+    penaltiesMonth,
+    pendingAdvancesCount,
+    deductionsMonth,
+    overtimePayMonth,
+    netPayMonth,
+    punctualityRateMonth,
+    onTimeCountMonth,
+    totalCheckInsMonth,
   ];
 }

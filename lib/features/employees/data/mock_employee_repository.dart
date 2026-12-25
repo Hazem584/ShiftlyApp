@@ -63,11 +63,9 @@ class MockEmployeeRepository implements EmployeeRepository {
   Future<Employee> getWorkspaceEmployee({
     required String workspaceId,
     required String membershipId,
-  }) async {
-    final employee = await getEmployee(membershipId);
-    if (employee == null) throw Exception('Unable to load employee');
-    return employee;
-  }
+  }) async =>
+      (await getEmployee(membershipId)) ??
+      (throw Exception('Unable to load employee'));
 
   @override
   Future<Employee> setEmployeeStatus({
@@ -85,9 +83,18 @@ class MockEmployeeRepository implements EmployeeRepository {
 
   @override
   Future<Employee> updateCompensation({
-    required String workspaceId, required String membershipId,
-    PayType? payType, double? monthlySalary, double? dailyRate,
-    double? weeklySalary, int? weeklyWorkDays, double? standardShiftHours,
-    double? hourlyRate, int? payrollWorkDays,
-  }) => getWorkspaceEmployee(workspaceId: workspaceId, membershipId: membershipId);
+    required String workspaceId,
+    required String membershipId,
+    PayType? payType,
+    double? monthlySalary,
+    double? dailyRate,
+    double? weeklySalary,
+    int? weeklyWorkDays,
+    double? standardShiftHours,
+    double? hourlyRate,
+    int? payrollWorkDays,
+  }) => getWorkspaceEmployee(
+    workspaceId: workspaceId,
+    membershipId: membershipId,
+  );
 }

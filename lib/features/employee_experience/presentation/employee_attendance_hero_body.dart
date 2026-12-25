@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:shiftly/core/localization/app_localizations.dart';
 import 'package:shiftly/core/theme/employee_design.dart';
+import 'package:shiftly/features/employee_experience/presentation/employee_formatters.dart';
+import 'package:shiftly/features/employee_experience/presentation/shift_progress_bar.dart';
 import 'package:shiftly/features/fixed_shifts/domain/entities/flexible_attendance.dart';
-
-import 'employee_formatters.dart';
-import 'employee_open_attendance.dart';
 
 class EmployeeAttendanceHeroBody extends StatelessWidget {
   const EmployeeAttendanceHeroBody({
@@ -12,14 +11,15 @@ class EmployeeAttendanceHeroBody extends StatelessWidget {
     required this.timezone,
     required this.clockText,
     required this.overview,
+    this.now,
     this.onOpen,
     super.key,
   });
 
   final FlexibleAttendance attendance;
-  final String timezone;
-  final String clockText;
+  final String timezone, clockText;
   final bool overview;
+  final DateTime? now;
   final VoidCallback? onOpen;
 
   @override
@@ -33,37 +33,24 @@ class EmployeeAttendanceHeroBody extends StatelessWidget {
             attendance.templateName ?? context.tr('Fixed shift'),
             style: const TextStyle(
               color: Colors.white,
-              fontSize: 23,
+              fontSize: 22,
               fontWeight: FontWeight.w600,
             ),
           ),
           const SizedBox(height: 4),
-          Text(
-            '${time(attendance.scheduledStartAt)} – ${time(attendance.scheduledEndAt)}',
-            style: const TextStyle(
-              color: EmployeeDesign.heroText,
-              fontSize: 15,
-            ),
-          ),
-          const SizedBox(height: 20),
         ],
-        Text(
-          context.tr('Time worked'),
-          style: const TextStyle(color: EmployeeDesign.heroText),
-        ),
         Directionality(
           textDirection: TextDirection.ltr,
           child: FittedBox(
             fit: BoxFit.scaleDown,
             child: Text(
               clockText,
-              semanticsLabel: context.tr('Worked {time}', {'time': clockText}),
               key: const Key('employee-worked-clock'),
               style: const TextStyle(
                 color: Colors.white,
-                fontSize: 46,
+                fontSize: 44,
                 fontWeight: FontWeight.w600,
-                height: 1.2,
+                height: 1.15,
                 fontFeatures: [FontFeature.tabularFigures()],
               ),
             ),
@@ -79,20 +66,33 @@ class EmployeeAttendanceHeroBody extends StatelessWidget {
           }),
           style: const TextStyle(color: EmployeeDesign.heroText, fontSize: 14),
         ),
-        if (!overview) ...[
-          const SizedBox(height: 14),
-          Text(
-            context.tr('Scheduled {start}–{end}', {
-              'start': time(attendance.scheduledStartAt),
-              'end': time(attendance.scheduledEndAt),
-            }),
-            style: const TextStyle(color: EmployeeDesign.heroText),
-          ),
-        ],
+        const SizedBox(height: 14),
+        ShiftProgressBar(
+          scheduledStartAt: attendance.scheduledStartAt,
+          scheduledEndAt: attendance.scheduledEndAt,
+          now: now ?? DateTime.now(),
+          isOpen: attendance.isOpen,
+          timezone: timezone,
+          onHero: true,
+        ),
         if (onOpen != null) ...[
-          const SizedBox(height: 20),
+          const SizedBox(height: 16),
           const Divider(color: Color(0xFF414966)),
-          openAttendance(context, onOpen!),
+          TextButton(
+            key: const Key('view-active-attendance'),
+            onPressed: onOpen,
+            style: TextButton.styleFrom(
+              foregroundColor: EmployeeDesign.mint,
+              padding: EdgeInsets.zero,
+              alignment: AlignmentDirectional.centerStart,
+            ),
+            child: Row(
+              children: [
+                Expanded(child: Text(context.tr('View attendance'))),
+                const Icon(Icons.arrow_forward, size: 18),
+              ],
+            ),
+          ),
         ],
       ],
     );

@@ -62,7 +62,8 @@ Employee parseEmployee(Map<String, Object?> json) => Employee(
     final int count when count >= 1 && count <= 7 => count,
     _ => 6,
   },
-  standardShiftHours: switch ((json['standardShiftHours'] as num?)?.toDouble()) {
+  standardShiftHours: switch ((json['standardShiftHours'] as num?)
+      ?.toDouble()) {
     final double hours when hours >= 1 && hours <= 24 => hours,
     _ => 8,
   },

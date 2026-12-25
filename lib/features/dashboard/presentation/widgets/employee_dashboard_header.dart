@@ -20,6 +20,7 @@ class EmployeeDashboardHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = AppPalette.of(context);
+    final primary = Theme.of(context).colorScheme.primary;
     final workspace = context
         .watch<SessionCoordinator?>()
         ?.state
@@ -41,6 +42,28 @@ class EmployeeDashboardHeader extends StatelessWidget {
                 ),
               ),
             ),
+            if (data.summary.totalCheckInsMonth > 0)
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                decoration: BoxDecoration(
+                  color: primary.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(Icons.verified_outlined, size: 13, color: primary),
+                    const SizedBox(width: 4),
+                    Text(
+                      '${data.summary.punctualityRateMonth}%',
+                      style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                        color: primary,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
           ],
         ),
         const SizedBox(height: 14),

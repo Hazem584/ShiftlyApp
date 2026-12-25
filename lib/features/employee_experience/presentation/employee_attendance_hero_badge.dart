@@ -6,36 +6,43 @@ class EmployeeAttendanceHeroBadge extends StatelessWidget {
     required this.onBreak,
     required this.isOpen,
     required this.dark,
+    this.overtime = false,
     super.key,
   });
 
-  final bool onBreak;
-  final bool isOpen;
-  final bool dark;
+  final bool onBreak, isOpen, dark, overtime;
 
   @override
   Widget build(BuildContext context) {
-    final fg = dark ? const Color(0xFF88E3BF) : const Color(0xFF116B57);
-    final label = context
-        .tr(
-          onBreak
-              ? '● On break'
-              : isOpen
-              ? '● On shift'
-              : 'Shift complete',
-        )
-        .replaceAll('●', '')
-        .trim();
+    final isOt = overtime && isOpen && !onBreak;
+    final fg = isOt
+        ? const Color(0xFFF59E0B)
+        : (dark ? const Color(0xFF88E3BF) : const Color(0xFF116B57));
+    final bg = isOt
+        ? const Color(0xFFF59E0B).withValues(alpha: dark ? 0.18 : 0.14)
+        : (dark ? const Color(0xFF163D35) : const Color(0xFFDCF5EA));
+    final raw = isOt
+        ? 'Overtime'
+        : onBreak
+        ? '● On break'
+        : isOpen
+        ? '● On shift'
+        : 'Shift complete';
+    final label = context.tr(raw).replaceAll('●', '').trim();
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(
-        color: dark ? const Color(0xFF163D35) : const Color(0xFFDCF5EA),
+        color: bg,
         borderRadius: BorderRadius.circular(20),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(Icons.circle, size: 7, color: fg),
+          Icon(
+            isOt ? Icons.local_fire_department_rounded : Icons.circle,
+            size: isOt ? 13 : 7,
+            color: fg,
+          ),
           const SizedBox(width: 6),
           Text(
             label,

@@ -4,6 +4,7 @@ import 'package:shiftly/core/localization/app_localizations.dart';
 import 'package:shiftly/core/widgets/busy_indicator.dart';
 import 'package:shiftly/core/widgets/surface_card.dart';
 import 'package:shiftly/features/fixed_shifts/presentation/cubit/fixed_shifts_cubit.dart';
+import 'package:shiftly/features/fixed_shifts/presentation/widgets/clock_in_readiness_strip.dart';
 import 'package:shiftly/features/fixed_shifts/presentation/widgets/flexible_attendance_eligibility_list.dart';
 
 Widget buildFlexibleEligibilityCard(
@@ -42,6 +43,10 @@ Widget buildFlexibleEligibilityCard(
             ),
           ],
         ),
+        if (state.eligibility != null) ...[
+          const SizedBox(height: 8),
+          ClockInReadinessStrip(eligibility: state.eligibility!),
+        ],
         if (state.eligibility?.status == 'SHIFT_ASSIGNMENT_REQUIRED')
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 8),

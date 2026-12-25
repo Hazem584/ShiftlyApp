@@ -15,11 +15,13 @@ class WorkFeedView<T> extends StatelessWidget {
     required this.itemBuilder,
     this.header,
     this.itemFilter,
+    this.itemSorter,
   });
   final WorkFeedCubit<T> cubit;
   final Widget Function(BuildContext, T, bool) itemBuilder;
   final Widget? header;
   final bool Function(T)? itemFilter;
+  final int Function(T, T)? itemSorter;
 
   @override
   Widget build(BuildContext context) =>
@@ -27,8 +29,9 @@ class WorkFeedView<T> extends StatelessWidget {
         bloc: cubit,
         builder: (context, state) {
           final visible = itemFilter == null
-              ? state.items
+              ? List<T>.of(state.items)
               : state.items.where(itemFilter!).toList();
+          if (itemSorter != null) visible.sort(itemSorter);
           final body = state.loading && visible.isEmpty
               ? const AppContentLoading(key: ValueKey('feed-loading'), rows: 2)
               : visible.isEmpty && state.error == null
@@ -58,7 +61,7 @@ class WorkFeedView<T> extends StatelessWidget {
                 );
           return RefreshIndicator(
             onRefresh: () {
-              ShortTtlCache.invalidateWrite('/team-work');
+              ShortTtlCache.clearAll();
               return cubit.load();
             },
             child: ListView(

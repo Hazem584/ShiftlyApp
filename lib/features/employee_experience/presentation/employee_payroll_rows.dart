@@ -17,25 +17,52 @@ List<(String, String)> payrollRows(
       ? '${otHours.toStringAsFixed(1)}h × ${summary.hourlyRate.toStringAsFixed(0)}'
       : context.tr('Overtime pay');
   final (rateLabel, rateVal) = switch (summary.payType) {
-    PayType.daily => ('Daily rate', daily > 0 ? money(daily) : context.tr('Not set')),
-    PayType.weekly => ('Weekly salary', summary.weeklySalary != null ? money(summary.weeklySalary!) : context.tr('Not set')),
-    PayType.monthly => ('Monthly salary', summary.monthlySalary != null ? money(summary.monthlySalary!) : context.tr('Not set')),
+    PayType.daily => (
+      'Daily rate',
+      daily > 0 ? money(daily) : context.tr('Not set'),
+    ),
+    PayType.weekly => (
+      'Weekly salary',
+      summary.weeklySalary != null
+          ? money(summary.weeklySalary!)
+          : context.tr('Not set'),
+    ),
+    PayType.monthly => (
+      'Monthly salary',
+      summary.monthlySalary != null
+          ? money(summary.monthlySalary!)
+          : context.tr('Not set'),
+    ),
   };
   final absDed = summary.absenceDeductionMonth > 0
       ? summary.absenceDeductionMonth
-      : (summary.deductionsMonth - summary.lateDeductionMonth - summary.penaltiesMonth - summary.advancesMonth)
+      : (summary.deductionsMonth -
+                summary.lateDeductionMonth -
+                summary.penaltiesMonth -
+                summary.advancesMonth)
             .clamp(0.0, double.infinity);
   return [
     (context.tr('Pay schedule'), context.tr(payTypeLabel(summary.payType))),
     (context.tr(rateLabel), rateVal),
     if (summary.payType != PayType.daily)
-      (context.tr('Daily rate'), daily > 0 ? money(daily) : context.tr('Not set')),
-    (context.tr('Overtime hourly rate'), summary.hourlyRate > 0 ? money(summary.hourlyRate) : context.tr('Not set')),
+      (
+        context.tr('Daily rate'),
+        daily > 0 ? money(daily) : context.tr('Not set'),
+      ),
+    (
+      context.tr('Overtime hourly rate'),
+      summary.hourlyRate > 0
+          ? money(summary.hourlyRate)
+          : context.tr('Not set'),
+    ),
     if (summary.workedDaysMonth > 0)
       (context.tr('Attendance days'), '${summary.workedDaysMonth}'),
     (context.tr('Worked hours'), hrs(summary.workedMinutesMonth)),
     (context.tr('Overtime hours'), hrs(summary.overtimeMinutesMonth)),
-    (context.tr('Late minutes'), '${summary.lateMinutesMonth} ${context.tr('min')}'),
+    (
+      context.tr('Late minutes'),
+      '${summary.lateMinutesMonth} ${context.tr('min')}',
+    ),
     (context.tr('Base pay'), '+ ${money(summary.basePayMonth)}'),
     (otLabel, '+ ${money(summary.overtimePayMonth)}'),
     if (summary.bonusesMonth > 0)
@@ -43,7 +70,10 @@ List<(String, String)> payrollRows(
     if (summary.payType == PayType.monthly || absDed > 0)
       (context.tr('Absence deduction'), '- ${money(absDed)}'),
     if (summary.lateDeductionMonth > 0)
-      (context.tr('Lateness deduction'), '- ${money(summary.lateDeductionMonth)}'),
+      (
+        context.tr('Lateness deduction'),
+        '- ${money(summary.lateDeductionMonth)}',
+      ),
     if (summary.penaltiesMonth > 0)
       (context.tr('Penalties'), '- ${money(summary.penaltiesMonth)}'),
     if (summary.advancesMonth > 0 || summary.pendingAdvancesCount > 0)
