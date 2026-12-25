@@ -8,4 +8,10 @@ const arabicTranslationSection3 = <String, String>{
   'Search the full conversation, including older messages.':
       'دوّر في الشات كله، حتى الرسايل القديمة.',
   'Message actions': 'خيارات الرسالة',
+  'Pay schedule': 'نظام القبض',
+  'Daily': 'يومي',
+  'Weekly salary': 'أجر الأسبوع',
+  'Workdays per week': 'أيام العمل في الأسبوع',
+  'Standard shift hours': 'ساعات الشيفت الأساسية',
+  'Estimated monthly': 'التقدير الشهري',
 };

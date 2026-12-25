@@ -54,7 +54,18 @@ Employee parseEmployee(Map<String, Object?> json) => Employee(
     _ => EmployeeRole.unknown,
   },
   avatarUrl: optionalString(json['avatarUrl']),
+  payType: parsePayType(json['payType']),
   monthlySalary: (json['monthlySalary'] as num?)?.toDouble(),
+  configuredDailyRate: (json['dailyRate'] as num?)?.toDouble(),
+  weeklySalary: (json['weeklySalary'] as num?)?.toDouble(),
+  weeklyWorkDays: switch (json['weeklyWorkDays']) {
+    final int count when count >= 1 && count <= 7 => count,
+    _ => 6,
+  },
+  standardShiftHours: switch ((json['standardShiftHours'] as num?)?.toDouble()) {
+    final double hours when hours >= 1 && hours <= 24 => hours,
+    _ => 8,
+  },
   hourlyRate: (json['hourlyRate'] as num?)?.toDouble(),
   payrollWorkDays: switch (json['payrollWorkDays']) {
     final int count when count >= 1 && count <= 31 => count,

@@ -118,7 +118,12 @@ class _Repository implements EmployeeRepository, InvitationRepository {
   Future<Employee> updateCompensation({
     required String workspaceId,
     required String membershipId,
+    PayType? payType,
     double? monthlySalary,
+    double? dailyRate,
+    double? weeklySalary,
+    int? weeklyWorkDays,
+    double? standardShiftHours,
     double? hourlyRate,
     int? payrollWorkDays,
   }) async => _employee(membershipId);

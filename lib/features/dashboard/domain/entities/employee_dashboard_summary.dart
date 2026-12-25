@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
-import 'package:shiftly/core/serialization/api_model_parser.dart';
+import 'package:shiftly/core/models/pay_type.dart';
+import 'package:shiftly/features/dashboard/domain/entities/employee_dashboard_summary_parser.dart';
 
 class EmployeeDashboardSummary extends Equatable {
   const EmployeeDashboardSummary({
@@ -8,9 +9,16 @@ class EmployeeDashboardSummary extends Equatable {
     required this.unreadNotifications,
     this.currency = 'EGP',
     this.latePolicyMode = 'OVERTIME_ONLY',
+    this.payType = PayType.monthly,
     this.monthlySalary,
+    this.dailyRate = 0,
+    this.weeklySalary,
+    this.weeklyWorkDays = 6,
+    this.standardShiftHours = 8,
     this.hourlyRate = 0,
     this.payrollWorkDays = 26,
+    this.workedDaysMonth = 0,
+    this.projectedMonthlyPay = 0,
     this.workedMinutesMonth = 0,
     this.lateCountMonth = 0,
     this.lateMinutesMonth = 0,
@@ -31,106 +39,38 @@ class EmployeeDashboardSummary extends Equatable {
     this.totalCheckInsMonth = 0,
   });
 
-  final int pendingLeaveRequests;
-  final int approvedLeaveRequests;
-  final int unreadNotifications;
-  final String currency;
-  final String latePolicyMode;
-  final double? monthlySalary;
-  final double hourlyRate;
-  final int payrollWorkDays;
-  final int workedMinutesMonth;
-  final int lateCountMonth;
-  final int lateMinutesMonth;
-  final int overtimeMinutesMonth;
-  final int absentDaysMonth;
-  final double basePayMonth;
-  final double absenceDeductionMonth;
-  final double lateDeductionMonth;
-  final double advancesMonth;
-  final double bonusesMonth;
-  final double penaltiesMonth;
-  final int pendingAdvancesCount;
-  final double deductionsMonth;
-  final double overtimePayMonth;
-  final double netPayMonth;
-  final int punctualityRateMonth;
-  final int onTimeCountMonth;
-  final int totalCheckInsMonth;
+  final int pendingLeaveRequests, approvedLeaveRequests, unreadNotifications;
+  final String currency, latePolicyMode;
+  final PayType payType;
+  final double? monthlySalary, weeklySalary;
+  final double dailyRate, standardShiftHours, hourlyRate, projectedMonthlyPay;
+  final int weeklyWorkDays, payrollWorkDays, workedDaysMonth;
+  final int workedMinutesMonth, lateCountMonth, lateMinutesMonth;
+  final int overtimeMinutesMonth, absentDaysMonth, pendingAdvancesCount;
+  final double basePayMonth, absenceDeductionMonth, lateDeductionMonth;
+  final double advancesMonth, bonusesMonth, penaltiesMonth;
+  final double deductionsMonth, overtimePayMonth, netPayMonth;
+  final int punctualityRateMonth, onTimeCountMonth, totalCheckInsMonth;
 
-  factory EmployeeDashboardSummary.fromJson(
-    Map<String, Object?> json,
-  ) => EmployeeDashboardSummary(
-    pendingLeaveRequests: ApiModelParser.integer(json, 'pendingLeaveRequests'),
-    approvedLeaveRequests: ApiModelParser.integer(
-      json,
-      'approvedLeaveRequests',
-    ),
-    unreadNotifications: ApiModelParser.integer(json, 'unreadNotifications'),
-    currency: ApiModelParser.optionalString(json['currency']) ?? 'EGP',
-    latePolicyMode:
-        ApiModelParser.optionalString(json['latePolicyMode']) ??
-        'OVERTIME_ONLY',
-    monthlySalary: (json['monthlySalary'] as num?)?.toDouble(),
-    hourlyRate: (json['hourlyRate'] as num?)?.toDouble() ?? 0,
-    payrollWorkDays:
-        ApiModelParser.optionalInteger(json['payrollWorkDays']) ?? 26,
-    workedMinutesMonth:
-        ApiModelParser.optionalInteger(json['workedMinutesMonth']) ?? 0,
-    lateCountMonth: ApiModelParser.optionalInteger(json['lateCountMonth']) ?? 0,
-    lateMinutesMonth:
-        ApiModelParser.optionalInteger(json['lateMinutesMonth']) ?? 0,
-    overtimeMinutesMonth:
-        ApiModelParser.optionalInteger(json['overtimeMinutesMonth']) ?? 0,
-    absentDaysMonth:
-        ApiModelParser.optionalInteger(json['absentDaysMonth']) ?? 0,
-    basePayMonth: (json['basePayMonth'] as num?)?.toDouble() ?? 0,
-    absenceDeductionMonth:
-        (json['absenceDeductionMonth'] as num?)?.toDouble() ?? 0,
-    lateDeductionMonth: (json['lateDeductionMonth'] as num?)?.toDouble() ?? 0,
-    advancesMonth: (json['advancesMonth'] as num?)?.toDouble() ?? 0,
-    bonusesMonth: (json['bonusesMonth'] as num?)?.toDouble() ?? 0,
-    penaltiesMonth: (json['penaltiesMonth'] as num?)?.toDouble() ?? 0,
-    pendingAdvancesCount:
-        ApiModelParser.optionalInteger(json['pendingAdvancesCount']) ?? 0,
-    deductionsMonth: (json['deductionsMonth'] as num?)?.toDouble() ?? 0,
-    overtimePayMonth: (json['overtimePayMonth'] as num?)?.toDouble() ?? 0,
-    netPayMonth: (json['netPayMonth'] as num?)?.toDouble() ?? 0,
-    punctualityRateMonth:
-        ApiModelParser.optionalInteger(json['punctualityRateMonth']) ?? 0,
-    onTimeCountMonth:
-        ApiModelParser.optionalInteger(json['onTimeCountMonth']) ?? 0,
-    totalCheckInsMonth:
-        ApiModelParser.optionalInteger(json['totalCheckInsMonth']) ?? 0,
-  );
+  double get effectiveDailyRate =>
+      dailyRate > 0
+          ? dailyRate
+          : (monthlySalary != null && payrollWorkDays > 0
+                ? monthlySalary! / payrollWorkDays
+                : 0);
+
+  factory EmployeeDashboardSummary.fromJson(Map<String, Object?> json) =>
+      parseEmployeeDashboardSummary(json);
 
   @override
   List<Object?> get props => [
-    pendingLeaveRequests,
-    approvedLeaveRequests,
-    unreadNotifications,
-    currency,
-    latePolicyMode,
-    monthlySalary,
-    hourlyRate,
-    payrollWorkDays,
-    workedMinutesMonth,
-    lateCountMonth,
-    lateMinutesMonth,
-    overtimeMinutesMonth,
-    absentDaysMonth,
-    basePayMonth,
-    absenceDeductionMonth,
-    lateDeductionMonth,
-    advancesMonth,
-    bonusesMonth,
-    penaltiesMonth,
-    pendingAdvancesCount,
-    deductionsMonth,
-    overtimePayMonth,
-    netPayMonth,
-    punctualityRateMonth,
-    onTimeCountMonth,
-    totalCheckInsMonth,
+    pendingLeaveRequests, approvedLeaveRequests, unreadNotifications,
+    currency, latePolicyMode, payType, monthlySalary, dailyRate, weeklySalary,
+    weeklyWorkDays, standardShiftHours, hourlyRate, payrollWorkDays,
+    workedDaysMonth, projectedMonthlyPay, workedMinutesMonth, lateCountMonth,
+    lateMinutesMonth, overtimeMinutesMonth, absentDaysMonth, basePayMonth,
+    absenceDeductionMonth, lateDeductionMonth, advancesMonth, bonusesMonth,
+    penaltiesMonth, pendingAdvancesCount, deductionsMonth, overtimePayMonth,
+    netPayMonth, punctualityRateMonth, onTimeCountMonth, totalCheckInsMonth,
   ];
 }

@@ -29,7 +29,12 @@ abstract interface class EmployeeRepository {
   Future<Employee> updateCompensation({
     required String workspaceId,
     required String membershipId,
+    PayType? payType,
     double? monthlySalary,
+    double? dailyRate,
+    double? weeklySalary,
+    int? weeklyWorkDays,
+    double? standardShiftHours,
     double? hourlyRate,
     int? payrollWorkDays,
   }) => getWorkspaceEmployee(

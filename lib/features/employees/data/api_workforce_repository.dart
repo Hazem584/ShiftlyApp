@@ -67,19 +67,29 @@ class ApiWorkforceRepository extends ApiWorkforceBase
   Future<Employee> updateCompensation({
     required String workspaceId,
     required String membershipId,
+    PayType? payType,
     double? monthlySalary,
+    double? dailyRate,
+    double? weeklySalary,
+    int? weeklyWorkDays,
+    double? standardShiftHours,
     double? hourlyRate,
     int? payrollWorkDays,
   }) => request(() async {
-    final response = await dio.patch<Object?>(
+    final res = await dio.patch<Object?>(
       ApiEndpoints.employee(workspaceId, membershipId),
       data: {
+        if (payType != null) 'payType': payTypeApiValue(payType),
         'monthlySalary': monthlySalary,
+        'dailyRate': dailyRate,
+        'weeklySalary': weeklySalary,
+        'weeklyWorkDays': ?weeklyWorkDays,
+        'standardShiftHours': ?standardShiftHours,
         'hourlyRate': hourlyRate,
         'payrollWorkDays': ?payrollWorkDays,
       },
     );
-    return parseEmployee(asJsonMap(response.data));
+    return parseEmployee(asJsonMap(res.data));
   });
 
   @override

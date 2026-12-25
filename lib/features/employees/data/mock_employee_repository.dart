@@ -85,13 +85,9 @@ class MockEmployeeRepository implements EmployeeRepository {
 
   @override
   Future<Employee> updateCompensation({
-    required String workspaceId,
-    required String membershipId,
-    double? monthlySalary,
-    double? hourlyRate,
-    int? payrollWorkDays,
-  }) => getWorkspaceEmployee(
-    workspaceId: workspaceId,
-    membershipId: membershipId,
-  );
+    required String workspaceId, required String membershipId,
+    PayType? payType, double? monthlySalary, double? dailyRate,
+    double? weeklySalary, int? weeklyWorkDays, double? standardShiftHours,
+    double? hourlyRate, int? payrollWorkDays,
+  }) => getWorkspaceEmployee(workspaceId: workspaceId, membershipId: membershipId);
 }

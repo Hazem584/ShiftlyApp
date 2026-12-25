@@ -57,7 +57,12 @@ Future<List<ReportEmployee>> fetchAllReportEmployees(
         employees[emp.id] = ReportEmployee(
           emp.id,
           emp.displayName,
+          payType: emp.payType,
           monthlySalary: emp.monthlySalary,
+          configuredDailyRate: emp.configuredDailyRate,
+          weeklySalary: emp.weeklySalary,
+          weeklyWorkDays: emp.weeklyWorkDays,
+          standardShiftHours: emp.standardShiftHours,
           hourlyRate: emp.hourlyRate,
           payrollWorkDays: emp.payrollWorkDays,
         );

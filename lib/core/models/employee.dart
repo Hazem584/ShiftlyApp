@@ -2,12 +2,14 @@ import 'package:equatable/equatable.dart';
 import 'package:shiftly/core/models/attendance_status.dart';
 import 'package:shiftly/core/models/employee_role.dart';
 import 'package:shiftly/core/models/employment_status.dart';
+import 'package:shiftly/core/models/pay_type.dart';
 import 'package:shiftly/core/models/shift.dart';
 import 'package:shiftly/core/models/work_location.dart';
 
 export 'package:shiftly/core/models/attendance_status.dart';
 export 'package:shiftly/core/models/employee_role.dart';
 export 'package:shiftly/core/models/employment_status.dart';
+export 'package:shiftly/core/models/pay_type.dart';
 
 class Employee extends Equatable {
   const Employee({
@@ -24,7 +26,12 @@ class Employee extends Equatable {
     this.profileId = '',
     this.avatarUrl,
     this.role = EmployeeRole.employee,
+    this.payType = PayType.monthly,
     this.monthlySalary,
+    this.configuredDailyRate,
+    this.weeklySalary,
+    this.weeklyWorkDays = 6,
+    this.standardShiftHours = 8,
     this.hourlyRate,
     this.payrollWorkDays = 26,
     this.createdAt,
@@ -32,31 +39,35 @@ class Employee extends Equatable {
   });
 
   final String id;
-  final String? fullName;
-  final String? phone;
-  final String? email;
-  final String? jobTitle;
+  final String? fullName, phone, email, jobTitle, avatarUrl;
   final WorkLocation? location;
   final Shift? shift;
-  final DateTime? startDate;
+  final DateTime? startDate, createdAt, updatedAt;
   final EmploymentStatus employmentStatus;
   final AttendanceStatus attendanceStatus;
   final String profileId;
-  final String? avatarUrl;
   final EmployeeRole role;
-  final double? monthlySalary;
-  final double? hourlyRate;
-  final int payrollWorkDays;
-  double? get dailyRate =>
-      monthlySalary == null ? null : monthlySalary! / payrollWorkDays;
-  final DateTime? createdAt;
-  final DateTime? updatedAt;
+  final PayType payType;
+  final double? monthlySalary, configuredDailyRate, weeklySalary, hourlyRate;
+  final int weeklyWorkDays, payrollWorkDays;
+  final double standardShiftHours;
+
+  double? get dailyRate => computeEmployeeDailyRate(
+    payType: payType,
+    monthlySalary: monthlySalary,
+    configuredDailyRate: configuredDailyRate,
+    weeklySalary: weeklySalary,
+    weeklyWorkDays: weeklyWorkDays,
+    payrollWorkDays: payrollWorkDays,
+  );
 
   double effectiveHourlyRate([int standardHours = 176]) =>
       hourlyRate ??
-      (monthlySalary != null && standardHours > 0
-          ? monthlySalary! / standardHours
-          : 0);
+      (dailyRate != null && standardShiftHours > 0
+          ? dailyRate! / standardShiftHours
+          : (monthlySalary != null && standardHours > 0
+                ? monthlySalary! / standardHours
+                : 0));
 
   String get displayName => fullName ?? 'Unnamed employee';
   String get displayEmail => email ?? 'Not provided';
@@ -83,7 +94,12 @@ class Employee extends Equatable {
     profileId,
     avatarUrl,
     role,
+    payType,
     monthlySalary,
+    configuredDailyRate,
+    weeklySalary,
+    weeklyWorkDays,
+    standardShiftHours,
     hourlyRate,
     payrollWorkDays,
     createdAt,

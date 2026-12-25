@@ -16,44 +16,33 @@ class EmployeeCompensationCard extends StatelessWidget {
   });
 
   final Employee employee;
-  final String workspaceId;
-  final String membershipId;
+  final String workspaceId, membershipId;
   final bool canEdit;
+
+  String _val(BuildContext context, double? v) =>
+      v != null ? v.toStringAsFixed(2) : context.tr('Not set');
 
   @override
   Widget build(BuildContext context) {
-    final monthly = employee.monthlySalary;
-    final rate = employee.hourlyRate;
+    final (pLabel, pValue) = switch (employee.payType) {
+      PayType.daily => ('Daily rate', employee.configuredDailyRate),
+      PayType.weekly => ('Weekly salary', employee.weeklySalary),
+      PayType.monthly => ('Monthly salary', employee.monthlySalary),
+    };
+    EmployeeDetail row(IconData icon, String title, String value) =>
+        EmployeeDetail(icon: icon, title: context.tr(title), value: value);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         EmployeeInformationSection(
           title: context.tr('Salary & hourly rate'),
           rows: [
-            EmployeeDetail(
-              icon: Icons.payments_outlined,
-              title: context.tr('Monthly salary'),
-              value: monthly != null
-                  ? monthly.toStringAsFixed(2)
-                  : context.tr('Not set'),
-            ),
-            EmployeeDetail(
-              icon: Icons.timer_outlined,
-              title: context.tr('Overtime hourly rate'),
-              value: rate?.toStringAsFixed(2) ?? context.tr('Not set'),
-            ),
-            EmployeeDetail(
-              icon: Icons.calendar_today_outlined,
-              title: context.tr('Payroll workdays per month'),
-              value: employee.payrollWorkDays.toString(),
-            ),
-            EmployeeDetail(
-              icon: Icons.payments_outlined,
-              title: context.tr('Daily rate'),
-              value:
-                  employee.dailyRate?.toStringAsFixed(2) ??
-                  context.tr('Not set'),
-            ),
+            row(Icons.schedule_rounded, 'Pay schedule', context.tr(payTypeLabel(employee.payType))),
+            row(Icons.payments_outlined, pLabel, _val(context, pValue)),
+            row(Icons.access_time_outlined, 'Standard shift hours', '${employee.standardShiftHours.toStringAsFixed(0)}h'),
+            row(Icons.timer_outlined, 'Overtime hourly rate', _val(context, employee.hourlyRate)),
+            if (employee.payType != PayType.daily)
+              row(Icons.calculate_outlined, 'Daily rate', _val(context, employee.dailyRate)),
           ],
         ),
         if (canEdit)
@@ -73,10 +62,7 @@ class EmployeeCompensationCard extends StatelessWidget {
                     ),
                   ),
                 ),
-                icon: const Icon(
-                  Icons.account_balance_wallet_outlined,
-                  size: 18,
-                ),
+                icon: const Icon(Icons.account_balance_wallet_outlined, size: 18),
                 label: Text(context.tr('Advances, bonuses & penalties')),
               ),
               TextButton.icon(
