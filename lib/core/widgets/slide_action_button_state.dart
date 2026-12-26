@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:shiftly/core/utils/app_haptics.dart';
 import 'package:shiftly/core/widgets/slide_action_button.dart';
 import 'package:shiftly/core/widgets/slide_action_thumb.dart';
+import 'package:shiftly/core/widgets/slide_action_track.dart';
 
 class SlideActionButtonState extends State<SlideActionButton> {
   double _progress = 0;
@@ -15,8 +16,7 @@ class SlideActionButtonState extends State<SlideActionButton> {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    final accent = widget.accentColor ?? colors.primary;
+    final accent = widget.accentColor ?? Theme.of(context).colorScheme.primary;
     final enabled = !widget.busy && widget.onConfirmed != null;
     final rtl = Directionality.of(context) == TextDirection.rtl;
     const h = 54.0, t = 46.0, p = 4.0;
@@ -29,7 +29,7 @@ class SlideActionButtonState extends State<SlideActionButton> {
           enabled: enabled,
           label: widget.label,
           child: GestureDetector(
-            onTap: enabled ? _confirm : null,
+            onTap: enabled && widget.allowTap ? _confirm : null,
             onHorizontalDragStart: enabled ? (_) => hapticLight() : null,
             onHorizontalDragUpdate: enabled
                 ? (d) {
@@ -56,24 +56,13 @@ class SlideActionButtonState extends State<SlideActionButton> {
               child: Stack(
                 alignment: Alignment.center,
                 children: [
-                  PositionedDirectional(
-                    start: 0,
-                    top: 0,
-                    bottom: 0,
-                    width: t + p * 2 + offset,
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        color: accent.withValues(alpha: 0.22),
-                        borderRadius: BorderRadius.circular(28),
-                      ),
-                    ),
-                  ),
-                  Text(
-                    widget.label,
-                    style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                      color: enabled ? accent : colors.onSurfaceVariant,
-                      fontWeight: FontWeight.w700,
-                    ),
+                  SlideActionTrack(
+                    label: widget.label,
+                    accent: accent,
+                    enabled: enabled,
+                    rtl: rtl,
+                    progress: _progress,
+                    fillWidth: t + p * 2 + offset,
                   ),
                   PositionedDirectional(
                     start: p + offset,

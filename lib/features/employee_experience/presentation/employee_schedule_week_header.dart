@@ -10,6 +10,7 @@ class EmployeeScheduleWeekHeader extends StatelessWidget {
     required this.timezone,
     required this.busy,
     required this.onMove,
+    this.onToday,
     super.key,
   });
 
@@ -19,6 +20,7 @@ class EmployeeScheduleWeekHeader extends StatelessWidget {
   final String timezone;
   final bool busy;
   final ValueChanged<int> onMove;
+  final VoidCallback? onToday;
 
   @override
   Widget build(BuildContext context) {
@@ -37,11 +39,16 @@ class EmployeeScheduleWeekHeader extends StatelessWidget {
           Expanded(
             child: Text(
               '$firstDay–$lastDay ${DateFormat.yMMMM(locale).format(month)}',
-              style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
-              ),
+              style: Theme.of(context).textTheme.titleSmall
+                  ?.copyWith(color: colors.onSurfaceVariant),
             ),
           ),
+          if (onToday != null)
+            TextButton(
+              key: const Key('employee-schedule-today'),
+              onPressed: busy ? null : onToday,
+              child: Text(context.tr('Today')),
+            ),
           IconButton.filledTonal(
             tooltip: context.tr('Previous week'),
             onPressed: busy ? null : () => onMove(-1),

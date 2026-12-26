@@ -8,10 +8,12 @@ List<Widget> employeeScheduleStatus(
   BuildContext context,
   AttendanceCalendarState calendar, {
   required VoidCallback onRetry,
+  bool hasContent = false,
 }) => [
-  if (calendar.loading && calendar.data == null)
+  if (!hasContent && calendar.loading && calendar.data == null)
     const AppContentLoading(label: 'Loading calendar', compact: true),
-  if (calendar.data != null) RefreshProgressBar(visible: calendar.refreshing),
+  if (hasContent || calendar.data != null)
+    RefreshProgressBar(visible: calendar.loading || calendar.refreshing),
   if (calendar.failure != null) ...[
     Text(
       calendar.failure!.message,

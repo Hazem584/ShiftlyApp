@@ -2,84 +2,66 @@ import 'package:flutter/material.dart';
 import 'package:shiftly/core/localization/app_localizations.dart';
 import 'package:shiftly/core/models/pay_type.dart';
 import 'package:shiftly/features/dashboard/domain/entities/employee_dashboard_summary.dart';
+import 'package:shiftly/features/employee_experience/presentation/employee_payroll_deduction_rows.dart';
+import 'package:shiftly/features/employee_experience/presentation/employee_payroll_row.dart';
 
-List<(String, String)> payrollRows(
+List<EmployeePayrollRow> payrollRows(
   BuildContext context,
-  EmployeeDashboardSummary summary,
+  EmployeeDashboardSummary s,
   double daily, {
   bool hidden = false,
 }) {
-  final c = summary.currency;
+  final c = s.currency;
   String money(double v) => hidden ? '••••••' : '${v.toStringAsFixed(2)} $c';
   String hrs(int m) => '${(m / 60).toStringAsFixed(2)} ${context.tr('h')}';
-  final otHours = summary.overtimeMinutesMonth / 60;
-  final otLabel = !hidden && summary.hourlyRate > 0 && otHours > 0
-      ? '${otHours.toStringAsFixed(1)}h × ${summary.hourlyRate.toStringAsFixed(0)}'
+  final otHours = s.overtimeMinutesMonth / 60;
+  final otLabel = !hidden && s.hourlyRate > 0 && otHours > 0
+      ? '${otHours.toStringAsFixed(1)}h × ${s.hourlyRate.toStringAsFixed(0)}'
       : context.tr('Overtime pay');
-  final (rateLabel, rateVal) = switch (summary.payType) {
+  final (rateLabel, rateVal) = switch (s.payType) {
     PayType.daily => (
       'Daily rate',
       daily > 0 ? money(daily) : context.tr('Not set'),
     ),
     PayType.weekly => (
       'Weekly salary',
-      summary.weeklySalary != null
-          ? money(summary.weeklySalary!)
-          : context.tr('Not set'),
+      s.weeklySalary != null ? money(s.weeklySalary!) : context.tr('Not set'),
     ),
     PayType.monthly => (
       'Monthly salary',
-      summary.monthlySalary != null
-          ? money(summary.monthlySalary!)
-          : context.tr('Not set'),
+      s.monthlySalary != null ? money(s.monthlySalary!) : context.tr('Not set'),
     ),
   };
-  final absDed = summary.absenceDeductionMonth > 0
-      ? summary.absenceDeductionMonth
-      : (summary.deductionsMonth -
-                summary.lateDeductionMonth -
-                summary.penaltiesMonth -
-                summary.advancesMonth)
-            .clamp(0.0, double.infinity);
   return [
-    (context.tr('Pay schedule'), context.tr(payTypeLabel(summary.payType))),
-    (context.tr(rateLabel), rateVal),
-    if (summary.payType != PayType.daily)
-      (
+    payrollRow(context.tr('Pay schedule'), context.tr(payTypeLabel(s.payType))),
+    payrollRow(context.tr(rateLabel), rateVal),
+    if (s.payType != PayType.daily)
+      payrollRow(
         context.tr('Daily rate'),
         daily > 0 ? money(daily) : context.tr('Not set'),
       ),
-    (
+    payrollRow(
       context.tr('Overtime hourly rate'),
-      summary.hourlyRate > 0
-          ? money(summary.hourlyRate)
-          : context.tr('Not set'),
+      s.hourlyRate > 0 ? money(s.hourlyRate) : context.tr('Not set'),
     ),
-    if (summary.workedDaysMonth > 0)
-      (context.tr('Attendance days'), '${summary.workedDaysMonth}'),
-    (context.tr('Worked hours'), hrs(summary.workedMinutesMonth)),
-    (context.tr('Overtime hours'), hrs(summary.overtimeMinutesMonth)),
-    (
+    if (s.workedDaysMonth > 0)
+      payrollRow(context.tr('Attendance days'), '${s.workedDaysMonth}'),
+    payrollRow(context.tr('Worked hours'), hrs(s.workedMinutesMonth)),
+    payrollRow(context.tr('Overtime hours'), hrs(s.overtimeMinutesMonth)),
+    payrollRow(
       context.tr('Late minutes'),
-      '${summary.lateMinutesMonth} ${context.tr('min')}',
+      '${s.lateMinutesMonth} ${context.tr('min')}',
+      kind: PayrollBreakdownKind.lateness,
+      key: s.lateDeductionMonth > 0 ? null : const Key('payroll-row-lateness'),
     ),
-    (context.tr('Base pay'), '+ ${money(summary.basePayMonth)}'),
-    (otLabel, '+ ${money(summary.overtimePayMonth)}'),
-    if (summary.bonusesMonth > 0)
-      (context.tr('Bonuses'), '+ ${money(summary.bonusesMonth)}'),
-    if (summary.payType == PayType.monthly || absDed > 0)
-      (context.tr('Absence deduction'), '- ${money(absDed)}'),
-    if (summary.lateDeductionMonth > 0)
-      (
-        context.tr('Lateness deduction'),
-        '- ${money(summary.lateDeductionMonth)}',
-      ),
-    if (summary.penaltiesMonth > 0)
-      (context.tr('Penalties'), '- ${money(summary.penaltiesMonth)}'),
-    if (summary.advancesMonth > 0 || summary.pendingAdvancesCount > 0)
-      (
-        context.tr('Salary advances'),
-        '- ${money(summary.advancesMonth)}${summary.pendingAdvancesCount > 0 ? ' (${summary.pendingAdvancesCount} ${context.tr('Pending')})' : ''}',
-      ),
+    payrollRow(context.tr('Base pay'), '+ ${money(s.basePayMonth)}', pos: true),
+    payrollRow(
+      otLabel,
+      '+ ${money(s.overtimePayMonth)}',
+      kind: PayrollBreakdownKind.overtime,
+      key: const Key('payroll-row-overtime'),
+      pos: true,
+    ),
+    ...payrollDeductionRows(context, s, money),
   ];
 }

@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shiftly/core/localization/app_localizations.dart';
 import 'package:shiftly/core/theme/employee_design.dart';
+import 'package:shiftly/core/widgets/slide_action_button.dart';
 import 'package:shiftly/features/fixed_shifts/presentation/cubit/fixed_shifts_cubit.dart';
 import 'package:shiftly/features/fixed_shifts/presentation/models/attendance_status_summary.dart';
 import 'package:shiftly/features/fixed_shifts/presentation/widgets/saved_schedule_list.dart';
@@ -40,15 +41,14 @@ class EmployeeAttendanceGateActions extends StatelessWidget {
         if (state.recovery == null) ...[
           const SizedBox(height: 18),
           if (ready) ...[
-            FilledButton.icon(
+            SlideActionButton(
               key: const Key('home-check-in'),
-              onPressed: () => employeeCheckIn(context, entry, timezone),
-              style: FilledButton.styleFrom(
-                backgroundColor: EmployeeDesign.mint,
-                foregroundColor: EmployeeDesign.hero,
-              ),
-              icon: const Icon(Icons.login_rounded),
-              label: Text(context.tr('Check in')),
+              label: context.tr('Slide to check in'),
+              icon: Icons.login_rounded,
+              accentColor: EmployeeDesign.mint,
+              allowTap: false,
+              busy: busy,
+              onConfirmed: () => employeeCheckIn(context, entry, timezone),
             ),
             const SizedBox(height: 8),
           ],

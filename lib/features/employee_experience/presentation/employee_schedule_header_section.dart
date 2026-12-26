@@ -1,0 +1,48 @@
+import 'package:flutter/material.dart';
+import 'package:shiftly/features/employee_experience/presentation/employee_schedule_day_strip.dart';
+import 'package:shiftly/features/employee_experience/presentation/employee_schedule_week_header.dart';
+
+class EmployeeScheduleHeaderSection extends StatelessWidget {
+  const EmployeeScheduleHeaderSection({
+    super.key,
+    required this.firstDay,
+    required this.lastDay,
+    required this.month,
+    required this.timezone,
+    required this.busy,
+    required this.activeDays,
+    required this.onMove,
+    this.onToday,
+  });
+
+  final int firstDay, lastDay;
+  final DateTime month;
+  final String timezone;
+  final bool busy;
+  final Set<int> activeDays;
+  final Future<void> Function(int) onMove;
+  final VoidCallback? onToday;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    children: [
+      EmployeeScheduleWeekHeader(
+        firstDay: firstDay,
+        lastDay: lastDay,
+        month: month,
+        timezone: timezone,
+        busy: busy,
+        onMove: onMove,
+        onToday: onToday,
+      ),
+      const SizedBox(height: 12),
+      EmployeeScheduleDayStrip(
+        firstDay: firstDay,
+        lastDay: lastDay,
+        month: month,
+        timezone: timezone,
+        activeDays: activeDays,
+      ),
+    ],
+  );
+}

@@ -8,7 +8,7 @@ class EmployeeDetailsLoading extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => AppShimmer(
-    child: Padding(
+    child: SingleChildScrollView(
       padding: const EdgeInsets.all(18),
       child: Column(
         children: [

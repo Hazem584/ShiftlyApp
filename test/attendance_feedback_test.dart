@@ -107,6 +107,16 @@ void main() {
         );
         await tester.tap(find.byKey(const Key('home-check-in')));
         await tester.pumpAndSettle();
+        expect(
+          find.byKey(const Key('confirm-flexible-clock-in')),
+          findsNothing,
+        );
+        expect(cubit.submissions, 0);
+        await tester.drag(
+          find.byKey(const Key('home-check-in')),
+          const Offset(650, 0),
+        );
+        await tester.pumpAndSettle();
         expect(cubit.submissions, 0);
         if (stale) cubit.emitState(state.copyWith(recoveryBlocked: true));
         await tester.tap(find.byKey(const Key('confirm-flexible-clock-in')));

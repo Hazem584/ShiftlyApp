@@ -5,8 +5,15 @@ import 'package:shiftly/core/models/employee.dart';
 import 'package:shiftly/features/employees/presentation/widgets/employee_status_badge.dart';
 
 class EmployeesDataTable extends StatelessWidget {
-  const EmployeesDataTable({required this.employees, super.key});
+  const EmployeesDataTable({
+    required this.employees,
+    this.selectedEmployeeId,
+    this.onSelect,
+    super.key,
+  });
   final List<Employee> employees;
+  final String? selectedEmployeeId;
+  final ValueChanged<Employee>? onSelect;
 
   @override
   Widget build(BuildContext context) {
@@ -31,8 +38,10 @@ class EmployeesDataTable extends StatelessWidget {
               rows: [
                 for (final emp in employees)
                   DataRow(
-                    onSelectChanged: (_) =>
-                        context.push('/employees/${emp.id}'),
+                    selected: emp.id == selectedEmployeeId,
+                    onSelectChanged: (_) => onSelect != null
+                        ? onSelect!(emp)
+                        : context.push('/employees/${emp.id}'),
                     cells: [
                       DataCell(
                         Row(

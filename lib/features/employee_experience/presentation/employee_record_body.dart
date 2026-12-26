@@ -6,6 +6,7 @@ import 'package:shiftly/features/attendance/domain/entities/shift_models.dart';
 import 'package:shiftly/features/attendance/domain/repositories/attendance_repository.dart';
 import 'package:shiftly/features/attendance/presentation/widgets/attendance_day_breakdown.dart';
 
+import 'employee_record_timeline.dart';
 import 'employee_tile.dart';
 
 class EmployeeRecordBody extends StatelessWidget {
@@ -58,6 +59,8 @@ class EmployeeRecordBody extends StatelessWidget {
           '${context.tr('Scheduled')} ${WorkspaceTime.time(record.scheduledStartAt, zone)} – ${WorkspaceTime.time(record.scheduledEndAt, zone)}',
         ),
         const SizedBox(height: 24),
+        EmployeeRecordTimeline(record: record, zone: zone),
+        const SizedBox(height: 12),
         EmployeeTile(
           title:
               '${WorkspaceTime.time(record.clockInAt, zone)} → ${WorkspaceTime.time(record.clockOutAt, zone)}',

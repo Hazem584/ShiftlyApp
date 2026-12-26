@@ -78,6 +78,7 @@ class ActiveAttendanceCard extends StatelessWidget {
                 label: context.tr('Clock out'),
                 icon: Icons.logout_rounded,
                 busy: busy,
+                allowTap: false,
                 accentColor: isOt ? const Color(0xFFF59E0B) : colors.primary,
                 onConfirmed: onClockOut,
               ),

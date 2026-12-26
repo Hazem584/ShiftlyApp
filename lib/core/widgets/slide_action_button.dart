@@ -10,6 +10,7 @@ class SlideActionButton extends StatefulWidget {
     this.onConfirmed,
     this.busy = false,
     this.accentColor,
+    this.allowTap = true,
   });
 
   final String label;
@@ -17,6 +18,7 @@ class SlideActionButton extends StatefulWidget {
   final VoidCallback? onConfirmed;
   final bool busy;
   final Color? accentColor;
+  final bool allowTap;
 
   @override
   State<SlideActionButton> createState() => SlideActionButtonState();

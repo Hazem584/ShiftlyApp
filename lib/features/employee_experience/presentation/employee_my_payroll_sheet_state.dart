@@ -1,11 +1,16 @@
 import 'package:flutter/material.dart';
-import 'package:shiftly/core/localization/app_localizations.dart';
-import 'package:shiftly/core/models/pay_type.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:shiftly/core/session/session_coordinator.dart';
 import 'package:shiftly/core/utils/app_haptics.dart';
+import 'package:shiftly/features/employee_experience/presentation/employee_my_payroll_header.dart';
 import 'package:shiftly/features/employee_experience/presentation/employee_my_payroll_hero.dart';
 import 'package:shiftly/features/employee_experience/presentation/employee_my_payroll_sheet.dart';
 import 'package:shiftly/features/employee_experience/presentation/employee_payroll_actions.dart';
+import 'package:shiftly/features/employee_experience/presentation/employee_payroll_breakdown_sheet.dart';
+import 'package:shiftly/features/employee_experience/presentation/employee_payroll_row.dart';
+import 'package:shiftly/features/employee_experience/presentation/employee_payroll_row_tile.dart';
 import 'package:shiftly/features/employee_experience/presentation/employee_payroll_rows.dart';
+import 'package:shiftly/features/payroll/presentation/employee_payroll_history_sheet.dart';
 
 class EmployeeMyPayrollSheetState extends State<EmployeeMyPayrollSheet> {
   bool _hidden = false;
@@ -13,86 +18,75 @@ class EmployeeMyPayrollSheetState extends State<EmployeeMyPayrollSheet> {
   @override
   Widget build(BuildContext context) {
     final s = widget.summary;
-    final theme = Theme.of(context);
-    final colors = theme.colorScheme;
     final daily = s.effectiveDailyRate;
+    final wsId = context
+        .read<SessionCoordinator?>()
+        ?.state
+        .activeMembership
+        ?.workspace
+        .id;
+    final monthDate =
+        DateTime.tryParse(widget.dashboard?.date ?? '') ?? DateTime.now();
     String money(double v) =>
         _hidden ? '••••••' : '${v.toStringAsFixed(2)} ${s.currency}';
-    final accent = switch (s.payType) {
-      PayType.daily => const Color(0xFFF59E0B),
-      PayType.weekly => const Color(0xFF818CF8),
-      PayType.monthly => colors.primary,
-    };
     final rows = payrollRows(context, s, daily, hidden: _hidden);
     return SafeArea(
       child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
+        padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    context.tr('My salary & earnings'),
-                    style: theme.textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 3,
-                  ),
-                  decoration: BoxDecoration(
-                    color: accent.withValues(alpha: 0.14),
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: Text(
-                    context.tr(payTypeLabel(s.payType)),
-                    style: theme.textTheme.labelSmall?.copyWith(
-                      color: accent,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ),
-                IconButton(
-                  key: const Key('toggle-salary-visibility'),
-                  tooltip: context.tr(_hidden ? 'Show' : 'Hide'),
-                  icon: Icon(
-                    _hidden
-                        ? Icons.visibility_outlined
-                        : Icons.visibility_off_outlined,
-                  ),
-                  onPressed: () {
-                    hapticSelection();
-                    setState(() => _hidden = !_hidden);
-                  },
-                ),
-              ],
+            EmployeeMyPayrollHeader(
+              payType: s.payType,
+              hidden: _hidden,
+              onToggleHidden: () {
+                hapticSelection();
+                setState(() => _hidden = !_hidden);
+              },
             ),
             const SizedBox(height: 12),
             EmployeeMyPayrollHero(summary: s, money: money),
-            const SizedBox(height: 14),
+            const SizedBox(height: 12),
             for (final r in rows)
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 4),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Flexible(child: Text(r.$1)),
-                    const SizedBox(width: 8),
-                    Flexible(child: Text(r.$2, textAlign: TextAlign.end)),
-                  ],
-                ),
+              EmployeePayrollRowTile(
+                row: r,
+                onTap: r.breakdown == null
+                    ? null
+                    : () => _open(r.breakdown!, wsId, monthDate, daily),
               ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 14),
             payrollActions(context, s, widget.dashboard, daily),
           ],
         ),
       ),
+    );
+  }
+
+  void _open(
+    PayrollBreakdownKind kind,
+    String? wsId,
+    DateTime monthDate,
+    double daily,
+  ) {
+    hapticSelection();
+    if (kind == PayrollBreakdownKind.entries && wsId != null) {
+      showModalBottomSheet<void>(
+        context: context,
+        isScrollControlled: true,
+        showDragHandle: true,
+        builder: (_) => EmployeePayrollHistorySheet(workspaceId: wsId),
+      );
+      return;
+    }
+    showEmployeePayrollBreakdownSheet(
+      context,
+      kind: kind,
+      summary: widget.summary,
+      workspaceId: wsId,
+      monthDate: monthDate,
+      dailyRate: daily,
+      hidden: _hidden,
     );
   }
 }

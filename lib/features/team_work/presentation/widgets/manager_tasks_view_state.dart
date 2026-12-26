@@ -6,6 +6,8 @@ import 'package:shiftly/features/team_work/domain/team_work_models.dart';
 import 'package:shiftly/features/team_work/presentation/cubit/work_feed_cubit.dart';
 import 'package:shiftly/features/team_work/presentation/widgets/manager_task_card.dart';
 import 'package:shiftly/features/team_work/presentation/widgets/manager_task_meta.dart';
+import 'package:shiftly/features/team_work/presentation/widgets/manager_tasks_bulk_approve.dart';
+import 'package:shiftly/features/team_work/presentation/widgets/manager_tasks_bulk_bar.dart';
 import 'package:shiftly/features/team_work/presentation/widgets/manager_tasks_filter_bar.dart';
 import 'package:shiftly/features/team_work/presentation/widgets/manager_tasks_review.dart';
 import 'package:shiftly/features/team_work/presentation/widgets/manager_tasks_view.dart';
@@ -13,6 +15,7 @@ import 'package:shiftly/features/team_work/presentation/widgets/work_feed_view.d
 
 class ManagerTasksViewState extends State<ManagerTasksView> {
   String _filter = 'ALL';
+  bool _bulkBusy = false;
 
   bool _isCorr(WorkTask t) => t.kind == 'CORRECTION' || t.kind == 'ATTENDANCE';
   bool _isLate(WorkTask t) => t.kind == 'LATE' || t.kind == 'ABSENT';
@@ -33,22 +36,38 @@ class ManagerTasksViewState extends State<ManagerTasksView> {
       bloc: widget.cubit,
       builder: (context, state) {
         final items = state.items;
+        final approvable = items.where((t) => t.kind == 'LEAVE').toList();
         final urgent = items.where((t) => t.kind == 'OPEN').length;
-        final leave = items.where((t) => t.kind == 'LEAVE').length;
         final corr = items.where(_isCorr).length;
         final late = items.where(_isLate).length;
         return Column(
-          spacing: 16,
+          spacing: 14,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            ManagerActionLinks(leaveCount: leave, correctionCount: corr),
+            ManagerActionLinks(
+              leaveCount: approvable.length,
+              correctionCount: corr,
+            ),
+            if (approvable.length >= 2)
+              ManagerTasksBulkBar(
+                count: approvable.length,
+                busy: _bulkBusy,
+                onApproveAll: () => approveAllManagerTasks(
+                  context,
+                  cubit: widget.cubit,
+                  workspaceId: widget.workspaceId,
+                  tasks: approvable,
+                  setBusy: (b) => setState(() => _bulkBusy = b),
+                  onReviewed: widget.onReviewed,
+                ),
+              ),
             Padding(
-              padding: const EdgeInsets.only(bottom: 12),
+              padding: const EdgeInsets.only(bottom: 8),
               child: ManagerTasksFilterBar(
                 totalCount: items.length,
                 urgentCount: urgent,
                 correctionCount: corr,
-                leaveCount: leave,
+                leaveCount: approvable.length,
                 lateCount: late,
                 selected: _filter,
                 onSelected: (v) => setState(() => _filter = v),
@@ -63,7 +82,7 @@ class ManagerTasksViewState extends State<ManagerTasksView> {
       task: task,
       workspaceId: widget.workspaceId,
       timezone: widget.timezone,
-      busy: busy,
+      busy: busy || _bulkBusy,
       onDecision: (approve) => reviewManagerTask(
         context,
         cubit: widget.cubit,

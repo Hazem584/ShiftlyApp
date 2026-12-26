@@ -6,8 +6,8 @@ import 'package:shiftly/features/fixed_shifts/presentation/cubit/fixed_shifts_cu
 import '../domain/select_employee_schedule_week.dart';
 import 'employee_attendance_gate.dart';
 import 'employee_ordered_schedule_tiles.dart';
+import 'employee_schedule_header_section.dart';
 import 'employee_schedule_status.dart';
-import 'employee_schedule_week_header.dart';
 
 class EmployeeScheduleContent extends StatelessWidget {
   const EmployeeScheduleContent({
@@ -17,6 +17,7 @@ class EmployeeScheduleContent extends StatelessWidget {
     required this.week,
     required this.onMove,
     required this.onRetry,
+    this.onToday,
     super.key,
   });
 
@@ -26,6 +27,7 @@ class EmployeeScheduleContent extends StatelessWidget {
   final int week;
   final Future<void> Function(int) onMove;
   final VoidCallback onRetry;
+  final VoidCallback? onToday;
 
   @override
   Widget build(BuildContext context) {
@@ -50,23 +52,35 @@ class EmployeeScheduleContent extends StatelessWidget {
       physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.all(24),
       children: [
-        EmployeeScheduleWeekHeader(
+        EmployeeScheduleHeaderSection(
           firstDay: firstDay,
           lastDay: lastDay,
           month: month,
           timezone: timezone,
           busy: calendar.loading || calendar.refreshing,
+          activeDays: {
+            for (final e in entries)
+              ?int.tryParse(e.operationalDate.split('-').last),
+            for (final s in visibleShifts) s.startsAt.day,
+          },
           onMove: onMove,
+          onToday: onToday,
         ),
-        const SizedBox(height: 20),
-        if (state.recovery != null ||
-            state.recoveryBlocked ||
-            state.legacyReviewRequired ||
-            (entries.isEmpty && allEntries.isEmpty)) ...[
+        const SizedBox(height: 16),
+        if (!state.loading &&
+            !state.refreshing &&
+            (state.recovery != null ||
+                state.recoveryBlocked ||
+                state.legacyReviewRequired)) ...[
           EmployeeAttendanceGate(state: state, timezone: timezone),
           const SizedBox(height: 16),
         ],
-        ...employeeScheduleStatus(context, calendar, onRetry: onRetry),
+        ...employeeScheduleStatus(
+          context,
+          calendar,
+          onRetry: onRetry,
+          hasContent: entries.isNotEmpty || visibleShifts.isNotEmpty,
+        ),
         ...buildOrderedEmployeeScheduleTiles(
           context: context,
           entries: entries,
