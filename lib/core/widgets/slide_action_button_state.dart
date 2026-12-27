@@ -1,80 +1,94 @@
 import 'package:flutter/material.dart';
 import 'package:shiftly/core/utils/app_haptics.dart';
 import 'package:shiftly/core/widgets/slide_action_button.dart';
-import 'package:shiftly/core/widgets/slide_action_thumb.dart';
 import 'package:shiftly/core/widgets/slide_action_track.dart';
 
-class SlideActionButtonState extends State<SlideActionButton> {
-  double _progress = 0;
+class SlideActionButtonState extends State<SlideActionButton>
+    with SingleTickerProviderStateMixin {
+  bool get _ready => _progress.value >= 0.7;
+  late final _progress = AnimationController(vsync: this);
+
+  bool _cancelled = false;
+  bool get _enabled => !widget.busy && widget.onConfirmed != null;
+
+  @override
+  void didUpdateWidget(SlideActionButton oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.busy && !oldWidget.busy) {
+      _finish();
+    } else if (!widget.busy && (oldWidget.busy || !_enabled)) {
+      _reset();
+    }
+  }
+
+  @override
+  void dispose() {
+    _progress.dispose();
+    super.dispose();
+  }
+
+  void _reset() {
+    _progress.animateBack(
+      0,
+      duration: const Duration(milliseconds: 280),
+      curve: Curves.easeOutCubic,
+    );
+  }
+
+  TickerFuture _finish() => _progress.animateTo(
+    1,
+    duration: const Duration(milliseconds: 160),
+    curve: Curves.easeOutCubic,
+  );
 
   void _confirm() {
-    if (widget.busy || widget.onConfirmed == null) return;
+    if (!_enabled) return;
     hapticMedium();
-    setState(() => _progress = 0);
-    widget.onConfirmed!.call();
+    _finish().then((_) {
+      if (mounted && !widget.busy) _reset();
+    });
+    widget.onConfirmed!();
   }
 
   @override
   Widget build(BuildContext context) {
-    final accent = widget.accentColor ?? Theme.of(context).colorScheme.primary;
-    final enabled = !widget.busy && widget.onConfirmed != null;
-    final rtl = Directionality.of(context) == TextDirection.rtl;
-    const h = 54.0, t = 46.0, p = 4.0;
+    final direction = Directionality.of(context) == TextDirection.rtl ? -1 : 1;
     return LayoutBuilder(
       builder: (context, constraints) {
-        final maxDrag = (constraints.maxWidth - t - p * 2).clamp(1.0, 2000.0);
-        final offset = _progress * maxDrag;
+        final travel = constraints.maxWidth - SlideActionTrack.height;
+        final active = _enabled && travel > 0;
         return Semantics(
           button: true,
-          enabled: enabled,
+          enabled: active,
           label: widget.label,
-          child: GestureDetector(
-            onTap: enabled && widget.allowTap ? _confirm : null,
-            onHorizontalDragStart: enabled ? (_) => hapticLight() : null,
-            onHorizontalDragUpdate: enabled
-                ? (d) {
-                    final delta = (rtl ? -d.delta.dx : d.delta.dx) / maxDrag;
-                    setState(
-                      () => _progress = (_progress + delta).clamp(0.0, 1.0),
-                    );
-                  }
-                : null,
-            onHorizontalDragEnd: enabled
-                ? (_) => _progress >= 0.7
-                      ? _confirm()
-                      : setState(() => _progress = 0)
-                : null,
-            child: Container(
-              height: h,
-              decoration: BoxDecoration(
-                color: accent.withValues(alpha: enabled ? 0.14 : 0.08),
-                borderRadius: BorderRadius.circular(28),
-                border: Border.all(
-                  color: accent.withValues(alpha: enabled ? 0.45 : 0.2),
+          excludeSemantics: true,
+          onTap: active ? _confirm : null,
+          child: Listener(
+            onPointerCancel: (_) => _cancelled = true,
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: active && widget.allowTap ? _confirm : null,
+              onHorizontalDragStart: active
+                  ? (_) {
+                      _cancelled = false;
+                      _progress.reset();
+                      hapticLight();
+                    }
+                  : null,
+              onHorizontalDragUpdate: active
+                  ? (d) => _progress.value += direction * d.delta.dx / travel
+                  : null,
+              onHorizontalDragEnd: active
+                  ? (_) => !_cancelled && _ready ? _confirm() : _reset()
+                  : null,
+              onHorizontalDragCancel: active ? _reset : null,
+              child: AnimatedBuilder(
+                animation: _progress,
+                builder: (context, _) => SlideActionTrack(
+                  action: widget,
+                  progress: _progress.value,
+                  ready: _ready,
                 ),
-              ),
-              child: Stack(
-                alignment: Alignment.center,
-                children: [
-                  SlideActionTrack(
-                    label: widget.label,
-                    accent: accent,
-                    enabled: enabled,
-                    rtl: rtl,
-                    progress: _progress,
-                    fillWidth: t + p * 2 + offset,
-                  ),
-                  PositionedDirectional(
-                    start: p + offset,
-                    child: SlideActionThumb(
-                      size: t,
-                      enabled: enabled,
-                      busy: widget.busy,
-                      accent: accent,
-                      icon: widget.icon,
-                    ),
-                  ),
-                ],
               ),
             ),
           ),

@@ -1,61 +1,80 @@
 import 'package:flutter/material.dart';
+import 'package:shiftly/core/widgets/slide_action_button.dart';
+import 'package:shiftly/core/widgets/slide_action_hint.dart';
+import 'package:shiftly/core/widgets/slide_action_thumb.dart';
 
 class SlideActionTrack extends StatelessWidget {
   const SlideActionTrack({
-    super.key,
-    required this.label,
-    required this.accent,
-    required this.enabled,
-    required this.rtl,
+    required this.action,
     required this.progress,
-    required this.fillWidth,
+    required this.ready,
+    super.key,
   });
 
-  final String label;
-  final Color accent;
-  final bool enabled, rtl;
-  final double progress, fillWidth;
+  static const height = 58.0;
+  final SlideActionButton action;
+  final double progress;
+  final bool ready;
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    return Stack(
-      alignment: Alignment.center,
-      children: [
-        PositionedDirectional(
-          start: 0,
-          top: 0,
-          bottom: 0,
-          width: fillWidth,
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              color: accent.withValues(alpha: 0.22),
-              borderRadius: BorderRadius.circular(28),
-            ),
-          ),
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final enabled = action.busy || action.onConfirmed != null;
+    final accent = enabled
+        ? action.accentColor ?? colors.primary
+        : colors.outline;
+
+    final bright = accent.computeLuminance() > 0.45;
+    final base = bright ? const Color(0xFF141B36) : Colors.white;
+    return Container(
+      height: height,
+      decoration: ShapeDecoration(
+        color: Color.alphaBlend(accent.withValues(alpha: 0.09), base),
+        shape: StadiumBorder(
+          side: BorderSide(color: accent.withValues(alpha: 0.35)),
         ),
-        Text(
-          label,
-          style: Theme.of(context).textTheme.titleSmall?.copyWith(
-            color: enabled ? accent : colors.onSurfaceVariant,
-            fontWeight: FontWeight.w700,
-          ),
-        ),
-        if (enabled)
-          PositionedDirectional(
-            end: 14,
-            child: Opacity(
-              opacity: (1 - progress).clamp(0.0, 1.0),
-              child: Icon(
-                rtl
-                    ? Icons.keyboard_double_arrow_left_rounded
-                    : Icons.keyboard_double_arrow_right_rounded,
-                size: 20,
-                color: accent.withValues(alpha: 0.7),
+      ),
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          FractionallySizedBox(
+            alignment: AlignmentDirectional.centerStart,
+            widthFactor: progress,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: AlignmentDirectional.centerStart,
+                  end: AlignmentDirectional.centerEnd,
+                  colors: [
+                    accent.withValues(alpha: 0.08),
+                    accent.withValues(alpha: 0.42),
+                  ],
+                ),
+                borderRadius: BorderRadius.circular(height / 2),
               ),
             ),
           ),
-      ],
+          if (!action.busy)
+            SlideActionHint(
+              label: action.label,
+              accent: accent,
+              progress: progress,
+            ),
+          Padding(
+            padding: const EdgeInsets.all(4),
+            child: Align(
+              alignment: AlignmentDirectional(2 * progress - 1, 0),
+              child: SlideActionThumb(
+                size: height - 10,
+                busy: action.busy,
+                accent: accent,
+                icon: ready ? Icons.check_rounded : action.icon,
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
