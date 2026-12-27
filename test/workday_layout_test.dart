@@ -97,7 +97,7 @@ void main() {
     },
   );
   testWidgets(
-    'checkout cancellation preserves attendance and confirmation delegates to the attendance cubit',
+    'active attendance requires a swipe and confirmation to check out',
     (tester) async {
       final cubit = HomeAttendance(active());
       final breaks = ShiftBreakController(now: () => now)
@@ -105,16 +105,26 @@ void main() {
         ..restore('shift-1');
       await breaks.start(arabic: false);
       await mountAttendance(tester, cubit, breaks);
-      await tester.tap(find.byKey(const Key('employee-check-out')));
+      final checkout = find.byKey(const Key('employee-check-out'));
+      final confirm = find.byKey(const Key('confirm-employee-clock-out'));
+      final width = tester.getSize(checkout).width;
+      expect(find.text('Slide to check out'), findsOneWidget);
+      await tester.tap(checkout);
+      await tester.pumpAndSettle();
+      expect(confirm, findsNothing);
+      await tester.drag(checkout, Offset(width * 0.3, 0));
+      await tester.pumpAndSettle();
+      expect(confirm, findsNothing);
+      await tester.drag(checkout, Offset(width, 0));
       await tester.pumpAndSettle();
       expect(cubit.calls, 0);
       await tester.tap(find.text('Cancel'));
       await tester.pumpAndSettle();
       expect(cubit.calls, 0);
       expect(breaks.running, isTrue);
-      await tester.tap(find.byKey(const Key('employee-check-out')));
+      await tester.drag(checkout, Offset(width, 0));
       await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const Key('confirm-employee-clock-out')));
+      await tester.tap(confirm);
       await tester.pumpAndSettle();
       expect(cubit.calls, 1);
       expect(breaks.running, isFalse);

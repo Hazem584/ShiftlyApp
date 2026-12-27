@@ -13,6 +13,7 @@ const employeeTranslations = <String, String>{
   'My record': 'سجل اليوم',
   'Check in': 'تسجيل الحضور',
   'Check out': 'تسجيل الانصراف',
+  'Slide to check out': 'اسحب لتسجيل الانصراف',
   '● On shift': '● في الوردية',
   '● On break': '● في الاستراحة',
   'Checked in at {time} · {status}': 'تم تسجيل الحضور {time} · {status}',
