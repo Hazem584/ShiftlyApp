@@ -46,7 +46,7 @@ class EmployeeMyPayrollSheetState extends State<EmployeeMyPayrollSheet> {
               },
             ),
             const SizedBox(height: 12),
-            EmployeeMyPayrollHero(summary: s, money: money),
+            EmployeeMyPayrollHero(summary: s, money: money, hidden: _hidden),
             const SizedBox(height: 12),
             for (final r in rows)
               EmployeePayrollRowTile(

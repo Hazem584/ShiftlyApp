@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:shiftly/core/localization/app_localizations.dart';
+import 'package:shiftly/core/widgets/motion_helpers.dart';
 import 'package:shiftly/features/employees/presentation/screens/employee_details_screen.dart';
 import 'package:shiftly/features/employees/presentation/widgets/employee_master_detail.dart';
 import 'package:shiftly/features/employees/presentation/widgets/employees_data_table.dart';
@@ -47,9 +48,15 @@ class EmployeeMasterDetailState extends State<EmployeeMasterDetail> {
         const VerticalDivider(width: 1),
         Expanded(
           flex: 4,
-          child: EmployeeDetailsScreen(
-            key: ValueKey(selectedId),
-            employeeId: selectedId,
+          child: HeroMode(
+            enabled: false,
+            child: AnimatedSwitcher(
+              duration: motionDuration(context, 200),
+              child: EmployeeDetailsScreen(
+                key: ValueKey(selectedId),
+                employeeId: selectedId,
+              ),
+            ),
           ),
         ),
       ],

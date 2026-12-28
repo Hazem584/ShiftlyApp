@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:shiftly/core/utils/workspace_time.dart';
+import 'package:shiftly/core/widgets/motion_helpers.dart';
 
 class EmployeeScheduleDayStrip extends StatelessWidget {
   const EmployeeScheduleDayStrip({
@@ -38,7 +39,9 @@ class EmployeeScheduleDayStrip extends StatelessWidget {
                     today.month == month.month &&
                     today.day == day;
                 final active = activeDays.contains(day);
-                return Container(
+                return AnimatedContainer(
+                  duration: motionDuration(context, 220),
+                  curve: Curves.easeOutCubic,
                   padding: const EdgeInsets.symmetric(vertical: 8),
                   decoration: BoxDecoration(
                     color: isToday

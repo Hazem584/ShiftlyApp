@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:shiftly/core/localization/app_localizations.dart';
 import 'package:shiftly/core/utils/app_haptics.dart';
+import 'package:shiftly/features/team_work/presentation/widgets/manager_tasks_pending_badge.dart';
 
 class ManagerTasksFilterBar extends StatelessWidget {
   const ManagerTasksFilterBar({
@@ -20,14 +21,6 @@ class ManagerTasksFilterBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colors = theme.colorScheme;
-    final badgeColor = totalCount > 0
-        ? colors.primary
-        : const Color(0xFF34D399);
-    final badgeText = totalCount > 0
-        ? context.tr('{count} pending', {'count': '$totalCount'})
-        : context.tr('All caught up');
     final chips = <(String, String)>[
       ('ALL', '${context.tr('All')} ($totalCount)'),
       if (urgentCount > 0 || selected == 'URGENT')
@@ -50,24 +43,10 @@ class ManagerTasksFilterBar extends StatelessWidget {
           children: [
             Text(
               context.tr('Attendance follow-up'),
-              style: theme.textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w700,
-              ),
+              style: Theme.of(context).textTheme.titleMedium
+                  ?.copyWith(fontWeight: FontWeight.w700),
             ),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-              decoration: BoxDecoration(
-                color: badgeColor.withValues(alpha: 0.14),
-                borderRadius: BorderRadius.circular(20),
-              ),
-              child: Text(
-                badgeText,
-                style: theme.textTheme.labelSmall?.copyWith(
-                  color: badgeColor,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ),
+            ManagerTasksPendingBadge(totalCount: totalCount),
           ],
         ),
         if (totalCount > 0) ...[

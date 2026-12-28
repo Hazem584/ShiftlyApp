@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:shiftly/core/localization/app_localizations.dart';
 import 'package:shiftly/core/theme/employee_design.dart';
+import 'package:shiftly/core/widgets/animated_number_text.dart';
 import 'package:shiftly/features/dashboard/domain/entities/manager_dashboard_summary.dart';
 import 'package:shiftly/features/employees/domain/entities/employee_attendance_filter.dart';
 import 'package:shiftly/features/manager_experience/presentation/manager_attendance_kpi_links.dart';
@@ -24,8 +25,9 @@ Widget managerAttendanceCounts(
             ),
           ),
           const SizedBox(height: 12),
-          Text(
-            '${summary.clockedInNow}',
+          AnimatedNumberText(
+            value: summary.clockedInNow.toDouble(),
+            format: (v) => '${v.round()}',
             style: const TextStyle(
               color: Colors.white,
               fontSize: 40,

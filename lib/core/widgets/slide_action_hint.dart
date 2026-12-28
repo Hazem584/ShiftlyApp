@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:shiftly/core/widgets/slide_action_chevrons.dart';
 
 class SlideActionHint extends StatelessWidget {
   const SlideActionHint({
@@ -35,11 +36,10 @@ class SlideActionHint extends StatelessWidget {
                 ),
               ),
             ),
-            Icon(
-              rtl
-                  ? Icons.keyboard_double_arrow_left_rounded
-                  : Icons.keyboard_double_arrow_right_rounded,
-              color: accent,
+            SlideActionChevrons(
+              accent: accent,
+              rtl: rtl,
+              idle: progress < 0.05,
             ),
           ],
         ),

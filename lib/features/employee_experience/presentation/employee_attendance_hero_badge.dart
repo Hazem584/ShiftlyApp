@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:shiftly/core/localization/app_localizations.dart';
+import 'package:shiftly/core/widgets/live_pulse_dot.dart';
+import 'package:shiftly/core/widgets/motion_helpers.dart';
 
 class EmployeeAttendanceHeroBadge extends StatelessWidget {
   const EmployeeAttendanceHeroBadge({
@@ -29,7 +31,9 @@ class EmployeeAttendanceHeroBadge extends StatelessWidget {
         ? '● On shift'
         : 'Shift complete';
     final label = context.tr(raw).replaceAll('●', '').trim();
-    return Container(
+    return AnimatedContainer(
+      duration: motionDuration(context, 240),
+      curve: Curves.easeOutCubic,
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(
         color: bg,
@@ -38,11 +42,12 @@ class EmployeeAttendanceHeroBadge extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(
-            isOt ? Icons.local_fire_department_rounded : Icons.circle,
-            size: isOt ? 13 : 7,
-            color: fg,
-          ),
+          if (isOt)
+            Icon(Icons.local_fire_department_rounded, size: 13, color: fg)
+          else if (isOpen)
+            LivePulseDot(color: fg, size: 7, active: isOpen)
+          else
+            Icon(Icons.circle, size: 7, color: fg),
           const SizedBox(width: 6),
           Text(
             label,

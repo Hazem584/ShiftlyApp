@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:shiftly/core/localization/app_localizations.dart';
 import 'package:shiftly/core/theme/employee_design.dart';
+import 'package:shiftly/core/widgets/motion_helpers.dart';
 import 'package:shiftly/features/employee_experience/presentation/employee_formatters.dart';
 
 class ShiftProgressBar extends StatelessWidget {
@@ -32,8 +33,7 @@ class ShiftProgressBar extends StatelessWidget {
       return const SizedBox.shrink();
     }
     final total = end.difference(start).inSeconds.clamp(1, 999999);
-    final elapsed = now.difference(start).inSeconds;
-    final progress = (elapsed / total).clamp(0.0, 1.0);
+    final progress = (now.difference(start).inSeconds / total).clamp(0.0, 1.0);
     final isOvertime = isOpen && now.isAfter(end);
     final accent = isOvertime
         ? const Color(0xFFF59E0B)
@@ -63,11 +63,16 @@ class ShiftProgressBar extends StatelessWidget {
       children: [
         ClipRRect(
           borderRadius: BorderRadius.circular(6),
-          child: LinearProgressIndicator(
-            minHeight: 6,
-            value: progress,
-            backgroundColor: track,
-            valueColor: AlwaysStoppedAnimation(accent),
+          child: TweenAnimationBuilder<double>(
+            tween: Tween<double>(end: progress),
+            duration: motionDuration(context, 380),
+            curve: Curves.easeOutCubic,
+            builder: (_, val, _) => LinearProgressIndicator(
+              minHeight: 6,
+              value: val,
+              backgroundColor: track,
+              valueColor: AlwaysStoppedAnimation(accent),
+            ),
           ),
         ),
         const SizedBox(height: 6),

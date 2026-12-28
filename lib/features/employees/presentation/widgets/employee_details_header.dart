@@ -27,12 +27,15 @@ class EmployeeDetailsHeader extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          CircleAvatar(
-            radius: 30,
-            backgroundColor: palette.field,
-            foregroundColor: palette.ink,
-            foregroundImage: hasAvatar ? NetworkImage(avatar) : null,
-            child: Text(employee.initials, style: theme.textTheme.titleLarge),
+          Hero(
+            tag: 'employee-avatar-${employee.id}',
+            child: CircleAvatar(
+              radius: 30,
+              backgroundColor: palette.field,
+              foregroundColor: palette.ink,
+              foregroundImage: hasAvatar ? NetworkImage(avatar) : null,
+              child: Text(employee.initials, style: theme.textTheme.titleLarge),
+            ),
           ),
           const SizedBox(width: 14),
           Expanded(
