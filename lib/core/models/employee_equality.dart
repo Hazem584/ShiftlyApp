@@ -1,0 +1,28 @@
+import 'employee.dart';
+
+List<Object?> employeeValues(Employee e) => [
+  e.id,
+  e.fullName,
+  e.phone,
+  e.email,
+  e.jobTitle,
+  e.location,
+  e.shift,
+  e.startDate,
+  e.employmentStatus,
+  e.attendanceStatus,
+  e.profileId,
+  e.avatarUrl,
+  e.role,
+  e.payType,
+  e.monthlySalary,
+  e.configuredDailyRate,
+  e.weeklySalary,
+  e.weeklyWorkDays,
+  e.standardShiftHours,
+  e.hourlyRate,
+  e.payrollWorkDays,
+  e.createdAt,
+  e.updatedAt,
+  e.today,
+];

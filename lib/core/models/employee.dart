@@ -6,6 +6,8 @@ import 'package:shiftly/core/models/pay_type.dart';
 import 'package:shiftly/core/models/shift.dart';
 import 'package:shiftly/core/models/work_location.dart';
 
+import 'employee_equality.dart';
+
 export 'package:shiftly/core/models/attendance_status.dart';
 export 'package:shiftly/core/models/employee_role.dart';
 export 'package:shiftly/core/models/employment_status.dart';
@@ -25,6 +27,7 @@ class Employee extends Equatable {
     this.attendanceStatus = AttendanceStatus.notStarted,
     this.profileId = '',
     this.avatarUrl,
+    this.today,
     this.role = EmployeeRole.employee,
     this.payType = PayType.monthly,
     this.monthlySalary,
@@ -38,6 +41,7 @@ class Employee extends Equatable {
     this.updatedAt,
   });
 
+  final ({DateTime? start, DateTime? end, bool paused, String status})? today;
   final String id;
   final String? fullName, phone, email, jobTitle, avatarUrl;
   final WorkLocation? location;
@@ -76,33 +80,13 @@ class Employee extends Equatable {
 
   String get initials {
     final parts = displayName.trim().split(RegExp(r'\s+'));
-    return parts.take(2).map((part) => part[0].toUpperCase()).join();
+    return parts
+        .where((s) => s.isNotEmpty)
+        .take(2)
+        .map((part) => part[0].toUpperCase())
+        .join();
   }
 
   @override
-  List<Object?> get props => [
-    id,
-    fullName,
-    phone,
-    email,
-    jobTitle,
-    location,
-    shift,
-    startDate,
-    employmentStatus,
-    attendanceStatus,
-    profileId,
-    avatarUrl,
-    role,
-    payType,
-    monthlySalary,
-    configuredDailyRate,
-    weeklySalary,
-    weeklyWorkDays,
-    standardShiftHours,
-    hourlyRate,
-    payrollWorkDays,
-    createdAt,
-    updatedAt,
-  ];
+  List<Object?> get props => employeeValues(this);
 }

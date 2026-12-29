@@ -1,6 +1,7 @@
 import 'package:shiftly/features/employees/domain/repositories/employee_repository.dart';
 import 'package:shiftly/features/employees/presentation/cubit/employees_cubit_base.dart';
 import 'package:shiftly/features/employees/presentation/cubit/employees_state.dart';
+import 'package:shiftly/features/invitations/domain/repositories/invitation_repository.dart';
 
 mixin EmployeesLoadMixin on EmployeesCubitBase {
   Future<void> load({
@@ -24,7 +25,13 @@ mixin EmployeesLoadMixin on EmployeesCubitBase {
           (query != current.query ||
               status != current.status ||
               attendanceFilter != current.attendanceFilter);
-      final pendingFuture = loadPending(wsId, refresh: refresh || !filtering);
+      final previous = current is EmployeesLoaded
+          ? current.pendingInvitations
+          : null;
+      final pendingFuture = loadPending(
+        wsId,
+        refresh: !filtering,
+      ).catchError((Object e) => previous ?? <WorkspaceInvitation>[]);
       final page = await repository.listEmployees(
         workspaceId: wsId,
         search: query,
@@ -32,8 +39,7 @@ mixin EmployeesLoadMixin on EmployeesCubitBase {
         attendance: attendanceFilter,
       );
       if (!isCurrent(scope, gen, reqId)) return;
-      final pending = await pendingFuture;
-      if (!isCurrent(scope, gen, reqId)) return;
+
       emit(
         EmployeesLoaded(
           employees: page.data,
@@ -44,9 +50,16 @@ mixin EmployeesLoadMixin on EmployeesCubitBase {
           page: page.page,
           total: page.total,
           totalPages: page.totalPages,
-          pendingInvitations: pending,
+          pendingInvitations: previous ?? const [],
         ),
       );
+      final pending = await pendingFuture;
+      final latest = state;
+      if (isScopeCurrent(scope, gen) &&
+          latest is EmployeesLoaded &&
+          requestId == reqId) {
+        emit(latest.copyWith(pendingInvitations: pending));
+      }
     } catch (error) {
       if (!isCurrent(scope, gen, reqId)) return;
       final failure = toFailure(error, 'Unable to load employees.');

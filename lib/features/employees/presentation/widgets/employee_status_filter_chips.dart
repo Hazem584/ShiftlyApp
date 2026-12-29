@@ -23,39 +23,51 @@ class EmployeeStatusFilterChips extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) => Wrap(
-    key: const Key('employee-status-filter'),
-    spacing: 8,
-    runSpacing: 8,
-    children: [
-      ChoiceChip(
-        label: Text(context.tr('All')),
-        selected: status == null && attendanceFilter == null,
-        onSelected: (_) => _pickAttendance(null),
-      ),
-      ChoiceChip(
-        label: Text(context.tr('On shift')),
-        selected: attendanceFilter == EmployeeAttendanceFilter.onShift,
-        onSelected: (_) => _pickAttendance(EmployeeAttendanceFilter.onShift),
-      ),
-      ChoiceChip(
-        label: Text(context.tr('Late')),
-        selected: attendanceFilter == EmployeeAttendanceFilter.late,
-        onSelected: (_) => _pickAttendance(EmployeeAttendanceFilter.late),
-      ),
-      ChoiceChip(
-        label: Text(context.tr('Absent')),
-        selected: attendanceFilter == EmployeeAttendanceFilter.absent,
-        onSelected: (_) => _pickAttendance(EmployeeAttendanceFilter.absent),
-      ),
-      ChoiceChip(
-        label: Text(context.tr('Inactive')),
-        selected: status == EmployeeStatusFilter.suspended,
-        onSelected: (_) {
-          hapticSelection();
-          onStatusChanged?.call(EmployeeStatusFilter.suspended);
-        },
-      ),
-    ],
+  Widget build(BuildContext context) => SingleChildScrollView(
+    scrollDirection: Axis.horizontal,
+    child: Wrap(
+      key: const Key('employee-status-filter'),
+      spacing: 8,
+      runSpacing: 8,
+      children: [
+        ChoiceChip(
+          label: Text(context.tr('All')),
+          selected: status == null && attendanceFilter == null,
+          onSelected: (_) => onStatusChanged?.call(null),
+        ),
+        ChoiceChip(
+          label: Text(context.tr('On shift')),
+          selected: attendanceFilter == EmployeeAttendanceFilter.onShift,
+          onSelected: (v) =>
+              _pickAttendance(v ? EmployeeAttendanceFilter.onShift : null),
+        ),
+        ChoiceChip(
+          label: Text(context.tr('Active')),
+          selected: status == EmployeeStatusFilter.active,
+          onSelected: (v) =>
+              onStatusChanged?.call(v ? EmployeeStatusFilter.active : null),
+        ),
+        ChoiceChip(
+          label: Text(context.tr('Late')),
+          selected: attendanceFilter == EmployeeAttendanceFilter.late,
+          onSelected: (v) =>
+              _pickAttendance(v ? EmployeeAttendanceFilter.late : null),
+        ),
+        ChoiceChip(
+          label: Text(context.tr('Absent')),
+          selected: attendanceFilter == EmployeeAttendanceFilter.absent,
+          onSelected: (v) =>
+              _pickAttendance(v ? EmployeeAttendanceFilter.absent : null),
+        ),
+        ChoiceChip(
+          label: Text(context.tr('Inactive')),
+          selected: status == EmployeeStatusFilter.suspended,
+          onSelected: (_) {
+            hapticSelection();
+            onStatusChanged?.call(EmployeeStatusFilter.suspended);
+          },
+        ),
+      ],
+    ),
   );
 }

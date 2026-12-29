@@ -9,17 +9,14 @@ import 'package:shiftly/features/employees/presentation/dialogs/bulk_import_empl
 
 class BulkImportEmployeesDialogState extends State<BulkImportEmployeesDialog> {
   List<BulkInviteRow> _rows = const [];
+  List<String> issues = [];
   String? _fileName;
   bool _busy = false;
 
-  Future<void> _pickExcel() async {
-    final picked = await pickBulkImportExcel(context);
-    if (picked == null || !mounted) return;
-    setState(() => (_fileName = picked.name, _rows = picked.rows));
-  }
-
   Future<void> _submit() async {
-    if (_rows.isEmpty || !getIt.isRegistered<BulkInvitationRepository>()) {
+    if (_rows.length > 100 ||
+        _rows.isEmpty ||
+        !getIt.isRegistered<BulkInvitationRepository>()) {
       return;
     }
     setState(() => _busy = true);
@@ -47,27 +44,43 @@ class BulkImportEmployeesDialogState extends State<BulkImportEmployeesDialog> {
   @override
   Widget build(BuildContext context) => AlertDialog(
     title: Text(context.tr('Import employees from Excel')),
-    content: Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Text(
-          context.tr('Upload an .xlsx sheet with Email and Job title columns.'),
-        ),
-        const SizedBox(height: 12),
-        OutlinedButton.icon(
-          onPressed: _busy ? null : _pickExcel,
-          icon: const Icon(Icons.upload_file_rounded),
-          label: Text(_fileName ?? context.tr('Choose Excel file (.xlsx)')),
-        ),
-        if (_fileName != null) ...[
-          const SizedBox(height: 10),
+    content: SingleChildScrollView(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
           Text(
-            '${context.tr('Valid rows found')}: ${_rows.length}',
-            style: const TextStyle(fontWeight: FontWeight.w600),
+            context.tr(
+              'Upload an .xlsx sheet with Email and Job title columns.',
+            ),
           ),
+          OutlinedButton.icon(
+            onPressed: _busy
+                ? null
+                : () async {
+                    final pick = await pickBulkImportExcel(context);
+                    if (mounted && pick != null) {
+                      setState(() {
+                        issues = pick.issues;
+                        _fileName = pick.name;
+                        _rows = pick.rows;
+                      });
+                    }
+                  },
+            icon: const Icon(Icons.upload_file_rounded),
+            label: Text(_fileName ?? context.tr('Choose Excel file (.xlsx)')),
+          ),
+          if (_fileName != null) ...[
+            if (_rows.length > 100) Text(context.tr('Use at most 100 rows')),
+            ...sheetProblems(context, issues),
+            const SizedBox(height: 10),
+            Text(
+              '${context.tr('Valid rows found')}: ${_rows.length}',
+              style: const TextStyle(fontWeight: FontWeight.w600),
+            ),
+          ],
         ],
-      ],
+      ),
     ),
     actions: [
       TextButton(
@@ -75,7 +88,9 @@ class BulkImportEmployeesDialogState extends State<BulkImportEmployeesDialog> {
         child: Text(context.tr('Cancel')),
       ),
       FilledButton(
-        onPressed: _busy || _rows.isEmpty ? null : _submit,
+        onPressed: _busy || _rows.length > 100 || _rows.isEmpty
+            ? null
+            : _submit,
         child: Text(context.tr('Send invitations')),
       ),
     ],

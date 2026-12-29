@@ -61,7 +61,7 @@ class EmployeeList extends StatelessWidget {
           );
         }
         final columns =
-            constraints.maxWidth >= 1000 &&
+            constraints.maxWidth >= 700 &&
                 MediaQuery.textScalerOf(context).scale(14) < 22
             ? 2
             : 1;

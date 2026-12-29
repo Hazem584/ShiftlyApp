@@ -59,7 +59,7 @@ class AddEmployeeFormFields extends StatelessWidget {
               RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
                   .hasMatch(value?.trim() ?? '')
               ? null
-              : 'Enter a valid email address',
+              : context.tr('Enter a valid email address'),
         ),
         const SizedBox(height: 14),
         TextFormField(

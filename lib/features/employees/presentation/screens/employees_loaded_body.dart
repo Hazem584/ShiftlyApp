@@ -43,7 +43,6 @@ class EmployeesLoadedBody extends StatelessWidget {
           ),
         Expanded(
           child: MotionEntry(
-            key: ValueKey((state.query, state.status, state.attendanceFilter)),
             child: state.employees.isEmpty
                 ? EmptyState(
                     icon: !hasFilters

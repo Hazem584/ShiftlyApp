@@ -10,6 +10,7 @@ import 'package:shiftly/features/employees/data/employee_documents_api_repositor
 import 'package:shiftly/features/employees/domain/repositories/bulk_invitation_repository.dart';
 import 'package:shiftly/features/employees/domain/repositories/employee_documents_repository.dart';
 import 'package:shiftly/features/employees/domain/repositories/employee_repository.dart';
+import 'package:shiftly/features/employees/domain/repositories/team_tools.dart';
 import 'package:shiftly/features/fixed_shifts/data/offline_punch_queue.dart';
 import 'package:shiftly/features/fixed_shifts/domain/repositories/offline_punch_store.dart';
 import 'package:shiftly/features/holidays/data/holidays_api_repository.dart';
@@ -76,6 +77,7 @@ void registerWorkforceProductionDependencies(GetIt t) {
     ..registerLazySingleton<ApiWorkforceRepository>(
       () => ApiWorkforceRepository(t()),
     )
+    ..registerLazySingleton<TeamTools>(() => t<ApiWorkforceRepository>())
     ..registerLazySingleton<EmployeeRepository>(
       () => t<ApiWorkforceRepository>(),
     )

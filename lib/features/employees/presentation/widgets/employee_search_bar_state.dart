@@ -9,6 +9,7 @@ class EmployeeSearchBarState extends State<EmployeeSearchBar> {
   late final TextEditingController _controller = TextEditingController(
     text: widget.initialQuery,
   );
+
   Timer? _debounce;
 
   @override
@@ -23,6 +24,7 @@ class EmployeeSearchBarState extends State<EmployeeSearchBar> {
   @override
   void dispose() {
     _debounce?.cancel();
+
     _controller.dispose();
     super.dispose();
   }
@@ -48,13 +50,18 @@ class EmployeeSearchBarState extends State<EmployeeSearchBar> {
     child: Column(
       children: [
         TextField(
+          focusNode: widget.focus,
           key: const Key('employee-search'),
           controller: _controller,
+          onSubmitted: (v) {
+            _debounce?.cancel();
+            widget.onChanged(v);
+          },
           onChanged: _schedule,
           textInputAction: TextInputAction.search,
           decoration: InputDecoration(
             prefixIcon: const Icon(Icons.search_rounded, size: 20),
-            hintText: context.tr('Search by name or email'),
+            hintText: context.tr('Name, phone, email or job'),
             suffixIcon: _controller.text.isEmpty
                 ? null
                 : IconButton(

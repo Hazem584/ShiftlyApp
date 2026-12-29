@@ -62,6 +62,13 @@ class EmployeeDetailsHeader extends StatelessWidget {
                   spacing: 8,
                   runSpacing: 6,
                   children: [
+                    if (employee.startDate != null)
+                      Text(
+                        context.tr('Joined {date}', {
+                          'date': MaterialLocalizations.of(context)
+                              .formatShortDate(employee.startDate!),
+                        }),
+                      ),
                     EmployeeStatusBadge(status: employee.employmentStatus),
                     EmployeeAttendancePill(employee: employee),
                   ],

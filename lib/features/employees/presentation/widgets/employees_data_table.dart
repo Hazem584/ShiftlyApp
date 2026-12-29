@@ -5,6 +5,8 @@ import 'package:shiftly/core/models/employee.dart';
 import 'package:shiftly/features/employees/presentation/widgets/employee_attendance_pill.dart';
 import 'package:shiftly/features/employees/presentation/widgets/employee_status_badge.dart';
 
+import 'team_actions.dart';
+
 class EmployeesDataTable extends StatelessWidget {
   const EmployeesDataTable({
     required this.employees,
@@ -57,6 +59,7 @@ class EmployeesDataTable extends StatelessWidget {
                               ),
                             ),
                             const SizedBox(width: 10),
+                            quickActions(context, emp),
                             Text(
                               emp.displayName,
                               style: const TextStyle(

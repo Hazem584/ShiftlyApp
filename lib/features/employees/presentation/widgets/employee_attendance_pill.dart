@@ -17,32 +17,38 @@ class EmployeeAttendancePill extends StatelessWidget {
       icon,
       tone,
     ) = employee.employmentStatus == EmploymentStatus.active
-        ? switch (employee.attendanceStatus) {
-            AttendanceStatus.present => (
-              'On shift',
-              Icons.check_circle_outline_rounded,
-              colors.brightness == Brightness.dark
-                  ? const Color(0xFF6EE7B7)
-                  : const Color(0xFF086249),
-            ),
-            AttendanceStatus.late => (
-              'Late',
-              Icons.schedule_rounded,
-              colors.brightness == Brightness.dark
-                  ? const Color(0xFFFFCC83)
-                  : const Color(0xFF864000),
-            ),
-            AttendanceStatus.absent => (
-              'Absent',
-              Icons.person_off_outlined,
-              colors.error,
-            ),
-            _ => (
-              'Not started',
-              Icons.radio_button_unchecked_rounded,
-              colors.onSurfaceVariant,
-            ),
-          }
+        ? employee.today?.paused == true
+              ? ('On break', Icons.coffee, colors.primary)
+              : employee.today?.status == 'ON_LEAVE'
+              ? ('On leave', Icons.beach_access, colors.primary)
+              : switch (employee.attendanceStatus) {
+                  AttendanceStatus.present => (
+                    employee.today?.status == 'PRESENT'
+                        ? 'Shift finished'
+                        : 'On shift',
+                    Icons.check_circle_outline_rounded,
+                    colors.brightness == Brightness.dark
+                        ? const Color(0xFF6EE7B7)
+                        : const Color(0xFF086249),
+                  ),
+                  AttendanceStatus.late => (
+                    'Late',
+                    Icons.schedule_rounded,
+                    colors.brightness == Brightness.dark
+                        ? const Color(0xFFFFCC83)
+                        : const Color(0xFF864000),
+                  ),
+                  AttendanceStatus.absent => (
+                    'Absent',
+                    Icons.person_off_outlined,
+                    colors.error,
+                  ),
+                  _ => (
+                    'Not started',
+                    Icons.radio_button_unchecked_rounded,
+                    colors.onSurfaceVariant,
+                  ),
+                }
         : (
             'Inactive',
             Icons.pause_circle_outline_rounded,
@@ -63,11 +69,13 @@ class EmployeeAttendancePill extends StatelessWidget {
           children: [
             Icon(icon, size: 13, color: tone),
             const SizedBox(width: 5),
-            Text(
-              context.tr(label),
-              style: theme.textTheme.labelSmall?.copyWith(
-                color: tone,
-                fontWeight: FontWeight.w700,
+            Flexible(
+              child: Text(
+                context.tr(label),
+                style: theme.textTheme.labelSmall?.copyWith(
+                  color: tone,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
             ),
           ],

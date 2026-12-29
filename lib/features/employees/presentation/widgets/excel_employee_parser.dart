@@ -7,7 +7,10 @@ import 'package:shiftly/features/employees/domain/entities/bulk_invite_row.dart'
 const maxEmployeeImportBytes = 5 * 1024 * 1024;
 final _emailRe = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
 
-List<BulkInviteRow> parseEmployeesExcelBytes(List<int> bytes) {
+List<BulkInviteRow> parseEmployeesExcelBytes(
+  List<int> bytes, {
+  List<String>? issues,
+}) {
   final data = bytes is Uint8List ? bytes : Uint8List.fromList(bytes);
   if (data.isEmpty || data.length > maxEmployeeImportBytes) {
     throw const FormatException('Workbook exceeds import size limit');
@@ -51,12 +54,24 @@ List<BulkInviteRow> parseEmployeesExcelBytes(List<int> bytes) {
     }
   }
 
+  final seen = <String>{};
   final out = <BulkInviteRow>[];
   for (var r = startRow; r < sheet.rows.length; r++) {
     final row = sheet.rows[r];
-    if (emailCol >= row.length) continue;
+    if (row.every((v) => v?.value == null)) continue;
+    if (emailCol >= row.length) {
+      issues?.add('${r + 1} · email');
+      continue;
+    }
     final email = row[emailCol]?.value?.toString().trim() ?? '';
-    if (!_emailRe.hasMatch(email)) continue;
+    if (!_emailRe.hasMatch(email)) {
+      issues?.add('${r + 1} · email');
+      continue;
+    }
+    if (!seen.add(email.toLowerCase())) {
+      issues?.add('${r + 1} · duplicate');
+      continue;
+    }
     final title = titleCol < row.length
         ? row[titleCol]?.value?.toString().trim()
         : null;
@@ -64,6 +79,19 @@ List<BulkInviteRow> parseEmployeesExcelBytes(List<int> bytes) {
         ? row[salaryCol]?.value?.toString().trim()
         : null;
     final salary = salaryStr == null ? null : double.tryParse(salaryStr);
+    if (salaryStr != null &&
+        salaryStr.isNotEmpty &&
+        (salary == null ||
+            !salary.isFinite ||
+            salary < 0 ||
+            salary > 10000000)) {
+      issues?.add('${r + 1} · salary');
+      continue;
+    }
+    if ((title?.length ?? 0) > 120) {
+      issues?.add('${r + 1} · title');
+      continue;
+    }
     out.add(BulkInviteRow(email: email, jobTitle: title, baseSalary: salary));
   }
   return out;

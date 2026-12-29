@@ -10,9 +10,11 @@ class EmployeeSearchBar extends StatefulWidget {
     this.attendanceFilter,
     this.onAttendanceChanged,
     this.onStatusChanged,
+    this.focus,
     super.key,
   });
 
+  final FocusNode? focus;
   final String initialQuery;
   final ValueChanged<String> onChanged;
   final EmployeeStatusFilter? status;

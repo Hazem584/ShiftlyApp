@@ -6,6 +6,8 @@ import 'package:shiftly/features/employees/presentation/widgets/employee_documen
 import 'package:shiftly/features/employees/presentation/widgets/employee_overview_tab.dart';
 import 'package:shiftly/features/employees/presentation/widgets/employee_schedule_cards.dart';
 
+import 'team_month_page.dart';
+
 List<Widget> buildEmployeeProfilePages(
   BuildContext context, {
   required Employee employee,
@@ -45,6 +47,8 @@ List<Widget> buildEmployeeProfilePages(
       membershipId: membershipId,
     ),
   ]),
+  for (final activity in [false, true])
+    KeepAliveTab(child: TeamMonthPage(activity)),
 ];
 
 Widget _keepAliveList(List<Widget> children) => KeepAliveTab(

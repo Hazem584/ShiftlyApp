@@ -17,7 +17,6 @@ WorkspaceRecord parseWorkspaceRecord(Map<String, Object?> json) =>
         _ => WorkspaceAccessStatus.unknown,
       },
     );
-
 WorkspaceRecord parseAcceptedWorkspace(Object? data) {
   final body = asJsonMap(data), membership = asJsonMap(body['membership']);
   return parseWorkspaceRecord(<String, Object?>{
@@ -42,6 +41,14 @@ Employee parseEmployee(Map<String, Object?> json) => Employee(
     'SUSPENDED' => EmploymentStatus.suspended,
     _ => EmploymentStatus.unknown,
   },
+  today: json['todayAttendanceStatus'] == null
+      ? null
+      : (
+          start: optionalDate(json['clockedInAt']),
+          end: optionalDate(json['expectedEnd']),
+          paused: json['onBreak'] == true,
+          status: json['todayAttendanceStatus'].toString(),
+        ),
   attendanceStatus: switch (json['todayAttendanceStatus']) {
     'ON_SHIFT' || 'PRESENT' => AttendanceStatus.present,
     'LATE' => AttendanceStatus.late,
@@ -75,7 +82,6 @@ Employee parseEmployee(Map<String, Object?> json) => Employee(
   createdAt: requiredDate(json, 'createdAt'),
   updatedAt: requiredDate(json, 'updatedAt'),
 );
-
 WorkspaceInvitation parseManagerInvitation(Map<String, Object?> json) =>
     WorkspaceInvitation(
       id: readString(json, 'id'),
