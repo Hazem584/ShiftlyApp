@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:shiftly/core/localization/app_localizations.dart';
+import 'package:shiftly/core/utils/app_haptics.dart';
+import 'package:shiftly/core/widgets/animated_fade_switch.dart';
+import 'package:shiftly/core/widgets/animated_press_scale.dart';
 import 'package:shiftly/features/onboarding/presentation/cubit/onboarding_cubit.dart';
 import 'package:shiftly/features/onboarding/presentation/cubit/onboarding_state.dart';
 import 'package:shiftly/features/onboarding/presentation/models/onboarding_page_content.dart';
@@ -39,14 +42,24 @@ class OnboardingFooter extends StatelessWidget {
           ),
           const SizedBox(height: 12),
         ],
-        FilledButton(
-          onPressed: busy
-              ? null
-              : last
-              ? cubit.complete
-              : () => cubit.showPage(state.page + 1),
-          style: FilledButton.styleFrom(minimumSize: const Size(48, 56)),
-          child: Text(context.tr(label)),
+        AnimatedPressScale(
+          child: FilledButton(
+            onPressed: busy
+                ? null
+                : () {
+                    if (last) {
+                      hapticLight();
+                      cubit.complete();
+                    } else {
+                      hapticSelection();
+                      cubit.showPage(state.page + 1);
+                    }
+                  },
+            style: FilledButton.styleFrom(minimumSize: const Size(48, 56)),
+            child: AnimatedFadeSwitch(
+              child: Text(context.tr(label), key: ValueKey(label)),
+            ),
+          ),
         ),
       ],
     );

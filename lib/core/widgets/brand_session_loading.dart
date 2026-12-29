@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:shiftly/core/localization/app_localizations.dart';
-import 'package:shiftly/core/widgets/brand_logo.dart';
+import 'package:shiftly/core/widgets/brand_loading_bar.dart';
+import 'package:shiftly/core/widgets/brand_logo_halo.dart';
+import 'package:shiftly/core/widgets/motion_entry.dart';
 
 /// The same quiet branded frame is used while startup checks run invisibly.
 class BrandSessionLoading extends StatelessWidget {
@@ -18,21 +20,26 @@ class BrandSessionLoading extends StatelessWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const BrandLogo(size: 108),
-                const SizedBox(height: 24),
-                Text(
-                  context.tr(tagline),
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontFamily: 'Cairo',
-                    color: dark
-                        ? const Color(0xFFB2BDD4)
-                        : const Color(0xFF657087),
-                    fontSize: 16,
-                    height: 1.6,
-                    fontWeight: FontWeight.w500,
+                const BrandLogoHalo(size: 108),
+                const SizedBox(height: 20),
+                MotionEntry(
+                  order: 1,
+                  child: Text(
+                    context.tr(tagline),
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontFamily: 'Cairo',
+                      color: dark
+                          ? const Color(0xFFB2BDD4)
+                          : const Color(0xFF657087),
+                      fontSize: 16,
+                      height: 1.6,
+                      fontWeight: FontWeight.w500,
+                    ),
                   ),
                 ),
+                const SizedBox(height: 22),
+                const MotionEntry(order: 2, child: BrandLoadingBar()),
               ],
             ),
           ),

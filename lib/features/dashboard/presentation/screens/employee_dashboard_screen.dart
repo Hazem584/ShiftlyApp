@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shiftly/core/localization/app_localizations.dart';
+import 'package:shiftly/core/widgets/animated_fade_switch.dart';
 import 'package:shiftly/core/widgets/empty_state.dart';
 import 'package:shiftly/features/dashboard/domain/repositories/dashboard_repository.dart';
 import 'package:shiftly/features/dashboard/presentation/cubit/dashboard_cubit.dart';
@@ -15,22 +16,34 @@ class EmployeeDashboardScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) =>
       BlocBuilder<DashboardCubit, DashboardState>(
-        builder: (context, state) => switch (state) {
-          DashboardLoading() => _pending(context),
-          DashboardLoaded(:final data) when data is EmployeeDashboardData =>
-            EmployeeDashboardView(data: data, state: state),
-          DashboardLoaded() => const SizedBox.shrink(),
-          DashboardError(:final failure) => EmptyState(
-            icon: Icons.cloud_off_outlined,
-            title: context.tr('Could not load your overview'),
-            message: failure.message,
-            action: FilledButton.icon(
-              onPressed: context.read<DashboardCubit>().load,
-              icon: const Icon(Icons.refresh_rounded),
-              label: Text(context.tr('Try again')),
+        builder: (context, state) => AnimatedFadeSwitch(
+          child: switch (state) {
+            DashboardLoading() => KeyedSubtree(
+              key: const ValueKey('employee-dashboard-loading'),
+              child: _pending(context),
             ),
-          ),
-        },
+            DashboardLoaded(:final data) when data is EmployeeDashboardData =>
+              EmployeeDashboardView(
+                key: const ValueKey('employee-dashboard-loaded'),
+                data: data,
+                state: state,
+              ),
+            DashboardLoaded() => const SizedBox.shrink(
+              key: ValueKey('employee-dashboard-empty'),
+            ),
+            DashboardError(:final failure) => EmptyState(
+              key: const ValueKey('employee-dashboard-error'),
+              icon: Icons.cloud_off_outlined,
+              title: context.tr('Could not load your overview'),
+              message: failure.message,
+              action: FilledButton.icon(
+                onPressed: context.read<DashboardCubit>().load,
+                icon: const Icon(Icons.refresh_rounded),
+                label: Text(context.tr('Try again')),
+              ),
+            ),
+          },
+        ),
       );
   Widget _pending(BuildContext context) {
     final scope = context.read<DashboardCubit>().scope;

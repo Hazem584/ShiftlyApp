@@ -4,9 +4,11 @@ import 'package:intl/intl.dart';
 import 'package:shiftly/core/localization/app_localizations.dart';
 import 'package:shiftly/core/session/session_coordinator.dart';
 import 'package:shiftly/core/theme/app_palette.dart';
+import 'package:shiftly/core/utils/workspace_time.dart';
 import 'package:shiftly/core/widgets/refresh_progress_bar.dart';
 import 'package:shiftly/features/dashboard/domain/repositories/dashboard_repository.dart';
 import 'package:shiftly/features/dashboard/presentation/cubit/dashboard_cubit.dart';
+import 'package:shiftly/features/dashboard/presentation/widgets/workspace_badge_pill.dart';
 
 class EmployeeDashboardHeader extends StatelessWidget {
   const EmployeeDashboardHeader({
@@ -25,22 +27,24 @@ class EmployeeDashboardHeader extends StatelessWidget {
         ?.state
         .activeMembership
         ?.workspace;
+    final time = WorkspaceTime.inWorkspace(data.generatedAt, data.timezone);
+    final greeting = time.hour < 12
+        ? 'Morning, {name}'
+        : time.hour < 18
+        ? 'Afternoon, {name}'
+        : 'Evening, {name}';
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          (workspace?.name ?? context.tr('Employee workspace')).toUpperCase(),
-          style: TextStyle(
-            fontSize: 13,
-            fontWeight: FontWeight.w600,
-            color: colors.textSecondary,
-          ),
+        WorkspaceBadgePill(
+          label: (workspace?.name ?? context.tr('Employee workspace'))
+              .toUpperCase(),
         ),
         const SizedBox(height: 14),
         Semantics(
           header: true,
           child: Text(
-            context.tr('Hello, {name}', {'name': data.employee.fullName}),
+            context.tr(greeting, {'name': data.employee.fullName}),
             style: Theme.of(context).textTheme.headlineSmall,
           ),
         ),

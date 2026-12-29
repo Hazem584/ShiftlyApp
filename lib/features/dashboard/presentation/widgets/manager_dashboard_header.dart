@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import 'package:shiftly/core/localization/app_localizations.dart';
 import 'package:shiftly/core/utils/workspace_time.dart';
 import 'package:shiftly/features/dashboard/domain/repositories/dashboard_repository.dart';
+import 'package:shiftly/features/dashboard/presentation/widgets/workspace_badge_pill.dart';
 import 'package:shiftly/features/profile/presentation/cubit/profile_cubit.dart';
 
 class ManagerDashboardHeader extends StatelessWidget {
@@ -30,12 +31,10 @@ class ManagerDashboardHeader extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          workspaceName?.isNotEmpty == true
+        WorkspaceBadgePill(
+          label: workspaceName?.isNotEmpty == true
               ? workspaceName!
               : context.tr('Workspace'),
-          style: Theme.of(context).textTheme.labelLarge
-              ?.copyWith(color: Theme.of(context).colorScheme.primary),
         ),
         const SizedBox(height: 10),
         Semantics(

@@ -7,16 +7,33 @@ import 'manager_attendance_counts.dart';
 
 class ManagerAttendanceOverview extends StatelessWidget {
   const ManagerAttendanceOverview({required this.summary, super.key});
+
   final ManagerDashboardSummary summary;
+
   @override
   Widget build(BuildContext context) {
     final dark = Theme.of(context).brightness == Brightness.dark;
-
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: dark ? EmployeeDesign.heroDark : EmployeeDesign.hero,
+        gradient: LinearGradient(
+          begin: AlignmentDirectional.topStart,
+          end: AlignmentDirectional.bottomEnd,
+          colors: dark
+              ? const [EmployeeDesign.heroDark, Color(0xFF171E38)]
+              : const [EmployeeDesign.hero, Color(0xFF232C54)],
+        ),
         borderRadius: BorderRadius.circular(20),
+        border: Border.all(
+          color: Colors.white.withValues(alpha: dark ? 0.10 : 0.08),
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: EmployeeDesign.hero.withValues(alpha: dark ? 0.28 : 0.18),
+            blurRadius: 20,
+            offset: const Offset(0, 10),
+          ),
+        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
