@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:shiftly/core/widgets/motion_helpers.dart';
 
 class SlideActionThumb extends StatelessWidget {
   const SlideActionThumb({
@@ -33,7 +34,7 @@ class SlideActionThumb extends StatelessWidget {
         ],
       ),
       child: AnimatedSwitcher(
-        duration: const Duration(milliseconds: 160),
+        duration: motionDuration(context, 160),
         switchInCurve: Curves.easeOutBack,
         transitionBuilder: (child, animation) =>
             ScaleTransition(scale: animation, child: child),

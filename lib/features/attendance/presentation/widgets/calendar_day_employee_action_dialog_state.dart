@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:shiftly/core/localization/app_localizations.dart';
 import 'package:shiftly/core/utils/workspace_time.dart';
+import 'package:shiftly/core/widgets/app_content_loading.dart';
 import 'package:shiftly/features/manager_experience/presentation/manager_dialog.dart';
 import 'package:shiftly/features/team_work/presentation/widgets/attendance_period_fields.dart';
 
@@ -15,7 +16,7 @@ class CalendarDayEmployeeActionDialogState
     content: loading
         ? const SizedBox(
             height: 80,
-            child: Center(child: CircularProgressIndicator()),
+            child: AppContentLoading(compact: true, rows: 1),
           )
         : SingleChildScrollView(
             child: Column(

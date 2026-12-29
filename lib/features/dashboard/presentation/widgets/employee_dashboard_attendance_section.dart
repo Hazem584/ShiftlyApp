@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:shiftly/core/widgets/motion_entry.dart';
 import 'package:shiftly/features/employee_experience/presentation/employee_active_attendance_screen.dart';
 import 'package:shiftly/features/employee_experience/presentation/employee_attendance_gate.dart';
 import 'package:shiftly/features/employee_experience/presentation/employee_attendance_hero.dart';
@@ -33,24 +34,27 @@ class EmployeeDashboardAttendanceSection extends StatelessWidget {
           if (!showHero) {
             return EmployeeAttendanceGate(state: att, timezone: timezone);
           }
-          return Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              OfflinePunchQueueBanner(state: att),
-              EmployeeAttendanceHero(
-                attendance: active,
-                now: now,
-                timezone: timezone,
-                overview: true,
-                onOpen: () => Navigator.push(
-                  context,
-                  MaterialPageRoute<void>(
-                    builder: (_) =>
-                        EmployeeActiveAttendanceScreen(timezone: timezone),
+          return MotionEntry(
+            key: ValueKey(active.id),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                OfflinePunchQueueBanner(state: att),
+                EmployeeAttendanceHero(
+                  attendance: active,
+                  now: now,
+                  timezone: timezone,
+                  overview: true,
+                  onOpen: () => Navigator.push(
+                    context,
+                    MaterialPageRoute<void>(
+                      builder: (_) =>
+                          EmployeeActiveAttendanceScreen(timezone: timezone),
+                    ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           );
         },
       );

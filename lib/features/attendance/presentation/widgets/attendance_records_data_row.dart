@@ -3,6 +3,7 @@ import 'package:shiftly/core/localization/app_localizations.dart';
 import 'package:shiftly/core/utils/work_duration.dart';
 import 'package:shiftly/core/utils/workspace_time.dart';
 import 'package:shiftly/features/attendance/domain/repositories/attendance_repository.dart';
+import 'package:shiftly/features/attendance/presentation/widgets/attendance_highlight.dart';
 import 'package:shiftly/features/attendance/presentation/widgets/attendance_record_card_details.dart';
 import 'package:shiftly/features/attendance/presentation/widgets/synced_offline_badge.dart';
 
@@ -12,6 +13,7 @@ DataRow buildAttendanceRecordsDataRow(
   String timezone, {
   VoidCallback? onTap,
   Widget? trailing,
+  bool changed = false,
 }) {
   final locale = Localizations.localeOf(context).toString();
   String time(DateTime? value) => value == null
@@ -26,19 +28,24 @@ DataRow buildAttendanceRecordsDataRow(
     record.reviewStatus,
   );
   return DataRow(
+    key: ValueKey(record.id),
     onSelectChanged: onTap == null ? null : (_) => onTap(),
     cells: [
       DataCell(
-        Row(
-          mainAxisSize: MainAxisSize.min,
-          spacing: 8,
-          children: [
-            Text(
-              record.employee.displayName,
-              style: const TextStyle(fontWeight: FontWeight.w600),
-            ),
-            if (record.syncedOffline) const SyncedOfflineBadge(),
-          ],
+        AttendanceHighlight(
+          record: record,
+          changed: changed,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            spacing: 8,
+            children: [
+              Text(
+                record.employee.displayName,
+                style: const TextStyle(fontWeight: FontWeight.w600),
+              ),
+              if (record.syncedOffline) const SyncedOfflineBadge(),
+            ],
+          ),
         ),
       ),
       DataCell(Text(time(record.clockInAt))),

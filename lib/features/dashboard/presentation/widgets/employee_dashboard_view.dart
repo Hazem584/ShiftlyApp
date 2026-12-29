@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shiftly/core/localization/app_localizations.dart';
+import 'package:shiftly/core/widgets/dashboard_refresh.dart';
+import 'package:shiftly/core/widgets/motion_entry.dart';
 import 'package:shiftly/features/dashboard/domain/repositories/dashboard_repository.dart';
 import 'package:shiftly/features/dashboard/presentation/cubit/dashboard_cubit.dart';
 import 'package:shiftly/features/dashboard/presentation/widgets/dashboard_actions.dart';
@@ -26,7 +28,7 @@ class EmployeeDashboardView extends StatelessWidget {
   final DashboardLoaded state;
 
   @override
-  Widget build(BuildContext context) => RefreshIndicator(
+  Widget build(BuildContext context) => DashboardRefresh(
     onRefresh: () => Future.wait([
       context.read<DashboardCubit>().load(refresh: true),
       context.read<FlexibleAttendanceCubit>().load(refresh: true),
@@ -40,9 +42,12 @@ class EmployeeDashboardView extends StatelessWidget {
         const SizedBox(height: 20),
         EmployeeDashboardAttendanceSection(timezone: data.timezone, now: now),
         const SizedBox(height: 14),
-        EmployeeQuickActions(summary: data.summary, dashboard: data),
+        MotionEntry(
+          order: 1,
+          child: EmployeeQuickActions(summary: data.summary, dashboard: data),
+        ),
         const SizedBox(height: 12),
-        const DashboardActions.employee(),
+        MotionEntry(order: 2, child: const DashboardActions.employee()),
         const SizedBox(height: 16),
         EmployeeTasksPreview(timezone: data.timezone),
         const SizedBox(height: 14),

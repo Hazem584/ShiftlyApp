@@ -20,12 +20,6 @@ class ShiftProgressBar extends StatelessWidget {
   final bool isOpen, onHero;
   final String timezone;
 
-  String _fmtDur(Duration d) {
-    final mins = d.inMinutes.abs();
-    final h = mins ~/ 60, m = mins % 60;
-    return h > 0 ? '${h}h ${m}m' : '${m}m';
-  }
-
   @override
   Widget build(BuildContext context) {
     final start = scheduledStartAt, end = scheduledEndAt;
@@ -49,10 +43,13 @@ class ShiftProgressBar extends StatelessWidget {
           ? EmployeeDesign.heroText
           : Theme.of(context).colorScheme.onSurfaceVariant,
     );
+    String duration(Duration value) => shiftDurationLabel(context, value);
     final statusText = isOvertime
-        ? context.tr('+{time} overtime', {'time': _fmtDur(now.difference(end))})
+        ? context.tr('+{time} overtime', {
+            'time': duration(now.difference(end)),
+          })
         : context.tr('{time} left', {
-            'time': _fmtDur(
+            'time': duration(
               end.difference(now).isNegative
                   ? Duration.zero
                   : end.difference(now),

@@ -41,7 +41,16 @@ void main() {
     await tester.pumpWidget(
       _host(const ManagerAttendanceOverview(summary: summary)),
     );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 90));
+    double progress() => tester
+        .widget<LinearProgressIndicator>(
+          find.byType(LinearProgressIndicator).first,
+        )
+        .value!;
+    expect(progress(), inExclusiveRange(0, 10 / 16));
     await tester.pumpAndSettle();
+    expect(progress(), closeTo(10 / 16, 0.0001));
 
     expect(find.byType(AnimatedNumberText), findsNWidgets(4));
     expect(find.text('12'), findsOneWidget);

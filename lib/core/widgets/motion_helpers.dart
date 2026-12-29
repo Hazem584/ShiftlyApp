@@ -12,3 +12,8 @@ Duration motionDuration(BuildContext context, int ms) =>
     MediaQuery.disableAnimationsOf(context)
     ? Duration.zero
     : Duration(milliseconds: ms);
+
+AnimationStyle sheetMotion(BuildContext context) => AnimationStyle(
+  duration: motionDuration(context, 280),
+  reverseDuration: motionDuration(context, 210),
+);

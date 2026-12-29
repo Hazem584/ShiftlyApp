@@ -10,6 +10,27 @@ Future<void> _openEmployees(WidgetTester tester) async {
 }
 
 void main() {
+  testWidgets('attendance filter stays active until All is selected', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      ShiftlyApp.preview(
+        employeeRepository: MockEmployeeRepository(delay: Duration.zero),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await _openEmployees(tester);
+    final late = find.widgetWithText(ChoiceChip, 'Late');
+    await tester.tap(late);
+    await tester.pumpAndSettle();
+    expect(tester.widget<ChoiceChip>(late).selected, isTrue);
+    expect(find.text('Omar Khaled'), findsOneWidget);
+    expect(find.text('Mariam Hassan'), findsNothing);
+    await tester.tap(find.widgetWithText(ChoiceChip, 'All'));
+    await tester.pumpAndSettle();
+    expect(find.text('Mariam Hassan'), findsOneWidget);
+  });
+
   testWidgets('employee search filters locally and has a clear empty result', (
     tester,
   ) async {

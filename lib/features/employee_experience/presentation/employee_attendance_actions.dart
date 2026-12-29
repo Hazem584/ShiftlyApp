@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shiftly/core/localization/app_localizations.dart';
+import 'package:shiftly/core/utils/app_haptics.dart';
 import 'package:shiftly/core/widgets/confirm_action.dart';
+import 'package:shiftly/core/widgets/status_snack.dart';
 import 'package:shiftly/features/breaks/application/shift_break_controller.dart';
 import 'package:shiftly/features/fixed_shifts/presentation/cubit/fixed_shifts_cubit.dart';
 
@@ -33,16 +35,15 @@ Future<void> employeeClockOut(BuildContext context) async {
   if (!confirmed || !context.mounted || blocked()) return;
   final result = await cubit.clockOut();
   if (result == FixedShiftMutationResult.success) {
+    hapticLight();
     await breaks?.finishFor(id);
   }
   if (!context.mounted) return;
   if (result == FixedShiftMutationResult.failure) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          context.tr('Could not clock out. Check your attendance and retry.'),
-        ),
-      ),
+    showStatusSnack(
+      context,
+      context.tr('Could not clock out. Check your attendance and retry.'),
+      const Icon(Icons.error_outline_rounded),
     );
   }
 }

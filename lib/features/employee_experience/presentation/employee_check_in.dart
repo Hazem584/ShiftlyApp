@@ -1,11 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shiftly/core/localization/app_localizations.dart';
+import 'package:shiftly/core/utils/app_haptics.dart';
 import 'package:shiftly/core/widgets/confirm_action.dart';
+import 'package:shiftly/core/widgets/status_snack.dart';
+import 'package:shiftly/core/widgets/success_mark.dart';
 import 'package:shiftly/features/fixed_shifts/domain/entities/eligible_shift_occurrence.dart';
 import 'package:shiftly/features/fixed_shifts/presentation/cubit/fixed_shifts_cubit.dart';
 
 import 'employee_active_attendance_screen.dart';
+import 'employee_check_in_error.dart';
 import 'employee_shift_status_eval.dart';
 
 Future<void> employeeCheckIn(
@@ -51,10 +55,12 @@ Future<void> employeeCheckIn(
     return;
   }
   if (result == FixedShiftMutationResult.queued) {
-    final messenger = ScaffoldMessenger.of(context);
-    final message = context.tr('Attendance saved offline');
+    showStatusSnack(
+      context,
+      context.tr('Attendance saved offline'),
+      const Icon(Icons.cloud_upload_outlined),
+    );
     if (fromDetails && Navigator.canPop(context)) Navigator.pop(context);
-    messenger.showSnackBar(SnackBar(content: Text(message)));
     return;
   }
   if (result == FixedShiftMutationResult.stale ||
@@ -62,6 +68,12 @@ Future<void> employeeCheckIn(
     return;
   }
   if (result == FixedShiftMutationResult.success) {
+    hapticLight();
+    showStatusSnack(
+      context,
+      context.tr('Check-in confirmed'),
+      const SuccessMark(size: 26),
+    );
     final route = MaterialPageRoute<void>(
       builder: (_) => EmployeeActiveAttendanceScreen(timezone: timezone),
     );
@@ -75,20 +87,5 @@ Future<void> employeeCheckIn(
   final errMsg =
       cubit.state.failure?.message ??
       'Could not complete check-in. Please verify your location and try again.';
-  await showDialog<void>(
-    context: context,
-    builder: (dialogCtx) => AlertDialog(
-      title: Text(context.tr('Check-in blocked')),
-      content: Text(context.tr(errMsg)),
-      actions: [
-        FilledButton(
-          onPressed: () {
-            Navigator.of(dialogCtx).pop();
-            cubit.load(refresh: true);
-          },
-          child: Text(context.tr('OK')),
-        ),
-      ],
-    ),
-  );
+  await showCheckInError(context, errMsg, cubit);
 }

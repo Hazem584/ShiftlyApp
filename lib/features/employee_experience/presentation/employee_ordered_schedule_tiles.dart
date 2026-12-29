@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:shiftly/core/utils/workspace_time.dart';
+import 'package:shiftly/core/widgets/motion_entry.dart';
 import 'package:shiftly/features/attendance/domain/entities/shift_models.dart';
 import 'package:shiftly/features/fixed_shifts/domain/entities/eligible_shift_occurrence.dart';
 
@@ -44,5 +45,16 @@ List<Widget> buildOrderedEmployeeScheduleTiles({
         return day == 0 ? a.$2.compareTo(b.$2) : day;
       });
 
-  return [for (final (_, _, tiles) in orderedTiles) ...tiles];
+  return [
+    for (final (i, entry) in orderedTiles.indexed)
+      for (final tile in entry.$3)
+        if (tile is SizedBox)
+          tile
+        else
+          MotionEntry(
+            key: ValueKey((entry.$1, entry.$2, tile.key, i)),
+            order: i,
+            child: tile,
+          ),
+  ];
 }

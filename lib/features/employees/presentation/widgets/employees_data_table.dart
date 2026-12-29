@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shiftly/core/localization/app_localizations.dart';
 import 'package:shiftly/core/models/employee.dart';
+import 'package:shiftly/features/employees/presentation/widgets/employee_attendance_pill.dart';
 import 'package:shiftly/features/employees/presentation/widgets/employee_status_badge.dart';
 
 class EmployeesDataTable extends StatelessWidget {
@@ -33,6 +34,7 @@ class EmployeesDataTable extends StatelessWidget {
                 DataColumn(label: Text(context.tr('Job title'))),
                 DataColumn(label: Text(context.tr('Phone'))),
                 DataColumn(label: Text(context.tr('Status'))),
+                DataColumn(label: Text(context.tr('Attendance'))),
                 DataColumn(label: Text(context.tr('Salary'))),
               ],
               rows: [
@@ -69,6 +71,7 @@ class EmployeesDataTable extends StatelessWidget {
                       DataCell(
                         EmployeeStatusBadge(status: emp.employmentStatus),
                       ),
+                      DataCell(EmployeeAttendancePill(employee: emp)),
                       DataCell(
                         Text(
                           emp.monthlySalary != null

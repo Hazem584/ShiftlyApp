@@ -20,7 +20,6 @@ class EmployeeStatusFilterChips extends StatelessWidget {
   void _pickAttendance(EmployeeAttendanceFilter? filter) {
     hapticSelection();
     onAttendanceChanged?.call(filter);
-    onStatusChanged?.call(null);
   }
 
   @override
@@ -54,7 +53,6 @@ class EmployeeStatusFilterChips extends StatelessWidget {
         selected: status == EmployeeStatusFilter.suspended,
         onSelected: (_) {
           hapticSelection();
-          onAttendanceChanged?.call(null);
           onStatusChanged?.call(EmployeeStatusFilter.suspended);
         },
       ),

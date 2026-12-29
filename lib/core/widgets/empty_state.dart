@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:shiftly/core/localization/app_localizations.dart';
 import 'package:shiftly/core/theme/app_palette.dart';
+import 'package:shiftly/core/widgets/motion_entry.dart';
 
 class EmptyState extends StatelessWidget {
   const EmptyState({
@@ -22,17 +23,19 @@ class EmptyState extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            DecoratedBox(
-              decoration: BoxDecoration(
-                color: AppPalette.of(context).selected,
-                borderRadius: BorderRadius.circular(20),
-              ),
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Icon(
-                  icon,
-                  size: 32,
-                  color: AppPalette.of(context).primaryColor,
+            MotionEntry(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: AppPalette.of(context).selected,
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Icon(
+                    icon,
+                    size: 32,
+                    color: AppPalette.of(context).primaryColor,
+                  ),
                 ),
               ),
             ),

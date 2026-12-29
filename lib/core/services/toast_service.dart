@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:shiftly/core/localization/app_localizations.dart';
 import 'package:shiftly/core/widgets/app_toast_widget.dart';
+import 'package:shiftly/core/widgets/motion_entry.dart';
+import 'package:shiftly/core/widgets/motion_helpers.dart';
 
 abstract final class ToastService {
   static const defaultDuration = Duration(seconds: 3);
@@ -69,14 +71,16 @@ abstract final class ToastService {
     final toast = FToast()..init(context);
     toast.removeQueuedCustomToasts();
     toast.showToast(
-      child: AppToastWidget(
-        message: context.tr(message),
-        type: type,
-        onClose: toast.removeCustomToast,
+      child: MotionEntry(
+        child: AppToastWidget(
+          message: context.tr(message),
+          type: type,
+          onClose: toast.removeCustomToast,
+        ),
       ),
       gravity: gravity,
       toastDuration: duration,
-      fadeDuration: const Duration(milliseconds: 220),
+      fadeDuration: motionDuration(context, 200),
       isDismissible: true,
     );
   }

@@ -1,6 +1,7 @@
 import 'package:shiftly/core/models/employee.dart';
 import 'package:shiftly/core/models/shift.dart';
 import 'package:shiftly/core/models/work_location.dart';
+import 'package:shiftly/features/employees/data/mock_attendance_filter.dart';
 import 'package:shiftly/features/employees/domain/repositories/employee_repository.dart';
 
 final mockWorkLocations = [
@@ -55,10 +56,12 @@ Employee copyEmployeeWithStatus(Employee c, EmployeeStatusFilter status) =>
 EmployeePage paginateMockEmployees(
   List<Employee> all, {
   required EmployeeStatusFilter? status,
+  EmployeeAttendanceFilter? attendance,
   required int page,
   required int limit,
 }) {
   final matches = all
+      .where((e) => attendance == null || matchesAttendance(e, attendance))
       .where(
         (e) => switch (status) {
           EmployeeStatusFilter.active =>
@@ -74,6 +77,7 @@ EmployeePage paginateMockEmployees(
       ? const <Employee>[]
       : matches.sublist(start, (start + limit).clamp(0, matches.length));
   return EmployeePage(
+    summary: mockTeamSummary(all),
     data: data,
     page: page,
     limit: limit,

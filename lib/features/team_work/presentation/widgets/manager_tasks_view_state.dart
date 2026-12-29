@@ -16,7 +16,6 @@ import 'package:shiftly/features/team_work/presentation/widgets/work_feed_view.d
 class ManagerTasksViewState extends State<ManagerTasksView> {
   String _filter = 'ALL';
   bool _bulkBusy = false;
-
   bool _isCorr(WorkTask t) => t.kind == 'CORRECTION' || t.kind == 'ATTENDANCE';
   bool _isLate(WorkTask t) => t.kind == 'LATE' || t.kind == 'ABSENT';
   bool _matches(WorkTask task) => switch (_filter) {
@@ -30,6 +29,7 @@ class ManagerTasksViewState extends State<ManagerTasksView> {
   @override
   Widget build(BuildContext context) => WorkFeedView(
     cubit: widget.cubit,
+    animateReviews: true,
     itemFilter: _matches,
     itemSorter: compareManagerTasks,
     header: BlocBuilder<WorkFeedCubit<WorkTask>, WorkFeedState<WorkTask>>(

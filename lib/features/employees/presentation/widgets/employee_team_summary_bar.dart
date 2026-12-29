@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:shiftly/core/localization/app_localizations.dart';
 import 'package:shiftly/core/utils/app_haptics.dart';
+import 'package:shiftly/core/widgets/animated_number_text.dart';
+import 'package:shiftly/core/widgets/motion_helpers.dart';
 import 'package:shiftly/features/employees/domain/repositories/employee_repository.dart';
 
 import 'employee_summary_items.dart';
@@ -42,7 +44,8 @@ class EmployeeTeamSummaryBar extends StatelessWidget {
                       hapticSelection();
                       onSelected(selected == filter ? null : filter);
                     },
-                    child: Container(
+                    child: AnimatedContainer(
+                      duration: motionDuration(context, 220),
                       padding: const EdgeInsets.symmetric(
                         vertical: 10,
                         horizontal: 8,
@@ -59,8 +62,9 @@ class EmployeeTeamSummaryBar extends StatelessWidget {
                         children: [
                           Icon(icon, size: 16, color: accent),
                           const SizedBox(height: 2),
-                          Text(
-                            '$count',
+                          AnimatedNumberText(
+                            value: count.toDouble(),
+                            format: (value) => value.round().toString(),
                             style: theme.textTheme.titleMedium?.copyWith(
                               color: accent,
                               fontWeight: FontWeight.w800,

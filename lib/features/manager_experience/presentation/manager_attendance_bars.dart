@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:shiftly/core/localization/app_localizations.dart';
 import 'package:shiftly/core/theme/employee_design.dart';
+import 'package:shiftly/core/widgets/motion_helpers.dart';
 import 'package:shiftly/features/dashboard/domain/entities/manager_dashboard_summary.dart';
 
 List<Widget> buildManagerAttendanceBars(
@@ -32,38 +33,43 @@ Widget _bar(BuildContext ctx, String label, double? ratio, Color color) {
     label: ctx.tr(label),
     value: percentage,
     excludeSemantics: true,
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                ctx.tr(label),
-                style: const TextStyle(
-                  color: EmployeeDesign.heroText,
-                  fontSize: 13,
+    child: TweenAnimationBuilder<double>(
+      duration: motionDuration(ctx, 340),
+      tween: Tween(begin: 0, end: ratio ?? 0),
+      curve: Curves.easeOutCubic,
+      builder: (_, value, _) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  ctx.tr(label),
+                  style: const TextStyle(
+                    color: EmployeeDesign.heroText,
+                    fontSize: 13,
+                  ),
                 ),
               ),
-            ),
-            const SizedBox(width: 8),
-            Text(
-              percentage,
-              style: const TextStyle(color: Colors.white, fontSize: 13),
-            ),
-          ],
-        ),
-        const SizedBox(height: 4),
-        ClipRRect(
-          borderRadius: BorderRadius.circular(4),
-          child: LinearProgressIndicator(
-            value: ratio ?? 0,
-            minHeight: 6,
-            color: color,
-            backgroundColor: const Color(0xFF414966),
+              const SizedBox(width: 8),
+              Text(
+                ratio == null ? '—' : '${(value * 100).toStringAsFixed(0)}%',
+                style: const TextStyle(color: Colors.white, fontSize: 13),
+              ),
+            ],
           ),
-        ),
-      ],
+          const SizedBox(height: 4),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(4),
+            child: LinearProgressIndicator(
+              value: ratio == null ? 0 : value,
+              minHeight: 6,
+              color: color,
+              backgroundColor: const Color(0xFF414966),
+            ),
+          ),
+        ],
+      ),
     ),
   );
 }

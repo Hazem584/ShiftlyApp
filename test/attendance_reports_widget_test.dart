@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -14,14 +12,16 @@ import 'package:shiftly/features/reports/domain/report_export.dart';
 import 'package:shiftly/features/reports/presentation/attendance_reports_cubit.dart';
 import 'package:shiftly/features/reports/presentation/attendance_reports_screen.dart';
 
+import 'support/delayed_report_exporter.dart';
 import 'support/report_fixtures.dart';
+import 'support/test_report_delivery.dart';
 
 void main() {
   Future<void> mount(
     WidgetTester tester,
     AttendanceReportsCubit cubit, {
     Locale locale = const Locale('en'),
-    _Delivery? delivery,
+    TestReportDelivery? delivery,
     AttendanceReportExporter? exporter,
   }) async {
     await tester.pumpWidget(
@@ -39,7 +39,7 @@ void main() {
           ],
           home: ManagerAppearance(
             child: AttendanceReportsScreen(
-              fileDelivery: delivery ?? _Delivery(),
+              fileDelivery: delivery ?? TestReportDelivery(),
               exporter: exporter ?? AttendanceReportExporter(),
             ),
           ),
@@ -102,7 +102,7 @@ void main() {
         now: () => DateTime.utc(2026, 10, 10),
       )..bindSession(reportScope);
       addTearDown(cubit.close);
-      final delivery = _Delivery();
+      final delivery = TestReportDelivery();
       await mount(tester, cubit, delivery: delivery);
       await tester.tap(find.byType(DropdownButtonFormField<String>));
       await tester.pumpAndSettle();
@@ -148,16 +148,20 @@ void main() {
       now: () => DateTime.utc(2026, 10, 10),
     )..bindSession(reportScope);
     addTearDown(cubit.close);
-    final delivery = _Delivery();
-    final exporter = _DelayedExporter();
+    final delivery = TestReportDelivery();
+    final exporter = DelayedReportExporter();
     await mount(tester, cubit, delivery: delivery, exporter: exporter);
     await tester.scrollUntilVisible(
       find.byKey(const Key('report-export-excel')),
       250,
       scrollable: find.byType(Scrollable).first,
     );
-    await tester.tap(find.byKey(const Key('report-export-excel')));
+    final export = find.byKey(const Key('report-export-excel'));
+    await Scrollable.ensureVisible(tester.element(export), alignment: .5);
+    await tester.pumpAndSettle();
+    await tester.tap(export);
     await tester.pump();
+    expect(exporter.started, isTrue);
     cubit.bindSession(null);
     exporter.pending.complete(
       (await tester.runAsync(
@@ -190,27 +194,4 @@ class _Repository implements AttendanceReportRepository {
     }
     return fixtureReport(range: range);
   }
-}
-
-class _Delivery implements ReportFileDelivery {
-  final files = <ReportExportFile>[];
-  @override
-  Future<void> deliver(
-    ReportExportFile file, {
-    required ReportShareOrigin origin,
-    required bool Function() isCurrent,
-  }) async {
-    if (isCurrent()) files.add(file);
-  }
-}
-
-class _DelayedExporter extends AttendanceReportExporter {
-  final pending = Completer<ReportExportFile>();
-  @override
-  Future<ReportExportFile> create(
-    AttendanceReport report, {
-    required ReportFileFormat format,
-    required ReportLabels strings,
-    String? employeeId,
-  }) => pending.future;
 }

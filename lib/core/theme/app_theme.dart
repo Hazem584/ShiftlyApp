@@ -20,6 +20,17 @@ class AppTheme {
     final colorScheme = buildAppColorScheme(brightness, colors);
     return ThemeData(
       useMaterial3: true,
+      pageTransitionsTheme: PageTransitionsTheme(
+        builders: {
+          ...const PageTransitionsTheme().builders,
+          for (final platform in [
+            TargetPlatform.windows,
+            TargetPlatform.linux,
+            TargetPlatform.fuchsia,
+          ])
+            platform: const FadeForwardsPageTransitionsBuilder(),
+        },
+      ),
       fontFamily: 'Cairo',
       colorScheme: colorScheme,
       scaffoldBackgroundColor: colors.canvas,

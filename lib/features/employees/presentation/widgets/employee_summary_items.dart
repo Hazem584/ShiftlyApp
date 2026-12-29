@@ -8,14 +8,18 @@ employeeSummaryItems(EmployeeTeamSummary summary, ColorScheme colors) => [
     'Present',
     summary.present,
     Icons.check_circle_outline_rounded,
-    const Color(0xFF34D399),
+    colors.brightness == Brightness.dark
+        ? const Color(0xFF6EE7B7)
+        : const Color(0xFF086249),
   ),
   (
     EmployeeAttendanceFilter.late,
     'Late',
     summary.late,
     Icons.schedule_rounded,
-    const Color(0xFFF59E0B),
+    colors.brightness == Brightness.dark
+        ? const Color(0xFFFFCC83)
+        : const Color(0xFF864000),
   ),
   (
     EmployeeAttendanceFilter.absent,

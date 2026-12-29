@@ -56,6 +56,7 @@ class MockEmployeeRepository implements EmployeeRepository {
   }) async => paginateMockEmployees(
     await getEmployees(query: search),
     status: status,
+    attendance: attendance,
     page: page,
     limit: limit,
   );
@@ -75,10 +76,9 @@ class MockEmployeeRepository implements EmployeeRepository {
   }) async {
     final index = _employees.indexWhere((item) => item.id == membershipId);
     if (index < 0) throw Exception('Unable to load employee');
-    return _employees[index] = copyEmployeeWithStatus(
-      _employees[index],
-      status,
-    );
+    final updated = copyEmployeeWithStatus(_employees[index], status);
+    _employees[index] = updated;
+    return updated;
   }
 
   @override

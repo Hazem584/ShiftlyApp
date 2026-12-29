@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shiftly/core/constants/app_strings.dart';
 import 'package:shiftly/core/localization/app_localizations.dart';
+import 'package:shiftly/core/utils/app_haptics.dart';
+import 'package:shiftly/core/widgets/motion_helpers.dart';
 import 'package:shiftly/features/chat/presentation/cubit/chat_groups_cubit.dart';
 
 class AppBottomNavigation extends StatelessWidget {
@@ -27,9 +29,13 @@ class AppBottomNavigation extends StatelessWidget {
       BlocBuilder<ChatGroupsCubit, ChatGroupsState>(
         buildWhen: (before, after) => before.unreadCount != after.unreadCount,
         builder: (context, chat) => NavigationBar(
+          animationDuration: motionDuration(context, 240),
           key: const Key('manager-bottom-navigation'),
           selectedIndex: selectedIndex,
-          onDestinationSelected: onDestinationSelected,
+          onDestinationSelected: (index) {
+            if (index != selectedIndex) hapticSelection();
+            onDestinationSelected(index);
+          },
           destinations: [
             for (var index = 0; index < _destinations.length; index++)
               NavigationDestination(
@@ -41,7 +47,17 @@ class AppBottomNavigation extends StatelessWidget {
                   ),
                   child: Icon(_destinations[index].$1),
                 ),
-                selectedIcon: Icon(_destinations[index].$2),
+                selectedIcon: AnimatedScale(
+                  scale: index == selectedIndex ? 1.09 : 1,
+                  duration: motionDuration(context, 200),
+                  child: Badge(
+                    isLabelVisible: index == 3 && chat.unreadCount > 0,
+                    label: Text(
+                      chat.unreadCount > 99 ? '99+' : '${chat.unreadCount}',
+                    ),
+                    child: Icon(_destinations[index].$2),
+                  ),
+                ),
                 label: context.tr(_destinations[index].$3),
               ),
           ],

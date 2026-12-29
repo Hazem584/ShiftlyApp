@@ -3,6 +3,7 @@ import 'package:shiftly/core/localization/app_localizations.dart';
 import 'package:shiftly/core/widgets/busy_indicator.dart';
 import 'package:shiftly/core/widgets/motion_helpers.dart';
 import 'package:shiftly/features/breaks/application/shift_break_controller.dart';
+import 'package:shiftly/features/employee_experience/presentation/employee_break_timer.dart';
 
 class EmployeeBreakCardBody extends StatelessWidget {
   const EmployeeBreakCardBody({
@@ -53,22 +54,20 @@ class EmployeeBreakCardBody extends StatelessWidget {
         AnimatedSwitcher(
           duration: motionDuration(context, 220),
           child: running
-              ? Text(
-                  time,
-                  key: const ValueKey('break-timer'),
-                  textDirection: TextDirection.ltr,
-                  textAlign: TextAlign.center,
-                  semanticsLabel: context.tr('Break remaining {duration}', {
-                    'duration': duration,
-                  }),
-                  style: theme.textTheme.headlineMedium?.copyWith(
-                    color: low ? accent : null,
-                    fontFeatures: const [FontFeature.tabularFigures()],
-                  ),
+              ? EmployeeBreakTimer(
+                  remaining: breaks.totalSeconds == 0
+                      ? 0
+                      : (breaks.remaining.inMilliseconds /
+                                (1000 * breaks.totalSeconds))
+                            .clamp(0.0, 1.0),
+                  accent: accent,
+                  time: time,
+                  low: low,
+                  duration: duration,
                 )
               : const SizedBox.shrink(key: ValueKey('no-timer')),
         ),
-        if (breaks.totalSeconds > 0) ...[
+        if (!running && breaks.totalSeconds > 0) ...[
           const SizedBox(height: 12),
           LinearProgressIndicator(
             value: (available / breaks.totalSeconds).clamp(0, 1),

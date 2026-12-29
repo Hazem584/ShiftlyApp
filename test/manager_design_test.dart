@@ -6,6 +6,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shiftly/app.dart';
 import 'package:shiftly/core/localization/memory_language_store.dart';
 import 'package:shiftly/core/theme/theme_cubit.dart';
@@ -38,6 +39,7 @@ Future<void> _capture(WidgetTester tester, String name) async {
 
 void main() {
   setUpAll(loadDesignTestFonts);
+  setUp(() => SharedPreferences.setMockInitialValues({}));
   for (final locale in ['en', 'ar']) {
     for (final dark in [false, true]) {
       testWidgets(

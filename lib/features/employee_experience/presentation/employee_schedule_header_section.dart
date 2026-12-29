@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:shiftly/core/widgets/motion_entry.dart';
 import 'package:shiftly/features/employee_experience/presentation/employee_schedule_day_strip.dart';
 import 'package:shiftly/features/employee_experience/presentation/employee_schedule_week_header.dart';
 
@@ -36,12 +37,15 @@ class EmployeeScheduleHeaderSection extends StatelessWidget {
         onToday: onToday,
       ),
       const SizedBox(height: 12),
-      EmployeeScheduleDayStrip(
-        firstDay: firstDay,
-        lastDay: lastDay,
-        month: month,
-        timezone: timezone,
-        activeDays: activeDays,
+      MotionEntry(
+        key: ValueKey((month, firstDay)),
+        child: EmployeeScheduleDayStrip(
+          firstDay: firstDay,
+          lastDay: lastDay,
+          month: month,
+          timezone: timezone,
+          activeDays: activeDays,
+        ),
       ),
     ],
   );

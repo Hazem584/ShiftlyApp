@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shiftly/core/localization/app_localizations.dart';
 import 'package:shiftly/core/widgets/empty_state.dart';
+import 'package:shiftly/core/widgets/motion_entry.dart';
 import 'package:shiftly/core/widgets/refresh_progress_bar.dart';
 import 'package:shiftly/features/employees/presentation/cubit/employees_cubit.dart';
 import 'package:shiftly/features/employees/presentation/widgets/employee_list.dart';
@@ -41,41 +42,44 @@ class EmployeesLoadedBody extends StatelessWidget {
             ),
           ),
         Expanded(
-          child: state.employees.isEmpty
-              ? EmptyState(
-                  icon: !hasFilters
-                      ? Icons.group_add_outlined
-                      : Icons.person_search_outlined,
-                  title: !hasFilters
-                      ? 'No employees yet'
-                      : 'No matching employees',
-                  message: !hasFilters
-                      ? 'Invite your first team member to get started.'
-                      : 'Try another name or clear your search.',
-                  action: !hasFilters
-                      ? FilledButton.icon(
-                          onPressed: onInvite,
-                          icon: const Icon(Icons.add_rounded),
-                          label: Text(context.tr('Invite employee')),
-                        )
-                      : OutlinedButton.icon(
-                          onPressed: () => cubit.load(refresh: true),
-                          icon: const Icon(Icons.filter_alt_off_outlined),
-                          label: Text(context.tr('Clear filters')),
-                        ),
-                )
-              : EmployeeList(
-                  employees: state.employees,
-                  hasMore: state.hasMore,
-                  loadingMore: state.loadingMore,
-                  onLoadMore: cubit.loadMore,
-                  onRefresh: () => cubit.load(
-                    query: state.query,
-                    status: state.status,
-                    attendanceFilter: state.attendanceFilter,
-                    refresh: true,
+          child: MotionEntry(
+            key: ValueKey((state.query, state.status, state.attendanceFilter)),
+            child: state.employees.isEmpty
+                ? EmptyState(
+                    icon: !hasFilters
+                        ? Icons.group_add_outlined
+                        : Icons.person_search_outlined,
+                    title: !hasFilters
+                        ? 'No employees yet'
+                        : 'No matching employees',
+                    message: !hasFilters
+                        ? 'Invite your first team member to get started.'
+                        : 'Try another name or clear your search.',
+                    action: !hasFilters
+                        ? FilledButton.icon(
+                            onPressed: onInvite,
+                            icon: const Icon(Icons.add_rounded),
+                            label: Text(context.tr('Invite employee')),
+                          )
+                        : OutlinedButton.icon(
+                            onPressed: () => cubit.load(refresh: true),
+                            icon: const Icon(Icons.filter_alt_off_outlined),
+                            label: Text(context.tr('Clear filters')),
+                          ),
+                  )
+                : EmployeeList(
+                    employees: state.employees,
+                    hasMore: state.hasMore,
+                    loadingMore: state.loadingMore,
+                    onLoadMore: cubit.loadMore,
+                    onRefresh: () => cubit.load(
+                      query: state.query,
+                      status: state.status,
+                      attendanceFilter: state.attendanceFilter,
+                      refresh: true,
+                    ),
                   ),
-                ),
+          ),
         ),
       ],
     );

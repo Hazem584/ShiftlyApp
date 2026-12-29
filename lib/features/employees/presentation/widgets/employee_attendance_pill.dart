@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:shiftly/core/localization/app_localizations.dart';
 import 'package:shiftly/core/models/employee.dart';
+import 'package:shiftly/core/widgets/motion_helpers.dart';
 
 class EmployeeAttendancePill extends StatelessWidget {
   const EmployeeAttendancePill({super.key, required this.employee});
@@ -20,12 +21,16 @@ class EmployeeAttendancePill extends StatelessWidget {
             AttendanceStatus.present => (
               'On shift',
               Icons.check_circle_outline_rounded,
-              const Color(0xFF34D399),
+              colors.brightness == Brightness.dark
+                  ? const Color(0xFF6EE7B7)
+                  : const Color(0xFF086249),
             ),
             AttendanceStatus.late => (
               'Late',
               Icons.schedule_rounded,
-              const Color(0xFFF59E0B),
+              colors.brightness == Brightness.dark
+                  ? const Color(0xFFFFCC83)
+                  : const Color(0xFF864000),
             ),
             AttendanceStatus.absent => (
               'Absent',
@@ -44,25 +49,29 @@ class EmployeeAttendancePill extends StatelessWidget {
             colors.onSurfaceVariant,
           );
 
-    return Container(
+    return AnimatedContainer(
+      duration: motionDuration(context, 260),
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
         color: tone.withValues(alpha: 0.14),
         borderRadius: BorderRadius.circular(20),
       ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 13, color: tone),
-          const SizedBox(width: 5),
-          Text(
-            context.tr(label),
-            style: theme.textTheme.labelSmall?.copyWith(
-              color: tone,
-              fontWeight: FontWeight.w700,
+      child: AnimatedSize(
+        duration: motionDuration(context, 220),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, size: 13, color: tone),
+            const SizedBox(width: 5),
+            Text(
+              context.tr(label),
+              style: theme.textTheme.labelSmall?.copyWith(
+                color: tone,
+                fontWeight: FontWeight.w700,
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

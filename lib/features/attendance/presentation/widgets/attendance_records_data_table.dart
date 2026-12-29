@@ -7,12 +7,14 @@ class AttendanceRecordsDataTable extends StatelessWidget {
   const AttendanceRecordsDataTable({
     required this.records,
     required this.timezone,
+    this.changed = const {},
     this.onTap,
     this.trailing,
     super.key,
   });
 
   final List<AttendanceRecordApi> records;
+  final Set<String> changed;
   final String timezone;
   final ValueChanged<AttendanceRecordApi>? onTap;
   final Widget Function(AttendanceRecordApi record)? trailing;
@@ -46,6 +48,7 @@ class AttendanceRecordsDataTable extends StatelessWidget {
                   context,
                   record,
                   timezone,
+                  changed: changed.contains(record.id),
                   onTap: onTap == null ? null : () => onTap!(record),
                   trailing: trailing?.call(record),
                 ),

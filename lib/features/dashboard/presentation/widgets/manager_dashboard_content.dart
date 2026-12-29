@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shiftly/core/localization/app_localizations.dart';
+import 'package:shiftly/core/widgets/dashboard_refresh.dart';
+import 'package:shiftly/core/widgets/motion_entry.dart';
 import 'package:shiftly/core/widgets/refresh_progress_bar.dart';
 import 'package:shiftly/features/dashboard/domain/repositories/dashboard_repository.dart';
 import 'package:shiftly/features/dashboard/presentation/cubit/dashboard_cubit.dart';
@@ -24,7 +26,7 @@ class ManagerDashboardContent extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scope = context.read<DashboardCubit>().scope;
-    return RefreshIndicator(
+    return DashboardRefresh(
       onRefresh: () => context.read<DashboardCubit>().load(refresh: true),
       child: ListView(
         key: const Key('dashboard-content'),
@@ -53,9 +55,12 @@ class ManagerDashboardContent extends StatelessWidget {
               ),
             ),
           RefreshProgressBar(visible: state.refreshing),
-          ManagerAttendanceOverview(summary: data.summary),
+          MotionEntry(
+            order: 0,
+            child: ManagerAttendanceOverview(summary: data.summary),
+          ),
           const SizedBox(height: 12),
-          const DashboardActions.manager(),
+          MotionEntry(order: 1, child: const DashboardActions.manager()),
           const SizedBox(height: 20),
           ManagerReviewSummary(
             key: ValueKey(('reviews', scope)),

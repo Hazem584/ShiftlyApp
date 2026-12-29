@@ -46,6 +46,7 @@ List<Widget> buildManagerAttendanceListSections(
   if (state.pending.isNotEmpty) ...[
     const SizedBox(height: AppSpacing.l),
     AttendanceRecordsList(
+      key: const ValueKey('pending-records'),
       records: state.pending,
       timezone: timezone,
       title: context.tr('Pending attendance requests'),
@@ -65,6 +66,15 @@ List<Widget> buildManagerAttendanceListSections(
   if (state.records.isNotEmpty) ...[
     const SizedBox(height: AppSpacing.l),
     AttendanceRecordsList(
+      key: ValueKey((
+        'recent-records',
+        state.query.from,
+        state.query.to,
+        state.query.reviewStatus,
+        state.query.employeeMembershipId,
+        state.query.shiftStatus,
+      )),
+      highlightUpdates: state.page == 1,
       records: state.records,
       timezone: timezone,
       onTap: (r) => showManagerAttendanceDetails(context, r.id, timezone),

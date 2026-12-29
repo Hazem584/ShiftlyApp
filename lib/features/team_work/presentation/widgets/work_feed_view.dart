@@ -8,18 +8,22 @@ import 'package:shiftly/core/widgets/empty_state.dart';
 import 'package:shiftly/core/widgets/refresh_progress_bar.dart';
 import 'package:shiftly/features/team_work/presentation/cubit/work_feed_cubit.dart';
 
+import 'work_feed_cards.dart';
+
 class WorkFeedView<T> extends StatelessWidget {
   const WorkFeedView({
     super.key,
     required this.cubit,
     required this.itemBuilder,
     this.header,
+    this.animateReviews = false,
     this.itemFilter,
     this.itemSorter,
   });
   final WorkFeedCubit<T> cubit;
   final Widget Function(BuildContext, T, bool) itemBuilder;
   final Widget? header;
+  final bool animateReviews;
   final bool Function(T)? itemFilter;
   final int Function(T, T)? itemSorter;
 
@@ -45,11 +49,10 @@ class WorkFeedView<T> extends StatelessWidget {
                   key: const ValueKey('feed-content'),
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    for (final item in visible)
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 12),
-                        child: itemBuilder(context, item, state.busyId != null),
-                      ),
+                    buildFeedCards([
+                      for (final item in visible)
+                        itemBuilder(context, item, state.busyId != null),
+                    ], animateReviews: animateReviews),
                     if (state.hasMore)
                       TextButton(
                         onPressed: state.loadingMore

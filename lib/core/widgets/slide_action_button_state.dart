@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:shiftly/core/utils/app_haptics.dart';
+import 'package:shiftly/core/widgets/motion_helpers.dart';
 import 'package:shiftly/core/widgets/slide_action_button.dart';
 import 'package:shiftly/core/widgets/slide_action_track.dart';
 
@@ -30,14 +31,14 @@ class SlideActionButtonState extends State<SlideActionButton>
   void _reset() {
     _progress.animateBack(
       0,
-      duration: const Duration(milliseconds: 280),
+      duration: motionDuration(context, 280),
       curve: Curves.easeOutCubic,
     );
   }
 
   TickerFuture _finish() => _progress.animateTo(
     1,
-    duration: const Duration(milliseconds: 160),
+    duration: motionDuration(context, 160),
     curve: Curves.easeOutCubic,
   );
 

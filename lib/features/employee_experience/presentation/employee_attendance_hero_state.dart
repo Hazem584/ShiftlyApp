@@ -39,7 +39,7 @@ class EmployeeAttendanceHeroState extends State<EmployeeAttendanceHero> {
     final isOvertime =
         a.isOpen && a.scheduledEndAt != null && now.isAfter(a.scheduledEndAt!);
     final dark = Theme.of(context).brightness == Brightness.dark;
-    return Container(
+    final card = Container(
       key: const Key('employee-attendance-hero'),
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
@@ -66,6 +66,19 @@ class EmployeeAttendanceHeroState extends State<EmployeeAttendanceHero> {
           ),
         ],
       ),
+    );
+    if (MediaQuery.disableAnimationsOf(context)) return card;
+    return Hero(
+      tag: ('active-shift', a.workspaceId, a.id),
+      flightShuttleBuilder: (_, _, _, _, destination) => Material(
+        type: MaterialType.transparency,
+        child: SingleChildScrollView(
+          primary: false,
+          physics: const NeverScrollableScrollPhysics(),
+          child: (destination.widget as Hero).child,
+        ),
+      ),
+      child: card,
     );
   }
 }
