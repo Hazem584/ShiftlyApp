@@ -1,20 +1,22 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shiftly/core/widgets/success_mark.dart';
 import 'package:shiftly/features/team_work/domain/team_work_models.dart';
 import 'package:shiftly/features/team_work/presentation/widgets/assigned_team_task_tile.dart';
 
 void main() {
-  final task = AssignedTeamTask.fromJson({
+  AssignedTeamTask task(String status) => AssignedTeamTask.fromJson({
     'id': 'task',
     'assigneeMembershipId': 'member',
     'title': 'Check inventory',
-    'status': 'OPEN',
+    'status': status,
     'priority': 'HIGH',
     'createdAt': '2026-11-27T00:00:00Z',
   });
 
   Future<void> mount(
     WidgetTester tester, {
+    String status = 'OPEN',
     required bool manager,
     required ValueChanged<String> onStatus,
     required VoidCallback onRemind,
@@ -22,7 +24,7 @@ void main() {
     MaterialApp(
       home: Scaffold(
         body: AssignedTeamTaskTile(
-          task: task,
+          task: task(status),
           isManager: manager,
           busy: false,
           onStatus: onStatus,
@@ -32,6 +34,28 @@ void main() {
     ),
   );
 
+  testWidgets('assigned task follows confirmed progress and completion', (
+    tester,
+  ) async {
+    for (final status in ['OPEN', 'IN_PROGRESS', 'COMPLETED']) {
+      await mount(
+        tester,
+        manager: true,
+        status: status,
+        onStatus: (_) {},
+        onRemind: () {},
+      );
+      await tester.pumpAndSettle();
+      expect(
+        find.byType(SuccessMark),
+        status == 'COMPLETED' ? findsOneWidget : findsNothing,
+      );
+      expect(
+        find.byIcon(Icons.timelapse_rounded),
+        status == 'IN_PROGRESS' ? findsOneWidget : findsNothing,
+      );
+    }
+  });
   testWidgets('manager can request a reminder without changing status', (
     tester,
   ) async {

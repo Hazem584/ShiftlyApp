@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:shiftly/core/localization/app_localizations.dart';
 import 'package:shiftly/core/theme/employee_design.dart';
+import 'package:shiftly/core/widgets/motion_helpers.dart';
 
 class TaskProgressOverview extends StatelessWidget {
   const TaskProgressOverview({
@@ -46,12 +47,17 @@ class TaskProgressOverview extends StatelessWidget {
           ),
           const SizedBox(height: 16),
           if (known)
-            LinearProgressIndicator(
-              value: total == 0 ? 1 : done! / total,
-              minHeight: 4,
-              color: EmployeeDesign.mint,
-              backgroundColor: const Color(0xFF414966),
-              borderRadius: BorderRadius.circular(8),
+            TweenAnimationBuilder<double>(
+              tween: Tween(begin: 0, end: total == 0 ? 1 : done! / total),
+              duration: motionDuration(context, 380),
+              curve: Curves.easeOutCubic,
+              builder: (_, value, _) => LinearProgressIndicator(
+                value: value,
+                minHeight: 4,
+                color: EmployeeDesign.mint,
+                backgroundColor: const Color(0xFF414966),
+                borderRadius: BorderRadius.circular(8),
+              ),
             ),
         ],
       ),

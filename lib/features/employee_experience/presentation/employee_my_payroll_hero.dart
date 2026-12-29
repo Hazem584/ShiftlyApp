@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:shiftly/core/localization/app_localizations.dart';
 import 'package:shiftly/core/models/pay_type.dart';
 import 'package:shiftly/core/widgets/animated_number_text.dart';
-import 'package:shiftly/core/widgets/motion_helpers.dart';
+import 'package:shiftly/core/widgets/payroll_bands.dart';
 import 'package:shiftly/features/dashboard/domain/entities/employee_dashboard_summary.dart';
 
 class EmployeeMyPayrollHero extends StatelessWidget {
@@ -35,33 +35,27 @@ class EmployeeMyPayrollHero extends StatelessWidget {
         children: [
           Text(context.tr('Net payable'), style: theme.textTheme.labelMedium),
           const SizedBox(height: 4),
-          AnimatedSwitcher(
-            duration: motionDuration(context, 220),
-            transitionBuilder: (child, anim) => FadeTransition(
-              opacity: anim,
-              child: ScaleTransition(
-                scale: Tween<double>(begin: 0.94, end: 1).animate(anim),
-                child: child,
-              ),
+          if (hidden)
+            Text('••••••', key: const ValueKey('salary-masked'), style: style)
+          else ...[
+            AnimatedNumberText(
+              key: const ValueKey('salary-visible'),
+              value: summary.netPayMonth,
+              format: money,
+              style: style,
             ),
-            child: hidden
-                ? Text(
-                    money(summary.netPayMonth),
-                    key: const ValueKey('salary-masked'),
-                    style: style,
-                  )
-                : AnimatedNumberText(
-                    key: const ValueKey('salary-visible'),
-                    value: summary.netPayMonth,
-                    format: money,
-                    style: style,
-                  ),
-          ),
+            PayrollBands(
+              base: summary.basePayMonth,
+              overtime: summary.overtimePayMonth,
+              bonus: summary.bonusesMonth,
+              deductions: summary.deductionsMonth,
+            ),
+          ],
           if (summary.projectedMonthlyPay > 0 &&
               summary.payType != PayType.monthly) ...[
             const SizedBox(height: 6),
             Text(
-              '${context.tr('Estimated monthly')}: ${money(summary.projectedMonthlyPay)}',
+              '${context.tr('Estimated monthly')}: ${hidden ? '••••••' : money(summary.projectedMonthlyPay)}',
               style: theme.textTheme.bodySmall?.copyWith(
                 color: colors.onSurfaceVariant,
               ),

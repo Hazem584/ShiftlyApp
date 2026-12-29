@@ -6,6 +6,7 @@ import 'package:shiftly/core/theme/app_theme.dart';
 import 'package:shiftly/core/widgets/animated_number_text.dart';
 import 'package:shiftly/core/widgets/animated_press_scale.dart';
 import 'package:shiftly/core/widgets/live_pulse_dot.dart';
+import 'package:shiftly/core/widgets/payroll_bands.dart';
 import 'package:shiftly/features/dashboard/domain/entities/employee_dashboard_summary.dart';
 import 'package:shiftly/features/employee_experience/presentation/employee_attendance_hero_badge.dart';
 import 'package:shiftly/features/employee_experience/presentation/employee_my_payroll_hero.dart';
@@ -82,38 +83,43 @@ void main() {
     expect(tapped, isTrue);
   });
 
-  testWidgets('EmployeeMyPayrollHero cross-fades between visible and masked', (
-    tester,
-  ) async {
-    const summary = EmployeeDashboardSummary(
-      pendingLeaveRequests: 0,
-      approvedLeaveRequests: 0,
-      unreadNotifications: 0,
-      netPayMonth: 9000,
-    );
-    await tester.pumpWidget(
-      _host(
-        EmployeeMyPayrollHero(
-          summary: summary,
-          money: (v) => '${v.toStringAsFixed(0)} EGP',
+  testWidgets(
+    'EmployeeMyPayrollHero masks values and chart in the first frame',
+    (tester) async {
+      const summary = EmployeeDashboardSummary(
+        pendingLeaveRequests: 0,
+        approvedLeaveRequests: 0,
+        unreadNotifications: 0,
+        netPayMonth: 9000,
+        basePayMonth: 10000,
+        deductionsMonth: 1000,
+      );
+      await tester.pumpWidget(
+        _host(
+          EmployeeMyPayrollHero(
+            summary: summary,
+            money: (v) => '${v.toStringAsFixed(0)} EGP',
+          ),
         ),
-      ),
-    );
-    await tester.pumpAndSettle();
-    expect(find.text('9000 EGP'), findsOneWidget);
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('9000 EGP'), findsOneWidget);
+      expect(find.byType(PayrollBands), findsOneWidget);
 
-    await tester.pumpWidget(
-      _host(
-        EmployeeMyPayrollHero(
-          summary: summary,
-          money: (_) => '••••••',
-          hidden: true,
+      await tester.pumpWidget(
+        _host(
+          EmployeeMyPayrollHero(
+            summary: summary,
+            money: (v) => '$v EGP',
+            hidden: true,
+          ),
         ),
-      ),
-    );
-    await tester.pumpAndSettle();
-    expect(find.text('••••••'), findsOneWidget);
-  });
+      );
+      expect(find.text('9000 EGP'), findsNothing);
+      expect(find.byType(PayrollBands), findsNothing);
+      expect(find.text('••••••'), findsOneWidget);
+    },
+  );
 
   testWidgets(
     'badge uses LivePulseDot when open and ShiftProgressBar settles',

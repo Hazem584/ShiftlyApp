@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shiftly/core/localization/app_localizations.dart';
 import 'package:shiftly/core/widgets/hub_section_navigation.dart';
+import 'package:shiftly/core/widgets/motion_entry.dart';
 
 import '../../application/tasks_cubit.dart';
 
@@ -51,10 +52,13 @@ Widget buildTasksFilterChips(BuildContext context, TasksState state) {
     runSpacing: 8,
     children: [
       ChoiceChip(
-        label: Text(
-          context.tr('Open {count}', {
-            'count': state.openTotal?.toString() ?? '—',
-          }),
+        label: MotionEntry(
+          key: ValueKey(state.openTotal),
+          child: Text(
+            context.tr('Open {count}', {
+              'count': state.openTotal?.toString() ?? '—',
+            }),
+          ),
         ),
         selected: !state.completed,
         onSelected: state.saving
@@ -62,10 +66,13 @@ Widget buildTasksFilterChips(BuildContext context, TasksState state) {
             : (_) => cubit.load(completed: false, page: 1),
       ),
       ChoiceChip(
-        label: Text(
-          context.tr('Completed {count}', {
-            'count': state.doneTotal?.toString() ?? '—',
-          }),
+        label: MotionEntry(
+          key: ValueKey(state.doneTotal),
+          child: Text(
+            context.tr('Completed {count}', {
+              'count': state.doneTotal?.toString() ?? '—',
+            }),
+          ),
         ),
         selected: state.completed,
         onSelected: state.saving

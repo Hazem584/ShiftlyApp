@@ -5,6 +5,7 @@ import 'package:shiftly/features/attendance/domain/repositories/leave_request_re
 import 'package:shiftly/features/attendance/presentation/utils/leave_request_display_formatters.dart';
 import 'package:shiftly/features/attendance/presentation/widgets/leave_detail_row.dart';
 import 'package:shiftly/features/attendance/presentation/widgets/leave_request_display.dart';
+import 'package:shiftly/features/attendance/presentation/widgets/leave_timeline.dart';
 import 'package:shiftly/features/manager_experience/presentation/manager_dialog.dart';
 
 class LeaveRequestDetailsDialog extends StatelessWidget {
@@ -57,30 +58,7 @@ class LeaveRequestDetailsDialog extends StatelessWidget {
           const SizedBox(height: 8),
           LeaveDetailRow(icon: Icons.notes_rounded, text: request.reason),
           const SizedBox(height: 8),
-          LeaveDetailRow(
-            icon: Icons.schedule_rounded,
-            text: context.tr('Submitted: {value1}', {
-              'value1': _formatDate(context, request.createdAt),
-            }),
-          ),
-          if (request.reviewedAt != null) ...[
-            const SizedBox(height: 8),
-            LeaveDetailRow(
-              icon: Icons.fact_check_outlined,
-              text: context.tr('Reviewed: {value1}', {
-                'value1': _formatDate(context, request.reviewedAt!),
-              }),
-            ),
-          ],
-          if (request.rejectionReason?.isNotEmpty == true) ...[
-            const SizedBox(height: 8),
-            LeaveDetailRow(
-              icon: Icons.info_outline,
-              text: context.tr('Rejection reason: {value1}', {
-                'value1': (request.rejectionReason).toString(),
-              }),
-            ),
-          ],
+          LeaveTimeline(request: request, timezone: timezone),
         ],
       ),
     ),

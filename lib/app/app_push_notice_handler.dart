@@ -8,6 +8,8 @@ import 'package:shiftly/app/app_push_notice_opener.dart';
 import 'package:shiftly/features/notifications/domain/entities/push_notice.dart';
 import 'package:shiftly/features/notifications/domain/repositories/notification_repository.dart';
 
+import 'foreground_notice_cue.dart';
+
 class AppPushNoticeHandler {
   const AppPushNoticeHandler({
     required this.composition,
@@ -65,6 +67,11 @@ class AppPushNoticeHandler {
           'taskId': notice.taskId,
         }),
       );
+      if (isMounted() && app.tasksCubit.scope == scope) {
+        showForegroundNoticeCue(
+          app.router.routerDelegate.navigatorKey.currentState?.overlay,
+        );
+      }
     } catch (_) {
       // A stale message or a disabled OS channel may prevent presentation.
     }

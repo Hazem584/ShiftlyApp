@@ -103,18 +103,23 @@ void main() {
     await tester.pumpWidget(_app());
     await tester.pumpAndSettle();
 
+    await tester.ensureVisible(find.byKey(const Key('payroll-row-overtime')));
     await tester.tap(find.byKey(const Key('payroll-row-overtime')));
     await tester.pumpAndSettle();
     expect(find.text('Overtime breakdown'), findsOneWidget);
     Navigator.of(tester.element(find.text('Overtime breakdown'))).pop();
     await tester.pumpAndSettle();
 
+    await tester.ensureVisible(find.byKey(const Key('payroll-row-lateness')));
     await tester.tap(find.byKey(const Key('payroll-row-lateness')));
     await tester.pumpAndSettle();
     expect(find.text('Lateness breakdown'), findsOneWidget);
     Navigator.of(tester.element(find.text('Lateness breakdown'))).pop();
     await tester.pumpAndSettle();
 
+    await tester.ensureVisible(
+      find.byKey(const Key('toggle-salary-visibility')),
+    );
     await tester.tap(find.byKey(const Key('toggle-salary-visibility')));
     await tester.pumpAndSettle();
     expect(find.text('••••••'), findsWidgets);

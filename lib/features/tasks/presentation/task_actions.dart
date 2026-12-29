@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shiftly/core/localization/app_localizations.dart';
+import 'package:shiftly/core/utils/app_haptics.dart';
+import 'package:shiftly/core/widgets/status_snack.dart';
+import 'package:shiftly/core/widgets/success_mark.dart';
 
 import '../application/tasks_cubit.dart';
 import '../domain/personal_task.dart';
@@ -47,8 +50,14 @@ Future<bool> togglePersonalTask(BuildContext context, PersonalTask task) async {
   final success = await cubit.toggle(task);
   if (success && context.mounted && cubit.scope == scope) {
     final msg = task.completed ? 'Task reopened' : 'Task complete';
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text(context.tr(msg))));
+    hapticLight();
+    showStatusSnack(
+      context,
+      context.tr(msg),
+      task.completed
+          ? const Icon(Icons.undo_rounded)
+          : const SuccessMark(size: 26),
+    );
   }
   return success;
 }

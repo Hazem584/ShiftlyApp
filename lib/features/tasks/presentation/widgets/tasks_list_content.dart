@@ -68,9 +68,10 @@ class TasksListContent extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 24),
               sliver: SliverList.builder(
                 itemCount: state.items.length,
-                itemBuilder: (context, index) {
+                itemBuilder: (_, index) {
                   final task = state.items[index];
                   return Padding(
+                    key: ValueKey(task.id),
                     padding: const EdgeInsets.only(bottom: 12),
                     child: TaskCard(
                       task: task,

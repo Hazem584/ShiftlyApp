@@ -13,7 +13,9 @@ class EmployeePayrollRowTile extends StatelessWidget {
     final valueColor = row.isNegative
         ? colors.error
         : row.isPositive
-        ? const Color(0xFF10B981)
+        ? (colors.brightness == Brightness.dark
+              ? Colors.tealAccent.shade100
+              : Colors.teal.shade800)
         : colors.onSurface;
     final content = ConstrainedBox(
       constraints: BoxConstraints(minHeight: onTap != null ? 44 : 28),
@@ -30,14 +32,17 @@ class EmployeePayrollRowTile extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 8),
-            Text(
-              row.value,
-              textAlign: TextAlign.end,
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: valueColor,
-                fontWeight: (onTap != null || row.isPositive || row.isNegative)
-                    ? FontWeight.w700
-                    : FontWeight.w500,
+            Flexible(
+              child: Text(
+                row.value,
+                textAlign: TextAlign.end,
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  color: valueColor,
+                  fontWeight:
+                      (onTap != null || row.isPositive || row.isNegative)
+                      ? FontWeight.w700
+                      : FontWeight.w500,
+                ),
               ),
             ),
             if (onTap != null) ...[

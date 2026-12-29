@@ -12,11 +12,27 @@ class EmployeeAttendanceHeroState extends State<EmployeeAttendanceHero> {
   Timer? _ticker;
 
   @override
-  void initState() {
-    super.initState();
-    _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
-      if (mounted && TickerMode.valuesOf(context).enabled) setState(() {});
-    });
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _syncTimer();
+  }
+
+  @override
+  void didUpdateWidget(EmployeeAttendanceHero oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.attendance.isOpen != widget.attendance.isOpen) _syncTimer();
+  }
+
+  void _syncTimer() {
+    if (!widget.attendance.isOpen || !TickerMode.valuesOf(context).enabled) {
+      _ticker?.cancel();
+      _ticker = null;
+      return;
+    }
+    _ticker ??= Timer.periodic(
+      const Duration(seconds: 1),
+      (_) => setState(() {}),
+    );
   }
 
   @override

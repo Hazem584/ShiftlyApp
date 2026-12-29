@@ -61,6 +61,7 @@ class AssignedTeamTasksContent extends StatelessWidget {
                   ...state.items.where((task) => task.id != taskId),
                 ])
                   AssignedTeamTaskTile(
+                    key: ValueKey(task.id),
                     task: task,
                     isManager: isManager,
                     busy: state.busyId != null,

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:shiftly/core/localization/app_localizations.dart';
 import 'package:shiftly/core/widgets/motion_helpers.dart';
+import 'package:shiftly/core/widgets/unread_badge.dart';
 
 List<NavigationDestination> buildEmployeeDestinations(
   BuildContext context,
@@ -12,15 +13,8 @@ List<NavigationDestination> buildEmployeeDestinations(
     duration: motionDuration(context, 200),
     child: icon,
   );
-  Widget chatBadge(IconData icon) => Badge(
-    isLabelVisible: unreadCount > 0,
-    label: Text(
-      unreadCount > 99
-          ? '99+'
-          : context.tr('{value1}', {'value1': '$unreadCount'}),
-    ),
-    child: Icon(icon),
-  );
+  Widget chatBadge(IconData icon) =>
+      UnreadBadge(count: unreadCount, child: Icon(icon));
   return [
     NavigationDestination(
       icon: const Icon(Icons.home_outlined),

@@ -5,6 +5,7 @@ import 'package:shiftly/features/attendance/domain/repositories/leave_request_re
 import 'package:shiftly/features/attendance/presentation/cubit/employee_leave_requests_cubit.dart';
 import 'package:shiftly/features/attendance/presentation/utils/leave_request_display_formatters.dart';
 import 'package:shiftly/features/attendance/presentation/widgets/leave_request_display.dart';
+import 'package:shiftly/features/attendance/presentation/widgets/leave_timeline.dart';
 
 import 'employee_leave_cancel_hint.dart';
 import 'employee_tile.dart';
@@ -35,12 +36,6 @@ class EmployeeLeaveDetailsBody extends StatelessWidget {
           to.day,
         ).difference(DateTime.utc(from.year, from.month, from.day)).inDays +
         1;
-    final statusTitle = switch (request.status) {
-      LeaveRequestStatus.pending => 'Awaiting manager review',
-      LeaveRequestStatus.approved => 'Approved',
-      LeaveRequestStatus.rejected => 'Manager feedback',
-      _ => 'Cancelled',
-    };
     return ListView(
       padding: const EdgeInsets.all(24),
       children: [
@@ -65,21 +60,7 @@ class EmployeeLeaveDetailsBody extends StatelessWidget {
           icon: Icons.description_outlined,
         ),
         const SizedBox(height: 14),
-        EmployeeTile(
-          title: context.tr(statusTitle),
-          subtitle:
-              request.rejectionReason ??
-              context.tr('Submitted {time}', {'time': date(request.createdAt)}),
-          icon: Icons.schedule_outlined,
-        ),
-        if (request.reviewedAt != null) ...[
-          const SizedBox(height: 14),
-          EmployeeTile(
-            title: context.tr('Reviewed'),
-            subtitle: date(request.reviewedAt!),
-            icon: Icons.fact_check_outlined,
-          ),
-        ],
+        LeaveTimeline(request: request, timezone: timezone),
         if (request.canCancel) ...[
           const SizedBox(height: 14),
           const EmployeeLeaveCancelHint(),

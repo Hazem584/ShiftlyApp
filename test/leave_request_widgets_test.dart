@@ -8,6 +8,7 @@ import 'package:shiftly/features/attendance/domain/entities/shift_models.dart';
 import 'package:shiftly/features/attendance/domain/repositories/leave_request_repository.dart';
 import 'package:shiftly/features/attendance/presentation/cubit/employee_leave_requests_cubit.dart';
 import 'package:shiftly/features/attendance/presentation/widgets/employee_leave_requests_panel.dart';
+import 'package:shiftly/features/attendance/presentation/widgets/leave_timeline.dart';
 import 'package:shiftly/features/auth/domain/entities/current_user.dart';
 
 const _scope = FeatureSessionScope(
@@ -104,6 +105,32 @@ class _Repository implements LeaveRequestRepository {
 }
 
 void main() {
+  testWidgets('leave timeline follows status without inventing a review date', (
+    tester,
+  ) async {
+    for (final (status, title) in [
+      (LeaveRequestStatus.pending, 'Awaiting manager review'),
+      (LeaveRequestStatus.approved, 'Leave approved'),
+      (LeaveRequestStatus.rejected, 'Leave rejected'),
+      (LeaveRequestStatus.cancelled, 'Request cancelled'),
+      (LeaveRequestStatus.unknown, 'Unknown'),
+    ]) {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: LeaveTimeline(
+              request: _record('record', status),
+              timezone: 'Etc/UTC',
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text(title), findsOneWidget);
+      expect(find.textContaining('Submitted:'), findsOneWidget);
+      expect(find.textContaining('Reviewed:'), findsNothing);
+    }
+  });
   testWidgets(
     'employee leave panel renders all statuses, reason, and cancellation confirmation',
     (tester) async {
