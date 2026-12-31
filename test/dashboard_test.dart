@@ -245,7 +245,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.text('Hello, Ahmed Mohamed'), findsOneWidget);
+    expect(find.text('Afternoon, Ahmed Mohamed'), findsOneWidget);
     expect(find.byKey(const Key('employee-attendance-gate')), findsOneWidget);
     await tester.scrollUntilVisible(
       find.byKey(const Key('employee-tasks-preview')),

@@ -62,20 +62,31 @@ class ManagerDashboardContent extends StatelessWidget {
             child: ManagerAttendanceOverview(summary: data.summary),
           ),
           const SizedBox(height: 12),
-          ManagerReviewSummary(
-            key: ValueKey(('reviews', scope)),
-            refreshToken: data.generatedAt,
-            workspaceId: scope?.workspaceId ?? '',
+          MotionEntry(
+            order: 1,
+            child: ManagerReviewSummary(
+              key: ValueKey(('reviews', scope)),
+              refreshToken: data.generatedAt,
+              workspaceId: scope?.workspaceId ?? '',
+            ),
           ),
           const SizedBox(height: 12),
-          MotionEntry(order: 1, child: const DashboardActions.manager()),
+          MotionEntry(order: 2, child: const DashboardActions.manager()),
           ManagerFocus(data),
           if (data.summary.totalCheckInsMonth > 0) ...[
             const SizedBox(height: 16),
-            ManagerPunctualityCard(summary: data.summary),
+            MotionEntry(
+              order: 3,
+              child: ManagerPunctualityCard(summary: data.summary),
+            ),
           ],
           if (scope != null && scope.workspaceId.isNotEmpty)
-            ManagerExpiringDocumentsCard(workspaceId: scope.workspaceId),
+            MotionEntry(
+              order: 3,
+              child: ManagerExpiringDocumentsCard(
+                workspaceId: scope.workspaceId,
+              ),
+            ),
         ],
       ),
     );

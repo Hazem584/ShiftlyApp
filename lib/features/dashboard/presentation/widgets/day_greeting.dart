@@ -20,27 +20,38 @@ class DayGreeting extends StatelessWidget {
         : active.clockedOutAt == null
         ? 'On shift'
         : 'Shift completed';
-    final greeting = context.tr(
-      morning
-          ? 'Good morning'
-          : evening
-          ? 'Good evening'
-          : 'Good afternoon',
-    );
-    return Row(
+    final greeting = morning
+        ? 'Morning, {name}'
+        : evening
+        ? 'Evening, {name}'
+        : 'Afternoon, {name}';
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Icon(
-          evening ? Icons.nightlight_outlined : Icons.wb_sunny_outlined,
-          color: Theme.of(context).colorScheme.primary,
-          size: 18,
-        ),
-        const SizedBox(width: 8),
-        Expanded(
+        Semantics(
+          header: true,
           child: Text(
-            status.isEmpty ? greeting : '$greeting  ·  ${context.tr(status)}',
-            style: Theme.of(context).textTheme.labelLarge,
+            context.tr(greeting, {'name': data.employee.fullName}),
+            style: Theme.of(context).textTheme.headlineSmall,
           ),
         ),
+        if (status.isNotEmpty)
+          Row(
+            children: [
+              Icon(
+                evening ? Icons.nightlight_outlined : Icons.wb_sunny_outlined,
+                color: Theme.of(context).colorScheme.primary,
+                size: 18,
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  context.tr(status),
+                  style: Theme.of(context).textTheme.labelLarge,
+                ),
+              ),
+            ],
+          ),
       ],
     );
   }

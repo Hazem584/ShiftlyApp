@@ -1,12 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:shiftly/core/localization/app_localizations.dart';
 import 'package:shiftly/core/theme/app_palette.dart';
+import 'package:shiftly/core/widgets/animated_band.dart';
 import 'package:shiftly/features/dashboard/domain/entities/manager_dashboard_summary.dart';
 
+import 'manager_punctuality_header.dart';
 import 'top_punctual_employee.dart';
 
 class ManagerPunctualityCard extends StatelessWidget {
   const ManagerPunctualityCard({required this.summary, super.key});
+
   final ManagerDashboardSummary summary;
 
   @override
@@ -35,40 +38,10 @@ class ManagerPunctualityCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
-              children: [
-                Icon(
-                  Icons.verified_outlined,
-                  size: 20,
-                  color: theme.colorScheme.primary,
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    context.tr('Monthly punctuality'),
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 4,
-                  ),
-                  decoration: BoxDecoration(
-                    color: badgeColor.withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(999),
-                  ),
-                  child: Text(
-                    '$rate%',
-                    style: theme.textTheme.labelLarge?.copyWith(
-                      color: badgeColor,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                ),
-              ],
+            managerPunctualityHeader(
+              context,
+              rate: rate,
+              badgeColor: badgeColor,
             ),
             const SizedBox(height: 8),
             Text(
@@ -77,6 +50,10 @@ class ManagerPunctualityCard extends StatelessWidget {
                 color: palette.textSecondary,
               ),
             ),
+            const SizedBox(height: 10),
+            AnimatedBand([
+              ((rate / 100).clamp(0.0, 1.0), badgeColor),
+            ], track: badgeColor.withValues(alpha: 0.14)),
             if (top != null) ...[
               const Divider(height: 22),
               topPunctualEmployee(context, top.fullName, top.punctualityRate),

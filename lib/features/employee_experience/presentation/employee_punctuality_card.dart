@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:shiftly/core/localization/app_localizations.dart';
 import 'package:shiftly/core/theme/app_palette.dart';
+import 'package:shiftly/core/widgets/animated_band.dart';
+import 'package:shiftly/core/widgets/animated_number_text.dart';
 import 'package:shiftly/features/dashboard/domain/entities/employee_dashboard_summary.dart';
 import 'package:shiftly/features/employee_experience/presentation/employee_punctuality_streak_pill.dart';
 
@@ -57,8 +59,9 @@ class EmployeePunctualityCard extends StatelessWidget {
                       ],
                     ),
                   ),
-                  Text(
-                    '$rate%',
+                  AnimatedNumberText(
+                    value: rate.toDouble(),
+                    format: (v) => '${v.round()}%',
                     style: theme.textTheme.titleMedium?.copyWith(
                       color: badgeColor,
                       fontWeight: FontWeight.w800,
@@ -67,15 +70,9 @@ class EmployeePunctualityCard extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 12),
-              ClipRRect(
-                borderRadius: BorderRadius.circular(6),
-                child: LinearProgressIndicator(
-                  minHeight: 6,
-                  value: (rate / 100).clamp(0.0, 1.0),
-                  backgroundColor: badgeColor.withValues(alpha: 0.14),
-                  valueColor: AlwaysStoppedAnimation(badgeColor),
-                ),
-              ),
+              AnimatedBand([
+                ((rate / 100).clamp(0.0, 1.0), badgeColor),
+              ], track: badgeColor.withValues(alpha: 0.14)),
               if (count >= 5)
                 Chip(
                   avatar: const Icon(Icons.emoji_events_outlined),

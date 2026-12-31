@@ -417,7 +417,12 @@ void main() {
   ) async {
     await _pumpRole(tester, WorkspaceRole.employee);
     expect(find.byKey(const Key('employee-dashboard-content')), findsOneWidget);
-    expect(find.text('Hello, Preview employee'), findsOneWidget);
+    expect(
+      find.textContaining(
+        RegExp(r'^(Morning|Afternoon|Evening), Preview employee$'),
+      ),
+      findsOneWidget,
+    );
     expect(find.text('Home'), findsOneWidget);
     expect(find.text('Profile'), findsOneWidget);
     expect(find.byKey(const Key('manager-bottom-navigation')), findsNothing);

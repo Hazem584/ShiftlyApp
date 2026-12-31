@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:shiftly/core/localization/app_localizations.dart';
 import 'package:shiftly/core/theme/app_palette.dart';
+import 'package:shiftly/core/widgets/brand_loading_bar.dart';
+import 'package:shiftly/core/widgets/brand_logo_halo.dart';
+import 'package:shiftly/core/widgets/motion_entry.dart';
 import 'package:shiftly/core/widgets/splash_mark.dart';
 
 class BrandSessionLoading extends StatelessWidget {
@@ -38,7 +41,11 @@ class BrandSessionLoading extends StatelessWidget {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  SplashMark(manager: manager, accent: accent),
+                  if (manager == null) ...[
+                    const BrandLogoHalo(size: 108),
+                    const SizedBox(height: 12),
+                  ] else
+                    SplashMark(manager: manager, accent: accent),
                   if (manager != null)
                     Text(
                       context.tr(
@@ -52,19 +59,26 @@ class BrandSessionLoading extends StatelessWidget {
                           ),
                     ),
                   const SizedBox(height: 8),
-                  Text(
-                    context.tr(subtitle),
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontFamily: 'Cairo',
-                      color: dark
-                          ? const Color(0xFFB2BDD4)
-                          : const Color(0xFF52607A),
-                      fontSize: 16,
-                      height: 1.6,
-                      fontWeight: FontWeight.w500,
+                  MotionEntry(
+                    order: 1,
+                    child: Text(
+                      context.tr(subtitle),
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontFamily: 'Cairo',
+                        color: dark
+                            ? const Color(0xFFB2BDD4)
+                            : const Color(0xFF52607A),
+                        fontSize: 16,
+                        height: 1.6,
+                        fontWeight: FontWeight.w500,
+                      ),
                     ),
                   ),
+                  if (manager == null) ...[
+                    const SizedBox(height: 22),
+                    const MotionEntry(order: 2, child: BrandLoadingBar()),
+                  ],
                 ],
               ),
             ),

@@ -7,6 +7,7 @@ import 'package:shiftly/core/theme/app_palette.dart';
 import 'package:shiftly/core/widgets/refresh_progress_bar.dart';
 import 'package:shiftly/features/dashboard/domain/repositories/dashboard_repository.dart';
 import 'package:shiftly/features/dashboard/presentation/cubit/dashboard_cubit.dart';
+import 'package:shiftly/features/dashboard/presentation/widgets/workspace_badge_pill.dart';
 import 'package:shiftly/features/notifications/presentation/inbox_button.dart';
 
 import 'day_greeting.dart';
@@ -34,28 +35,19 @@ class EmployeeDashboardHeader extends StatelessWidget {
         Row(
           children: [
             Expanded(
-              child: Text(
-                (workspace?.name ?? context.tr('Employee workspace'))
-                    .toUpperCase(),
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                  color: colors.textSecondary,
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: WorkspaceBadgePill(
+                  label: (workspace?.name ?? context.tr('Employee workspace'))
+                      .toUpperCase(),
                 ),
               ),
             ),
             InboxButton(data.summary.unreadNotifications),
           ],
         ),
-        DayGreeting(data),
         const SizedBox(height: 14),
-        Semantics(
-          header: true,
-          child: Text(
-            context.tr('Hello, {name}', {'name': data.employee.fullName}),
-            style: Theme.of(context).textTheme.headlineSmall,
-          ),
-        ),
+        DayGreeting(data),
         const SizedBox(height: 6),
         Text(
           DateFormat(

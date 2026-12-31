@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:shiftly/core/utils/app_haptics.dart';
+import 'package:shiftly/core/widgets/animated_press_scale.dart';
 
 class EmployeeTile extends StatelessWidget {
   const EmployeeTile({
@@ -9,27 +11,37 @@ class EmployeeTile extends StatelessWidget {
     this.trailing,
     super.key,
   });
+
   final String title;
   final String? subtitle;
   final IconData icon;
   final VoidCallback? onTap;
   final Widget? trailing;
+
   @override
-  Widget build(BuildContext context) => Semantics(
-    button: onTap != null ? true : null,
-    child: Card(
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final card = Card(
       child: InkWell(
         borderRadius: BorderRadius.circular(16),
-        onTap: onTap,
+        onTap: onTap == null
+            ? null
+            : () {
+                hapticSelection();
+                onTap!();
+              },
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 18),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(
-                icon,
-                size: 22,
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: colors.primaryContainer.withValues(alpha: 0.55),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(icon, size: 20, color: colors.primary),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -57,6 +69,10 @@ class EmployeeTile extends StatelessWidget {
           ),
         ),
       ),
-    ),
-  );
+    );
+    return Semantics(
+      button: onTap != null ? true : null,
+      child: onTap != null ? AnimatedPressScale(child: card) : card,
+    );
+  }
 }
