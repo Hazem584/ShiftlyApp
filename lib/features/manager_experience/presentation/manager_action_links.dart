@@ -16,8 +16,11 @@ class ManagerActionLinks extends StatelessWidget {
     builder: (context, constraints) {
       final colors = Theme.of(context).colorScheme;
       const gap = 12.0;
-      final twoCols = constraints.maxWidth >= 300;
-      final width = twoCols
+      final large = MediaQuery.textScalerOf(context).scale(14) > 18;
+      final twoCols = constraints.maxWidth >= (large ? 500 : 300);
+      final width = constraints.maxWidth >= 900 && !large
+          ? (constraints.maxWidth - 3 * gap) / 4
+          : twoCols
           ? (constraints.maxWidth - gap) / 2
           : constraints.maxWidth;
       final links = [

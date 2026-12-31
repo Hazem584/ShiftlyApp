@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import 'package:shiftly/core/localization/app_localizations.dart';
 import 'package:shiftly/core/utils/workspace_time.dart';
 import 'package:shiftly/features/dashboard/domain/repositories/dashboard_repository.dart';
+import 'package:shiftly/features/notifications/presentation/inbox_button.dart';
 import 'package:shiftly/features/profile/presentation/cubit/profile_cubit.dart';
 
 class ManagerDashboardHeader extends StatelessWidget {
@@ -30,13 +31,21 @@ class ManagerDashboardHeader extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          workspaceName?.isNotEmpty == true
-              ? workspaceName!
-              : context.tr('Workspace'),
-          style: Theme.of(context).textTheme.labelLarge
-              ?.copyWith(color: Theme.of(context).colorScheme.primary),
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                workspaceName?.isNotEmpty == true
+                    ? workspaceName!
+                    : context.tr('Workspace'),
+                style: Theme.of(context).textTheme.labelLarge
+                    ?.copyWith(color: Theme.of(context).colorScheme.primary),
+              ),
+            ),
+            InboxButton(data.summary.unreadNotifications),
+          ],
         ),
+
         const SizedBox(height: 10),
         Semantics(
           header: true,

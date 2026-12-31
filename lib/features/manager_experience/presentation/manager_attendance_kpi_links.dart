@@ -80,7 +80,7 @@ Widget managerAttendanceDetailCounts(
       ),
       () {
         hapticSelection();
-        context.go('/work?tab=requests');
+        context.go('/work?tab=leave');
       },
     ),
   ],

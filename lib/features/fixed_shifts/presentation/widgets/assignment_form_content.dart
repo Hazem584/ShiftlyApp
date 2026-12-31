@@ -4,9 +4,9 @@ import 'package:shiftly/core/utils/workspace_time.dart';
 import 'package:shiftly/features/fixed_shifts/domain/repositories/fixed_shift_repository.dart';
 import 'package:shiftly/features/fixed_shifts/presentation/widgets/active_template_selector.dart';
 
-export 'confirm_assignment_dialog.dart';
+import 'shift_drop_days.dart';
 
-const _weekdayLabels = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+export 'confirm_assignment_dialog.dart';
 
 Widget buildAssignmentFormContent({
   required BuildContext context,
@@ -59,18 +59,14 @@ Widget buildAssignmentFormContent({
           style: Theme.of(context).textTheme.titleMedium,
         ),
         const SizedBox(height: 8),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            for (var day = 0; day < 7; day++)
-              FilterChip(
-                key: Key('weekday-$day'),
-                label: Text(context.tr(_weekdayLabels[day])),
-                selected: days.contains(day),
-                onSelected: busy ? null : (sel) => onDayToggled(day, sel),
-              ),
-          ],
+        ShiftDropDays(
+          days: days,
+          busy: busy,
+          onDayToggled: onDayToggled,
+          template: templates
+              ?.where((v) => v.id == templateId && v.active)
+              .firstOrNull
+              ?.name,
         ),
         const SizedBox(height: 16),
         OutlinedButton.icon(

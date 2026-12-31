@@ -24,6 +24,7 @@ class AppTheme {
         builders: {
           ...const PageTransitionsTheme().builders,
           for (final platform in [
+            TargetPlatform.android,
             TargetPlatform.windows,
             TargetPlatform.linux,
             TargetPlatform.fuchsia,

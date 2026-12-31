@@ -9,6 +9,7 @@ import 'package:shiftly/features/reports/presentation/widgets/report_analytics_c
 
 import 'report_exports.dart';
 import 'report_payroll_links.dart';
+import 'widgets/month_comparison.dart';
 
 List<Widget> buildReportOverviewSection(
   BuildContext context, {
@@ -47,6 +48,12 @@ List<Widget> buildReportOverviewSection(
     ),
     const SizedBox(height: 12),
     ReportAnalyticsCard(report: report, employeeId: state.employeeId),
+    if (state.period == ReportPeriod.monthly && !busy)
+      MonthComparison(
+        key: ObjectKey(report),
+        report: report,
+        employee: state.employeeId,
+      ),
     const SizedBox(height: 12),
     ...reportExports(
       context,

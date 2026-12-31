@@ -3,6 +3,8 @@ import 'package:shiftly/core/localization/app_localizations.dart';
 import 'package:shiftly/core/theme/app_palette.dart';
 import 'package:shiftly/core/widgets/motion_entry.dart';
 
+import 'motion_helpers.dart';
+
 class EmptyState extends StatelessWidget {
   const EmptyState({
     required this.icon,
@@ -31,10 +33,17 @@ class EmptyState extends StatelessWidget {
                 ),
                 child: Padding(
                   padding: const EdgeInsets.all(16),
-                  child: Icon(
-                    icon,
-                    size: 32,
-                    color: AppPalette.of(context).primaryColor,
+                  child: TweenAnimationBuilder<double>(
+                    tween: Tween(begin: .65, end: 1),
+                    duration: motionDuration(context, 530),
+                    curve: Curves.easeOutBack,
+                    builder: (_, scale, child) =>
+                        Transform.scale(scale: scale, child: child),
+                    child: Icon(
+                      icon,
+                      size: 32,
+                      color: AppPalette.of(context).primaryColor,
+                    ),
                   ),
                 ),
               ),

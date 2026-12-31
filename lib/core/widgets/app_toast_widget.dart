@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:shiftly/core/localization/app_localizations.dart';
 import 'package:shiftly/core/theme/app_palette.dart';
 
+import 'motion_helpers.dart';
+import 'toast_style.dart';
+
 enum ToastType { success, error, warning, info }
 
 class AppToastWidget extends StatelessWidget {
@@ -19,7 +22,7 @@ class AppToastWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = AppPalette.of(context);
-    final style = _ToastStyle.forType(type, colors);
+    final style = ToastStyle.forType(type, colors);
     return SafeArea(
       minimum: const EdgeInsets.symmetric(horizontal: 4),
       child: DecoratedBox(
@@ -40,7 +43,17 @@ class AppToastWidget extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(style.icon, color: style.accent, size: 21),
+              TweenAnimationBuilder<double>(
+                tween: Tween(
+                  begin: type == ToastType.success ? 0.5 : 1.0,
+                  end: 1,
+                ),
+                duration: motionDuration(context, 360),
+                curve: Curves.easeOutBack,
+                builder: (_, v, child) =>
+                    Transform.scale(scale: v, child: child),
+                child: Icon(style.icon, color: style.accent, size: 21),
+              ),
               const SizedBox(width: 10),
               Flexible(
                 child: Text(
@@ -67,51 +80,6 @@ class AppToastWidget extends StatelessWidget {
           ),
         ),
       ),
-    );
-  }
-}
-
-class _ToastStyle {
-  const _ToastStyle({
-    required this.icon,
-    required this.accent,
-    required this.background,
-  });
-
-  final IconData icon;
-  final Color accent;
-  final Color background;
-
-  factory _ToastStyle.forType(ToastType type, AppPalette colors) {
-    final dark = colors.brightness == Brightness.dark;
-    final (icon, accent, lightBackground) = switch (type) {
-      ToastType.success => (
-        Icons.check_circle_rounded,
-        colors.success,
-        const Color(0xFFF0FFF6),
-      ),
-      ToastType.error => (
-        Icons.error_rounded,
-        colors.error,
-        const Color(0xFFFFF3F2),
-      ),
-      ToastType.warning => (
-        Icons.warning_amber_rounded,
-        dark ? colors.warning : const Color(0xFF946800),
-        const Color(0xFFFFFAE8),
-      ),
-      ToastType.info => (
-        Icons.info_rounded,
-        dark ? colors.info : const Color(0xFF087AB0),
-        const Color(0xFFF0F9FF),
-      ),
-    };
-    return _ToastStyle(
-      icon: icon,
-      accent: accent,
-      background: dark
-          ? Color.alphaBlend(accent.withValues(alpha: .12), colors.surface)
-          : lightBackground,
     );
   }
 }

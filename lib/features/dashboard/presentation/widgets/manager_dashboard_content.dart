@@ -14,6 +14,8 @@ import 'package:shiftly/features/manager_experience/presentation/manager_punctua
 import 'package:shiftly/features/manager_experience/presentation/manager_review_summary.dart';
 import 'package:shiftly/features/manager_experience/presentation/manager_setup_wizard_card.dart';
 
+import 'manager_focus.dart';
+
 class ManagerDashboardContent extends StatelessWidget {
   const ManagerDashboardContent({
     required this.data,
@@ -60,13 +62,14 @@ class ManagerDashboardContent extends StatelessWidget {
             child: ManagerAttendanceOverview(summary: data.summary),
           ),
           const SizedBox(height: 12),
-          MotionEntry(order: 1, child: const DashboardActions.manager()),
-          const SizedBox(height: 20),
           ManagerReviewSummary(
             key: ValueKey(('reviews', scope)),
             refreshToken: data.generatedAt,
             workspaceId: scope?.workspaceId ?? '',
           ),
+          const SizedBox(height: 12),
+          MotionEntry(order: 1, child: const DashboardActions.manager()),
+          ManagerFocus(data),
           if (data.summary.totalCheckInsMonth > 0) ...[
             const SizedBox(height: 16),
             ManagerPunctualityCard(summary: data.summary),

@@ -24,11 +24,13 @@ class EmployeePunctualityStreakPill extends StatelessWidget {
             color: Color(0xFFF59E0B),
           ),
           const SizedBox(width: 4),
-          Text(
-            context.tr('{count} on-time streak', {'count': '$count'}),
-            style: Theme.of(context).textTheme.labelSmall?.copyWith(
-              color: const Color(0xFFF59E0B),
-              fontWeight: FontWeight.w700,
+          Flexible(
+            child: Text(
+              context.tr('{count} on-time streak', {'count': '$count'}),
+              style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                color: const Color(0xFFF59E0B),
+                fontWeight: FontWeight.w700,
+              ),
             ),
           ),
         ],
@@ -36,3 +38,9 @@ class EmployeePunctualityStreakPill extends StatelessWidget {
     ),
   );
 }
+
+String punctualityAward(int count) => count >= 20
+    ? '20 on-time arrivals'
+    : count >= 10
+    ? '10 on-time arrivals'
+    : '5 on-time arrivals';

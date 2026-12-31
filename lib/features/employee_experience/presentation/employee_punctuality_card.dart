@@ -7,18 +7,18 @@ import 'package:shiftly/features/employee_experience/presentation/employee_punct
 class EmployeePunctualityCard extends StatelessWidget {
   const EmployeePunctualityCard({required this.summary, super.key});
   final EmployeeDashboardSummary summary;
-
   @override
   Widget build(BuildContext context) {
     if (summary.totalCheckInsMonth <= 0) return const SizedBox.shrink();
     final palette = AppPalette.of(context);
     final theme = Theme.of(context);
+    final count = summary.onTimeCountMonth;
+    final award = punctualityAward(count);
     final rate = summary.punctualityRateMonth;
-    final hasStreak =
-        summary.onTimeCountMonth >= 3 && summary.lateCountMonth == 0;
+    final hasStreak = count >= 3 && summary.lateCountMonth == 0;
     final badgeColor = rate >= 90
-        ? Colors.green.shade700
-        : (rate >= 75 ? Colors.orange.shade700 : theme.colorScheme.error);
+        ? palette.success
+        : (rate >= 75 ? palette.warning : theme.colorScheme.error);
     return Card(
       key: const Key('employee-punctuality-card'),
       shape: RoundedRectangleBorder(
@@ -76,6 +76,11 @@ class EmployeePunctualityCard extends StatelessWidget {
                   valueColor: AlwaysStoppedAnimation(badgeColor),
                 ),
               ),
+              if (count >= 5)
+                Chip(
+                  avatar: const Icon(Icons.emoji_events_outlined),
+                  label: Text(context.tr(award)),
+                ),
               if (hasStreak) ...[
                 const SizedBox(height: 10),
                 EmployeePunctualityStreakPill(count: summary.onTimeCountMonth),

@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:shiftly/core/localization/app_localizations.dart';
 import 'package:shiftly/core/theme/employee_design.dart';
 import 'package:shiftly/core/widgets/motion_helpers.dart';
 import 'package:shiftly/features/employee_experience/presentation/employee_formatters.dart';
+
+import 'shift_duration_status.dart';
+import 'shift_ring.dart';
 
 class ShiftProgressBar extends StatelessWidget {
   const ShiftProgressBar({
@@ -43,18 +45,17 @@ class ShiftProgressBar extends StatelessWidget {
           ? EmployeeDesign.heroText
           : Theme.of(context).colorScheme.onSurfaceVariant,
     );
-    String duration(Duration value) => shiftDurationLabel(context, value);
-    final statusText = isOvertime
-        ? context.tr('+{time} overtime', {
-            'time': duration(now.difference(end)),
-          })
-        : context.tr('{time} left', {
-            'time': duration(
-              end.difference(now).isNegative
-                  ? Duration.zero
-                  : end.difference(now),
-            ),
-          });
+    final statusText = shiftDurationStatus(context, now, end, isOvertime);
+    if (onHero && isOpen) {
+      return ShiftRing(
+        progress: progress,
+        accent: accent,
+        track: track,
+        status: statusText,
+        hours:
+            '${employeeTime(context, start, timezone)} – ${employeeTime(context, end, timezone)}',
+      );
+    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [

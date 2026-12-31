@@ -12,6 +12,8 @@ class EmployeeScheduleHeaderSection extends StatelessWidget {
     required this.timezone,
     required this.busy,
     required this.activeDays,
+    this.selected,
+    this.onSelect,
     required this.onMove,
     this.onToday,
   });
@@ -21,6 +23,8 @@ class EmployeeScheduleHeaderSection extends StatelessWidget {
   final String timezone;
   final bool busy;
   final Set<int> activeDays;
+  final int? selected;
+  final ValueChanged<int?>? onSelect;
   final Future<void> Function(int) onMove;
   final VoidCallback? onToday;
 
@@ -45,6 +49,8 @@ class EmployeeScheduleHeaderSection extends StatelessWidget {
           month: month,
           timezone: timezone,
           activeDays: activeDays,
+          selected: selected,
+          onSelect: busy ? null : onSelect,
         ),
       ),
     ],

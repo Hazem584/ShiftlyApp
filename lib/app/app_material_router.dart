@@ -19,6 +19,7 @@ import 'package:shiftly/core/theme/app_theme.dart';
 import 'package:shiftly/core/theme/employee_appearance.dart';
 import 'package:shiftly/core/theme/theme_cubit.dart';
 import 'package:shiftly/core/theme/theme_settings.dart';
+import 'package:shiftly/core/widgets/session_entrance.dart';
 import 'package:shiftly/features/auth/domain/repositories/authentication_service.dart';
 import 'package:shiftly/features/device_sessions/application/device_sessions_scope.dart';
 
@@ -51,7 +52,9 @@ Widget buildShiftlyMaterialApp({
         themeMode: appearance.mode,
         routerConfig: composition.router,
         builder: (context, child) {
-          final content = EmployeeAppearance(child: child!);
+          final content = SessionEntrance(
+            child: EmployeeAppearance(child: child!),
+          );
           if (locator == null) return content;
           return DeviceSessionsScope(
             api: locator<Dio>(),

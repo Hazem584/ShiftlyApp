@@ -46,7 +46,8 @@ class AppBottomNavigation extends StatelessWidget {
                   child: Icon(_destinations[index].$1),
                 ),
                 selectedIcon: AnimatedScale(
-                  scale: index == selectedIndex ? 1.09 : 1,
+                  scale: index == selectedIndex ? 1.1 : .9,
+                  curve: Curves.easeOutBack,
                   duration: motionDuration(context, 200),
                   child: UnreadBadge(
                     count: index == 3 ? chat.unreadCount : 0,

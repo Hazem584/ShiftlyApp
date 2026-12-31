@@ -2,6 +2,14 @@
 
 Flutter app for managing workspaces, shifts, attendance, personal tasks and team chat. Managers handle employee schedules and attendance reviews. Employees track their work, request corrections and communicate with their team. English and Arabic are supported, including RTL layouts and light/dark themes.
 
+## Daily workspace shortcuts
+
+Open the bell on either dashboard to see alerts grouped by workspace date and topic. Pull down to refresh or load more at the bottom. In My Shifts, tap a day to filter the week and tap it again to clear the filter.
+
+Managers can enable minute-by-minute refresh on the dashboard and open the approval center from the same screen. Swipe a team card toward the start of the row to open the profile or toward the end to assign a task when available. The menu offers the same actions. In fixed shift assignment, drag the selected template onto a weekday or tap the weekday chips, then confirm the assignment as usual.
+
+In monthly attendance reports, expand the previous-month comparison to load the earlier month. Each metric expands to show both totals for the selected employee or the whole team. A current month may still be incomplete. This view leaves the active payroll report and export unchanged.
+
 ## Run locally
 
 Use the Flutter SDK compatible with `pubspec.yaml`, Android Studio or Xcode, and the same Supabase project as Shiftly Backend.

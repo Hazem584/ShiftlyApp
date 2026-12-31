@@ -3,6 +3,8 @@ import 'package:intl/intl.dart';
 import 'package:shiftly/core/utils/workspace_time.dart';
 import 'package:shiftly/core/widgets/motion_helpers.dart';
 
+import 'day_caption.dart';
+
 class EmployeeScheduleDayStrip extends StatelessWidget {
   const EmployeeScheduleDayStrip({
     super.key,
@@ -11,12 +13,16 @@ class EmployeeScheduleDayStrip extends StatelessWidget {
     required this.month,
     required this.timezone,
     required this.activeDays,
+    this.selected,
+    this.onSelect,
   });
 
   final int firstDay, lastDay;
   final DateTime month;
   final String timezone;
   final Set<int> activeDays;
+  final int? selected;
+  final ValueChanged<int?>? onSelect;
 
   @override
   Widget build(BuildContext context) {
@@ -39,51 +45,33 @@ class EmployeeScheduleDayStrip extends StatelessWidget {
                     today.month == month.month &&
                     today.day == day;
                 final active = activeDays.contains(day);
-                return AnimatedContainer(
-                  duration: motionDuration(context, 220),
-                  curve: Curves.easeOutCubic,
-                  padding: const EdgeInsets.symmetric(vertical: 8),
-                  decoration: BoxDecoration(
-                    color: isToday
-                        ? colors.primary.withValues(alpha: 0.14)
-                        : colors.surfaceContainerHighest.withValues(alpha: 0.4),
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(
-                      color: isToday ? colors.primary : Colors.transparent,
-                    ),
-                  ),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        DateFormat.E(locale).format(date),
-                        maxLines: 1,
-                        overflow: TextOverflow.clip,
-                        style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                          color: isToday
+                return Semantics(
+                  selected: selected == day,
+                  button: true,
+                  label: DateFormat.yMMMMEEEEd(locale).format(date),
+                  child: InkWell(
+                    onTap: onSelect == null ? null : () => onSelect!(day),
+                    child: AnimatedContainer(
+                      duration: motionDuration(context, 220),
+                      curve: Curves.easeOutCubic,
+                      padding: const EdgeInsets.symmetric(vertical: 8),
+                      decoration: BoxDecoration(
+                        color: selected == day
+                            ? colors.primaryContainer
+                            : isToday
+                            ? colors.primary.withValues(alpha: 0.14)
+                            : colors.surfaceContainerHighest.withValues(
+                                alpha: 0.4,
+                              ),
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(
+                          color: selected == day || isToday
                               ? colors.primary
-                              : colors.onSurfaceVariant,
-                          fontSize: 10,
+                              : Colors.transparent,
                         ),
                       ),
-                      const SizedBox(height: 2),
-                      Text(
-                        '$day',
-                        style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                          fontWeight: FontWeight.w700,
-                          color: isToday ? colors.primary : colors.onSurface,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Container(
-                        width: 6,
-                        height: 6,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: active ? colors.primary : Colors.transparent,
-                        ),
-                      ),
-                    ],
+                      child: dayCaption(context, date, locale, isToday, active),
+                    ),
                   ),
                 );
               },

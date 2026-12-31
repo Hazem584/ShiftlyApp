@@ -1,31 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:shiftly/core/localization/app_localizations.dart';
+import 'package:shiftly/core/widgets/animated_number_text.dart';
+import 'package:shiftly/core/widgets/motion_helpers.dart';
 
 import '../../domain/budget_math.dart';
 import '../../domain/salary_expense_category.dart';
 import '../cubit/salary_expenses_cubit.dart';
+import 'budget_insight_line.dart';
 
-Widget budgetInsightLine(
-  BuildContext context,
-  String label,
-  String value, {
-  bool localized = false,
-}) => Padding(
-  padding: const EdgeInsets.symmetric(vertical: 4),
-  child: Row(
-    children: [
-      Expanded(child: Text(localized ? label : context.tr(label))),
-      const SizedBox(width: 12),
-      Flexible(
-        child: Text(
-          value,
-          textAlign: TextAlign.end,
-          style: const TextStyle(fontWeight: FontWeight.w700),
-        ),
-      ),
-    ],
-  ),
-);
+export 'budget_insight_line.dart';
 
 Widget budgetSpendingExpansion(
   BuildContext context,
@@ -54,7 +37,15 @@ Widget budgetSpendingExpansion(
     childrenPadding: const EdgeInsets.only(top: 6),
     title: Text(context.tr('Spending insights')),
     children: [
-      budgetInsightLine(context, 'Paid spending', s.money(spent / 100)),
+      ListTile(
+        contentPadding: EdgeInsets.zero,
+        title: Text(context.tr('Paid spending')),
+        subtitle: AnimatedNumberText(
+          value: spent / 100,
+          format: (v) => s.money(v),
+          style: Theme.of(context).textTheme.titleLarge,
+        ),
+      ),
       budgetInsightLine(
         context,
         'Daily average',
@@ -70,19 +61,24 @@ Widget budgetSpendingExpansion(
         'Savings',
         '${s.money(saved)} • ${s.income > 0 ? (saved * 100 / s.income).toStringAsFixed(1) : "—"}%',
       ),
-      for (final row in sorted) ...[
-        budgetInsightLine(
-          context,
-          row.key,
-          '${s.money(row.value / 100)} • ${(row.value * 100 / spent).round()}%',
-          localized: true,
-        ),
-        LinearProgressIndicator(
-          value: row.value / spent,
-          minHeight: 7,
-          borderRadius: BorderRadius.circular(5),
-        ),
-      ],
+      if (spent > 0)
+        for (final row in sorted) ...[
+          budgetInsightLine(
+            context,
+            row.key,
+            '${s.money(row.value / 100)} • ${(row.value * 100 / spent).round()}%',
+            localized: true,
+          ),
+          TweenAnimationBuilder<double>(
+            tween: Tween(begin: 0, end: row.value / spent),
+            duration: motionDuration(context, 450),
+            builder: (_, v, _) => LinearProgressIndicator(
+              value: v,
+              minHeight: 7,
+              borderRadius: BorderRadius.circular(5),
+            ),
+          ),
+        ],
     ],
   );
 }

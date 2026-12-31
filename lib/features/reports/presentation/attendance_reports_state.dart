@@ -79,3 +79,21 @@ void validateAttendanceReportScope(
     throw const FormatException('Invalid report scope');
   }
 }
+
+Future<AttendanceReport> fetchScopedReport(
+  AttendanceReportRepository repository,
+  FeatureSessionScope scope,
+  ReportRange range,
+  bool Function() current,
+) async {
+  final report = await repository.load(
+    workspaceId: scope.workspaceId,
+    workspaceName: scope.workspaceName,
+    timezone: scope.timezone,
+    range: range,
+    isCurrent: current,
+  );
+  if (!current()) throw StateError('Stale report');
+  validateAttendanceReportScope(report, scope, range);
+  return report;
+}
