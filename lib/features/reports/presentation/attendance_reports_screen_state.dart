@@ -4,19 +4,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shiftly/core/localization/app_localizations.dart';
 import 'package:shiftly/core/models/pay_type.dart';
-import 'package:shiftly/core/widgets/animated_fade_switch.dart';
-import 'package:shiftly/core/widgets/app_tab_selector.dart';
+import 'package:shiftly/core/widgets/dashboard_refresh.dart';
 import 'package:shiftly/core/widgets/refresh_progress_bar.dart';
 import 'package:shiftly/features/reports/domain/report_export.dart';
 import 'package:shiftly/features/reports/presentation/attendance_report_actions.dart';
-import 'package:shiftly/features/reports/presentation/attendance_report_overview.dart';
 import 'package:shiftly/features/reports/presentation/attendance_reports_cubit.dart';
-import 'package:shiftly/features/reports/presentation/widgets/report_payroll_tab.dart';
 
 import 'attendance_reports_screen.dart';
 import 'report_app_bar.dart';
-import 'report_details_section.dart';
 import 'report_loading_controls.dart';
+import 'report_tabs.dart';
 
 class AttendanceReportsScreenState extends State<AttendanceReportsScreen> {
   bool _exporting = false, _showDetails = false;
@@ -41,7 +38,7 @@ class AttendanceReportsScreenState extends State<AttendanceReportsScreen> {
       builder: (context, state) {
         final cubit = context.read<AttendanceReportsCubit>();
         final busy = state.loading || _exporting, report = state.report;
-        return RefreshIndicator(
+        return DashboardRefresh(
           onRefresh: () => _exporting ? Future.value() : cubit.load(),
           child: Center(
             child: ConstrainedBox(
@@ -58,46 +55,20 @@ class AttendanceReportsScreenState extends State<AttendanceReportsScreen> {
                     busy,
                     _message,
                   ),
-                  if (report != null) ...[
-                    const SizedBox(height: 14),
-                    AppTabSelector(
-                      labels: const ['Overview', 'Payroll'],
-                      selectedIndex: _tab,
-                      onSelected: (i) => setState(() => _tab = i),
+                  if (report != null)
+                    ...reportTabs(
+                      context,
+                      state,
+                      busy,
+                      _exporting,
+                      _tab,
+                      _showDetails,
+                      _payTypeFilter,
+                      (i) => setState(() => _tab = i),
+                      () => setState(() => _showDetails = !_showDetails),
+                      (f) => _export(f, state),
+                      (t) => setState(() => _payTypeFilter = t),
                     ),
-                    AnimatedFadeSwitch(
-                      child: _tab == 0
-                          ? Column(
-                              key: const ValueKey('report-tab-overview'),
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: [
-                                ...buildReportOverviewSection(
-                                  context,
-                                  report: report,
-                                  state: state,
-                                  busy: busy,
-                                  exporting: _exporting,
-                                  onExport: (f) => _export(f, state),
-                                ),
-                                ...reportDetailsSection(
-                                  context,
-                                  report,
-                                  state.employeeId,
-                                  _showDetails,
-                                  () => setState(
-                                    () => _showDetails = !_showDetails,
-                                  ),
-                                ),
-                              ],
-                            )
-                          : ReportPayrollTab(
-                              rows: report.rowsFor(state.employeeId),
-                              selectedType: _payTypeFilter,
-                              onTypeChanged: (t) =>
-                                  setState(() => _payTypeFilter = t),
-                            ),
-                    ),
-                  ],
                 ],
               ),
             ),

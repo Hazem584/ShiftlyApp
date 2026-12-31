@@ -4,6 +4,7 @@ import 'package:shiftly/core/localization/app_localizations.dart';
 import 'package:shiftly/core/network/short_ttl_cache.dart';
 import 'package:shiftly/core/widgets/animated_fade_switch.dart';
 import 'package:shiftly/core/widgets/app_content_loading.dart';
+import 'package:shiftly/core/widgets/dashboard_refresh.dart';
 import 'package:shiftly/core/widgets/empty_state.dart';
 import 'package:shiftly/core/widgets/refresh_progress_bar.dart';
 import 'package:shiftly/features/team_work/presentation/cubit/work_feed_cubit.dart';
@@ -62,7 +63,7 @@ class WorkFeedView<T> extends StatelessWidget {
                       ),
                   ],
                 );
-          return RefreshIndicator(
+          return DashboardRefresh(
             onRefresh: () {
               ShortTtlCache.clearAll();
               return cubit.load();

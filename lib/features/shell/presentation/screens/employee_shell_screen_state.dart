@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:shiftly/core/widgets/tab_entrance.dart';
 import 'package:shiftly/core/widgets/workspace_content_frame.dart';
 import 'package:shiftly/features/employee_experience/presentation/employee_bottom_navigation.dart';
 import 'package:shiftly/features/shell/presentation/screens/employee_shell_screen.dart';
@@ -51,13 +52,16 @@ class EmployeeShellScreenState extends State<EmployeeShellScreen> {
               child: WorkspaceContentFrame(
                 framed: wide,
                 child: SafeArea(
-                  child: IndexedStack(
+                  child: TabEntrance(
                     index: _selectedIndex,
-                    children: buildEmployeeShellTabs(
-                      context,
-                      selectedIndex: _selectedIndex,
-                      initialAttendanceTab: widget.initialAttendanceTab,
-                      mountedTabs: _mountedTabs,
+                    child: IndexedStack(
+                      index: _selectedIndex,
+                      children: buildEmployeeShellTabs(
+                        context,
+                        selectedIndex: _selectedIndex,
+                        initialAttendanceTab: widget.initialAttendanceTab,
+                        mountedTabs: _mountedTabs,
+                      ),
                     ),
                   ),
                 ),

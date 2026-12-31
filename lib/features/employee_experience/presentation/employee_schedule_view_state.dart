@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shiftly/core/utils/workspace_time.dart';
+import 'package:shiftly/core/widgets/dashboard_refresh.dart';
 import 'package:shiftly/features/attendance/presentation/cubit/attendance_calendar_cubit.dart';
 import 'package:shiftly/features/attendance/presentation/cubit/employee_attendance_calendar_cubit.dart';
 import 'package:shiftly/features/employee_experience/presentation/employee_schedule_content.dart';
@@ -33,7 +34,7 @@ class EmployeeScheduleViewState extends State<EmployeeScheduleView> {
       widget.timezone,
     );
     setState(() => _week = (current.day - 1) ~/ 7);
-    await context.read<EmployeeAttendanceCalendarCubit>().open();
+    await context.read<EmployeeAttendanceCalendarCubit>().showCurrentMonth();
   }
 
   @override
@@ -51,12 +52,18 @@ class EmployeeScheduleViewState extends State<EmployeeScheduleView> {
 
   @override
   Widget build(BuildContext context) =>
-      BlocBuilder<EmployeeAttendanceCalendarCubit, AttendanceCalendarState>(
+      BlocConsumer<EmployeeAttendanceCalendarCubit, AttendanceCalendarState>(
+        listenWhen: (a, b) =>
+            b.loading &&
+            b.selectedDate != null &&
+            (a.year != b.year || a.month != b.month),
+        listener: (_, s) =>
+            setState(() => _week = (s.selectedDate!.day - 1) ~/ 7),
         builder: (context, calendar) =>
             BlocBuilder<FlexibleAttendanceCubit, FlexibleAttendanceState>(
               builder: (context, state) {
                 final cal = context.read<EmployeeAttendanceCalendarCubit>();
-                return RefreshIndicator(
+                return DashboardRefresh(
                   onRefresh: () => Future.wait([
                     cal.load(refresh: true),
                     context.read<FlexibleAttendanceCubit>().load(refresh: true),

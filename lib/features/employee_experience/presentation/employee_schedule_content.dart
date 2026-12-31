@@ -3,10 +3,10 @@ import 'package:shiftly/features/attendance/presentation/cubit/attendance_calend
 import 'package:shiftly/features/fixed_shifts/presentation/cubit/fixed_shifts_cubit.dart';
 
 import '../domain/select_employee_schedule_week.dart';
-import 'day_filter.dart';
 import 'employee_ordered_schedule_tiles.dart';
 import 'employee_schedule_status.dart';
-import 'schedule_heading.dart';
+import 'employee_schedule_week_header.dart';
+import 'week_transition.dart';
 
 class EmployeeScheduleContent extends StatelessWidget {
   const EmployeeScheduleContent({
@@ -38,31 +38,32 @@ class EmployeeScheduleContent extends StatelessWidget {
       calendar.month ?? DateTime.now().month,
     );
     final (firstDay, lastDay) = scheduleWeekBounds(month, week);
-    return DayFilter(
-      key: ValueKey((month, week, timezone)),
-      builder: (selected, select) {
-        final (entries, visibleShifts) = selectEmployeeScheduleWeek(
-          month: month,
-          firstDay: selected ?? firstDay,
-          lastDay: selected ?? lastDay,
-          timezone: timezone,
-          entries: allEntries,
-          shifts: data?.scheduledShifts ?? const [],
-        );
-        return ListView(
+    final (entries, visibleShifts) = selectEmployeeScheduleWeek(
+      month: month,
+      firstDay: firstDay,
+      lastDay: lastDay,
+      timezone: timezone,
+      entries: allEntries,
+      shifts: data?.scheduledShifts ?? const [],
+    );
+    return WeekTransition(
+      month: month,
+      week: week,
+      onMove: onMove,
+      busy: calendar.loading || calendar.refreshing,
+      child: KeyedSubtree(
+        key: PageStorageKey((timezone, month, week)),
+        child: ListView(
           key: const Key('employee-schedule'),
           physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.all(24),
           children: [
-            scheduleHeading(
-              calendar: calendar,
-              state: state,
-              month: month,
+            EmployeeScheduleWeekHeader(
               firstDay: firstDay,
               lastDay: lastDay,
+              month: month,
               timezone: timezone,
-              selected: selected,
-              select: select,
+              busy: calendar.loading || calendar.refreshing,
               onToday: onToday,
               onMove: onMove,
             ),
@@ -87,10 +88,10 @@ class EmployeeScheduleContent extends StatelessWidget {
                 entries.isEmpty &&
                 visibleShifts.isEmpty &&
                 !calendar.loading)
-              emptySchedule(context, selected),
+              emptySchedule(context),
           ],
-        );
-      },
+        ),
+      ),
     );
   }
 }

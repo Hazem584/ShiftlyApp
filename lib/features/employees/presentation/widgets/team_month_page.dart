@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shiftly/core/di/service_locator.dart';
 import 'package:shiftly/core/localization/app_localizations.dart';
+import 'package:shiftly/core/widgets/dashboard_refresh.dart';
 import 'package:shiftly/core/widgets/motion_entry.dart';
 import 'package:shiftly/features/attendance/domain/repositories/attendance_calendar_repository.dart';
 
@@ -22,7 +23,7 @@ class TeamMonthPage extends StatelessWidget {
           builder: (ctx, s) {
             final c = ctx.read<TeamMonthCubit>();
             final m = s.month;
-            return RefreshIndicator(
+            return DashboardRefresh(
               onRefresh: () async {
                 if (!s.busy) await c.load();
               },

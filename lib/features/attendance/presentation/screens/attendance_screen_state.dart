@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shiftly/core/localization/app_localizations.dart';
+import 'package:shiftly/core/widgets/dashboard_refresh.dart';
 import 'package:shiftly/core/widgets/hub_section_navigation.dart';
 import 'package:shiftly/features/attendance/presentation/cubit/attendance_calendar_cubit.dart';
 import 'package:shiftly/features/attendance/presentation/cubit/leave_requests_cubit.dart';
@@ -77,7 +78,7 @@ class AttendanceScreenState extends State<AttendanceScreen> {
               title: Text(context.tr(attendanceSectionTitle(_selectedTab))),
             ),
       body: SafeArea(
-        child: RefreshIndicator(
+        child: DashboardRefresh(
           onRefresh: _refresh,
           child: AttendanceScreenContent(
             selectedTab: _selectedTab,

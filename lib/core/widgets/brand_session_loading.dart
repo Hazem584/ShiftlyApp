@@ -1,85 +1,75 @@
 import 'package:flutter/material.dart';
 import 'package:shiftly/core/localization/app_localizations.dart';
-import 'package:shiftly/core/theme/app_palette.dart';
-import 'package:shiftly/core/widgets/brand_loading_bar.dart';
-import 'package:shiftly/core/widgets/brand_logo_halo.dart';
-import 'package:shiftly/core/widgets/motion_entry.dart';
-import 'package:shiftly/core/widgets/splash_mark.dart';
+
+import 'scenes/launch_art.dart';
+import 'scenes/scene_view.dart';
 
 class BrandSessionLoading extends StatelessWidget {
   const BrandSessionLoading({this.manager, super.key});
   final bool? manager;
-  static const tagline = 'Your team. Every shift. In sync.';
-
+  static const tagline = 'Shiftly';
   @override
   Widget build(BuildContext context) {
     final dark = Theme.of(context).brightness == Brightness.dark;
-    final palette = AppPalette.of(context);
-    final accent = manager == true ? palette.info : palette.primaryColor;
-    final subtitle = switch (manager) {
-      true => 'Your team at a glance',
-      false => 'Your shift at a glance',
-      null => tagline,
-    };
+    final scene = LaunchArt.scene;
+    final admin = manager ?? LaunchArt.role;
+    final accent = admin == true
+        ? const Color(0xff9683ff)
+        : const Color(0xff24c6af);
+    if (scene != null && !LaunchArt.elapsed.isRunning) {
+      LaunchArt.elapsed.start();
+    }
     return Scaffold(
-      backgroundColor: dark ? const Color(0xFF101426) : const Color(0xFFF7F8FC),
+      backgroundColor: dark ? const Color(0xff101426) : const Color(0xfff7f8fc),
       body: DecoratedBox(
         decoration: BoxDecoration(
           gradient: RadialGradient(
-            center: const Alignment(0, -.16),
-            radius: .8,
             colors: [
-              accent.withValues(alpha: .15),
+              accent.withValues(alpha: .19),
               accent.withValues(alpha: 0),
             ],
+            radius: .84,
           ),
         ),
         child: SafeArea(
           child: Center(
             child: SingleChildScrollView(
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  if (manager == null) ...[
-                    const BrandLogoHalo(size: 108),
-                    const SizedBox(height: 12),
-                  ] else
-                    SplashMark(manager: manager, accent: accent),
-                  if (manager != null)
+              padding: const EdgeInsets.all(16),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 400),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (scene != null) SceneView(scene, DateTime.now().hour),
+                    const SizedBox(height: 16),
                     Text(
-                      context.tr(
-                        manager! ? 'Manager workspace' : 'Employee workspace',
-                      ),
-                      textAlign: TextAlign.center,
-                      style: Theme.of(context).textTheme.headlineSmall
-                          ?.copyWith(
-                            fontWeight: FontWeight.w800,
-                            color: palette.ink,
-                          ),
-                    ),
-                  const SizedBox(height: 8),
-                  MotionEntry(
-                    order: 1,
-                    child: Text(
-                      context.tr(subtitle),
-                      textAlign: TextAlign.center,
+                      tagline,
                       style: TextStyle(
-                        fontFamily: 'Cairo',
+                        fontWeight: FontWeight.w800,
+                        fontSize: 29,
+                        letterSpacing: -.7,
                         color: dark
-                            ? const Color(0xFFB2BDD4)
-                            : const Color(0xFF52607A),
-                        fontSize: 16,
-                        height: 1.6,
-                        fontWeight: FontWeight.w500,
+                            ? const Color(0xffedf6f8)
+                            : const Color(0xff182344),
                       ),
                     ),
-                  ),
-                  if (manager == null) ...[
-                    const SizedBox(height: 22),
-                    const MotionEntry(order: 2, child: BrandLoadingBar()),
+                    if (admin != null) ...[
+                      const SizedBox(height: 6),
+                      Text(
+                        context.tr(
+                          admin
+                              ? 'Your team at a glance'
+                              : 'Your shift at a glance',
+                        ),
+                        style: TextStyle(
+                          color: dark
+                              ? const Color(0xffb2bdd4)
+                              : const Color(0xff52607a),
+                        ),
+                      ),
+                    ],
                   ],
-                ],
+                ),
               ),
             ),
           ),

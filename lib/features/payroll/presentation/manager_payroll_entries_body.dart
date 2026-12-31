@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:shiftly/core/localization/app_localizations.dart';
 import 'package:shiftly/core/widgets/app_content_loading.dart';
+import 'package:shiftly/core/widgets/dashboard_refresh.dart';
 import 'package:shiftly/features/payroll/domain/payroll_models.dart';
 import 'package:shiftly/features/payroll/presentation/payroll_entries_data_table.dart';
 import 'package:shiftly/features/payroll/presentation/payroll_entries_filter_chips.dart';
@@ -22,14 +23,14 @@ Widget buildManagerPayrollEntriesBody({
   required Future<void> Function(String) onCancel,
 }) {
   final isWide = MediaQuery.sizeOf(context).width >= 900;
-  final showList = !loading && visible.isNotEmpty && !isWide;
-  return RefreshIndicator(
+  final displayList = !loading && visible.isNotEmpty && !isWide;
+  return DashboardRefresh(
     onRefresh: onRefresh,
     child: CustomScrollView(
       physics: const AlwaysScrollableScrollPhysics(),
       slivers: [
         SliverPadding(
-          padding: EdgeInsets.fromLTRB(20, 12, 20, showList ? 0 : 24),
+          padding: EdgeInsets.fromLTRB(20, 12, 20, displayList ? 0 : 24),
           sliver: SliverToBoxAdapter(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -53,13 +54,8 @@ Widget buildManagerPayrollEntriesBody({
                     ),
                   ),
                 if (!loading && error == null && visible.isEmpty)
-                  Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 32),
-                    child: Center(
-                      child: Text(
-                        context.tr('No payroll entries recorded yet.'),
-                      ),
-                    ),
+                  Center(
+                    child: Text(context.tr('No payroll entries recorded yet.')),
                   ),
                 if (!loading && visible.isNotEmpty && isWide)
                   PayrollEntriesDataTable(
@@ -74,7 +70,7 @@ Widget buildManagerPayrollEntriesBody({
             ),
           ),
         ),
-        if (showList)
+        if (displayList)
           SliverPadding(
             padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
             sliver: SliverList.builder(

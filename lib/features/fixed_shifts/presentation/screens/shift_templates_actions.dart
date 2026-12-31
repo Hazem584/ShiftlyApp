@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shiftly/core/localization/app_localizations.dart';
 import 'package:shiftly/core/services/toast_service.dart';
+import 'package:shiftly/core/widgets/dashboard_refresh.dart';
 import 'package:shiftly/core/widgets/empty_state.dart';
 import 'package:shiftly/features/fixed_shifts/domain/repositories/fixed_shift_repository.dart';
 import 'package:shiftly/features/fixed_shifts/presentation/cubit/fixed_shifts_cubit.dart';
@@ -11,7 +12,7 @@ import 'package:shiftly/features/manager_experience/presentation/manager_dialog.
 Widget buildShiftTemplatesEmptyView(
   BuildContext context,
   ManagerTemplatesState state,
-) => RefreshIndicator(
+) => DashboardRefresh(
   onRefresh: () => context.read<ManagerTemplatesCubit>().load(refresh: true),
   child: ListView(
     physics: const AlwaysScrollableScrollPhysics(),

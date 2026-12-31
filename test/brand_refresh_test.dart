@@ -16,7 +16,7 @@ import 'package:shimmer/shimmer.dart';
 
 void main() {
   testWidgets(
-    'startup contains only the logo and tagline while checks are pending',
+    'startup shows the wordmark without the old logo while checks are pending',
     (tester) async {
       await tester.pumpWidget(
         MaterialApp(
@@ -24,7 +24,7 @@ void main() {
           home: const BrandSessionLoading(),
         ),
       );
-      expect(find.byType(BrandLogo), findsOneWidget);
+      expect(find.byType(BrandLogo), findsNothing);
       expect(find.text(BrandSessionLoading.tagline), findsOneWidget);
       expect(find.byType(CircularProgressIndicator), findsNothing);
       expect(find.textContaining('Checking'), findsNothing);

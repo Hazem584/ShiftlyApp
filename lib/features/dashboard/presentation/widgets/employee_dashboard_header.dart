@@ -8,9 +8,9 @@ import 'package:shiftly/core/widgets/refresh_progress_bar.dart';
 import 'package:shiftly/features/dashboard/domain/repositories/dashboard_repository.dart';
 import 'package:shiftly/features/dashboard/presentation/cubit/dashboard_cubit.dart';
 import 'package:shiftly/features/dashboard/presentation/widgets/workspace_badge_pill.dart';
-import 'package:shiftly/features/notifications/presentation/inbox_button.dart';
 
 import 'day_greeting.dart';
+import 'day_sky.dart';
 
 class EmployeeDashboardHeader extends StatelessWidget {
   const EmployeeDashboardHeader({
@@ -43,7 +43,7 @@ class EmployeeDashboardHeader extends StatelessWidget {
                 ),
               ),
             ),
-            InboxButton(data.summary.unreadNotifications),
+            DaySky(data.generatedAt, data.timezone),
           ],
         ),
         const SizedBox(height: 14),

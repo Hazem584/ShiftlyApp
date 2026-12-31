@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shiftly/core/localization/app_localizations.dart';
 import 'package:shiftly/core/utils/workspace_time.dart';
 import 'package:shiftly/core/widgets/app_content_loading.dart';
+import 'package:shiftly/core/widgets/dashboard_refresh.dart';
 import 'package:shiftly/features/attendance/domain/repositories/leave_request_repository.dart';
 import 'package:shiftly/features/attendance/presentation/cubit/employee_leave_requests_cubit.dart';
 import 'package:shiftly/features/attendance/presentation/utils/leave_request_display_formatters.dart';
@@ -23,7 +24,7 @@ class EmployeeLeaveRequestList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cubit = context.read<EmployeeLeaveRequestsCubit>();
-    return RefreshIndicator(
+    return DashboardRefresh(
       onRefresh: () => cubit.load(refresh: true),
       child: ListView(
         key: const Key('employee-leave-request-list'),

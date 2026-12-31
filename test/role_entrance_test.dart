@@ -6,6 +6,8 @@ import 'package:shiftly/core/session/session_state.dart';
 import 'package:shiftly/core/widgets/brand_session_loading.dart';
 import 'package:shiftly/core/widgets/role_entrance.dart';
 
+import 'package:shiftly/core/widgets/scenes/launch_art.dart';
+
 Widget app(SessionStatus status, {bool still = false, bool ar = false}) =>
     MaterialApp(
       locale: Locale(ar ? 'ar' : 'en'),
@@ -32,6 +34,12 @@ Widget app(SessionStatus status, {bool still = false, bool ar = false}) =>
     );
 
 void main() {
+  setUp(() {
+    LaunchArt.finished = false;
+    LaunchArt.clear();
+    LaunchArt.elapsed.stop();
+    LaunchArt.elapsed.reset();
+  });
   const manager = SessionStatus.authenticatedManager;
   const employee = SessionStatus.authenticatedEmployee;
   final splash = find.byType(BrandSessionLoading);
@@ -48,6 +56,8 @@ void main() {
       expect(find.text('شيفتك في لمحة'), findsOneWidget);
       expect(Directionality.of(tester.element(splash)), TextDirection.rtl);
       expect(find.text('home'), findsOneWidget);
+      await tester.pump(const Duration(milliseconds: 1500));
+      expect(splash, findsOneWidget);
       await tester.pumpAndSettle();
       expect(splash, findsNothing);
       await tester.pumpWidget(app(SessionStatus.loadingCurrentUser));
@@ -55,19 +65,24 @@ void main() {
       expect(splash, findsNothing);
       await tester.pumpWidget(app(manager));
       await tester.pump(const Duration(milliseconds: 300));
-      expect(find.text('Your team at a glance'), findsOneWidget);
-      await tester.tap(splash);
-      await tester.pump();
+
       expect(splash, findsNothing);
       expect(tester.takeException(), isNull);
     });
   }
+  testWidgets('manager cold start uses team scene', (tester) async {
+    await tester.pumpWidget(app(manager));
+    expect(find.text('Your team at a glance'), findsOneWidget);
+    await tester.tap(splash);
+    await tester.pump();
+    expect(splash, findsNothing);
+  });
   testWidgets('reduced motion, sign-out and failed sessions', (tester) async {
     await tester.pumpWidget(app(manager, still: true));
     expect(splash, findsNothing);
     await tester.pumpWidget(app(SessionStatus.unauthenticated));
     await tester.pumpWidget(app(manager));
-    expect(splash, findsOneWidget);
+    expect(splash, findsNothing);
     await tester.pumpWidget(app(SessionStatus.failure));
     expect(splash, findsNothing);
     await tester.pumpAndSettle();

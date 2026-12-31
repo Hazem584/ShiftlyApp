@@ -5,8 +5,9 @@ import 'package:shiftly/core/localization/app_localizations.dart';
 import 'package:shiftly/core/utils/workspace_time.dart';
 import 'package:shiftly/features/dashboard/domain/repositories/dashboard_repository.dart';
 import 'package:shiftly/features/dashboard/presentation/widgets/workspace_badge_pill.dart';
-import 'package:shiftly/features/notifications/presentation/inbox_button.dart';
 import 'package:shiftly/features/profile/presentation/cubit/profile_cubit.dart';
+
+import 'day_sky.dart';
 
 class ManagerDashboardHeader extends StatelessWidget {
   const ManagerDashboardHeader({
@@ -44,7 +45,7 @@ class ManagerDashboardHeader extends StatelessWidget {
                 ),
               ),
             ),
-            InboxButton(data.summary.unreadNotifications),
+            DaySky(data.generatedAt, data.timezone),
           ],
         ),
 

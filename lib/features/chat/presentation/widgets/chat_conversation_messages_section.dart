@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shiftly/core/localization/app_localizations.dart';
+import 'package:shiftly/core/widgets/dashboard_refresh.dart';
 import 'package:shiftly/features/chat/presentation/cubit/chat_conversation_cubit.dart';
 import 'package:shiftly/features/chat/presentation/cubit/chat_groups_cubit.dart';
 import 'package:shiftly/features/chat/presentation/widgets/chat_conversation_item_builders.dart';
@@ -22,7 +23,7 @@ Widget buildChatConversationMessagesSection(
       children: [
         ...buildChatMessageSectionBanners(context, state, cubit),
         Expanded(
-          child: RefreshIndicator(
+          child: DashboardRefresh(
             onRefresh: () => cubit.load(refresh: true),
             child: ShiftlyChatMessageList(
               key: ValueKey('${scope.userId}:${scope.workspaceId}:$groupId'),

@@ -10,6 +10,7 @@ import 'package:shiftly/features/fixed_shifts/presentation/cubit/fixed_shifts_cu
 
 import 'employee_active_attendance_screen.dart';
 import 'employee_check_in_error.dart';
+import 'employee_formatters.dart';
 import 'employee_shift_status_eval.dart';
 
 Future<void> employeeCheckIn(
@@ -71,7 +72,11 @@ Future<void> employeeCheckIn(
     hapticLight();
     showStatusSnack(
       context,
-      context.tr('Check-in confirmed'),
+      [
+        context.tr('Check-in confirmed'),
+        if (cubit.state.current case final a?)
+          employeeTime(context, a.clockInAt, timezone),
+      ].join(' · '),
       const SuccessMark(size: 26),
     );
     final route = MaterialPageRoute<void>(

@@ -14,6 +14,7 @@ List<Widget> buildOrderedEmployeeScheduleTiles({
   required String locale,
   required String timezone,
 }) {
+  final today = WorkspaceTime.dateKey(DateTime.now(), timezone);
   final orderedTiles =
       [
         for (final entry in entries)
@@ -54,7 +55,40 @@ List<Widget> buildOrderedEmployeeScheduleTiles({
           MotionEntry(
             key: ValueKey((entry.$1, entry.$2, tile.key, i)),
             order: i,
-            child: tile,
+            child: IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  SizedBox(
+                    width: 18,
+                    child: Stack(
+                      children: [
+                        PositionedDirectional(
+                          start: 4,
+                          top: 0,
+                          bottom: 0,
+                          child: VerticalDivider(
+                            width: 2,
+                            color: Theme.of(context).colorScheme.outlineVariant,
+                          ),
+                        ),
+                        PositionedDirectional(
+                          start: 0,
+                          top: 22,
+                          child: CircleAvatar(
+                            radius: 5,
+                            backgroundColor: entry.$1 == today
+                                ? Theme.of(context).colorScheme.primary
+                                : Theme.of(context).colorScheme.outlineVariant,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Expanded(child: tile),
+                ],
+              ),
+            ),
           ),
   ];
 }

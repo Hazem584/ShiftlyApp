@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:shiftly/core/localization/app_localizations.dart';
 import 'package:shiftly/core/widgets/app_content_loading.dart';
+import 'package:shiftly/core/widgets/dashboard_refresh.dart';
 import 'package:shiftly/core/widgets/surface_card.dart';
 import 'package:shiftly/features/workspaces/domain/entities/workspace_activity_log.dart';
 
@@ -34,7 +35,7 @@ class WorkspaceActivityLogContent extends StatelessWidget {
     body: Center(
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 680),
-        child: RefreshIndicator(
+        child: DashboardRefresh(
           onRefresh: onRefresh,
           child: ListView.separated(
             physics: const AlwaysScrollableScrollPhysics(),

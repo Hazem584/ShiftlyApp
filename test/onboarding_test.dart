@@ -478,18 +478,13 @@ void main() {
     );
   }
 
-  testWidgets('startup shows only the approved brand and tagline', (
+  testWidgets('startup shows a static wordmark while identity is unknown', (
     tester,
   ) async {
     await tester.pumpWidget(const MaterialApp(home: BrandSessionLoading()));
     await tester.pump();
-    expect(find.byType(BrandLogo), findsOneWidget);
+    expect(find.byType(BrandLogo), findsNothing);
     expect(find.text(BrandSessionLoading.tagline), findsOneWidget);
-    final provider = tester.widget<Image>(find.byType(Image)).image;
-    final asset = provider is ResizeImage
-        ? provider.imageProvider as AssetImage
-        : provider as AssetImage;
-    expect(asset.assetName, BrandLogo.asset);
     expect(tester.takeException(), isNull);
   });
 
@@ -506,7 +501,7 @@ void main() {
     );
     expect(
       tester.widget<Text>(find.text(BrandSessionLoading.tagline)).style!.color,
-      const Color(0xFFB2BDD4),
+      const Color(0xFFEDF6F8),
     );
     expect(find.byType(CircularProgressIndicator), findsNothing);
     expect(tester.takeException(), isNull);

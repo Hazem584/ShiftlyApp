@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shiftly/core/localization/app_localizations.dart';
 import 'package:shiftly/core/widgets/busy_indicator.dart';
+import 'package:shiftly/core/widgets/dashboard_refresh.dart';
 import 'package:shiftly/features/attendance/presentation/cubit/employee_attendance_cubit.dart';
 import 'package:shiftly/features/attendance/presentation/widgets/attendance_record_card.dart';
 import 'package:shiftly/features/fixed_shifts/presentation/cubit/fixed_shifts_cubit.dart';
@@ -27,7 +28,7 @@ class EmployeeAttendanceHistory extends StatelessWidget {
               MediaQuery.textScalerOf(context).scale(14) < 20;
           final showCards =
               !state.initialLoading && state.records.isNotEmpty && !wide;
-          return RefreshIndicator(
+          return DashboardRefresh(
             onRefresh: () => Future.wait([
               context.read<EmployeeAttendanceCubit>().load(refresh: true),
               if (includeControls)

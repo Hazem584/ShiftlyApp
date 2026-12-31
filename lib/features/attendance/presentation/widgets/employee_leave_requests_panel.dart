@@ -5,11 +5,13 @@ import 'package:shiftly/core/theme/app_palette.dart';
 import 'package:shiftly/core/theme/app_theme.dart';
 import 'package:shiftly/core/theme/employee_design.dart';
 import 'package:shiftly/core/widgets/app_content_loading.dart';
+import 'package:shiftly/core/widgets/dashboard_refresh.dart';
 import 'package:shiftly/core/widgets/empty_state.dart';
 import 'package:shiftly/features/attendance/presentation/cubit/employee_leave_requests_cubit.dart';
 import 'package:shiftly/features/attendance/presentation/widgets/employee_leave_card.dart';
-import 'package:shiftly/features/attendance/presentation/widgets/leave_request_form_dialog.dart';
 import 'package:shiftly/features/employee_experience/presentation/employee_leave_inbox.dart';
+
+import 'leave_header.dart';
 
 class EmployeeLeaveRequestsPanel extends StatelessWidget {
   const EmployeeLeaveRequestsPanel({required this.timezone, super.key});
@@ -31,35 +33,14 @@ class EmployeeLeaveRequestsPanel extends StatelessWidget {
           ),
         );
       }
-      return RefreshIndicator(
+      return DashboardRefresh(
         onRefresh: () =>
             context.read<EmployeeLeaveRequestsCubit>().load(refresh: true),
         child: ListView(
           key: const Key('employee-leave-request-list'),
           padding: const EdgeInsets.fromLTRB(18, 14, 18, 28),
           children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    context.tr('My leave requests'),
-                    style: Theme.of(context).textTheme.titleLarge,
-                  ),
-                ),
-                FilledButton.icon(
-                  key: const Key('request-leave'),
-                  onPressed: () => showDialog<void>(
-                    context: context,
-                    builder: (_) => BlocProvider.value(
-                      value: context.read<EmployeeLeaveRequestsCubit>(),
-                      child: LeaveRequestFormDialog(timezone: timezone),
-                    ),
-                  ),
-                  icon: const Icon(Icons.add_rounded),
-                  label: Text(context.tr('Request leave')),
-                ),
-              ],
-            ),
+            leaveHeader(context, timezone),
             if (state.failure != null) ...[
               const SizedBox(height: AppSpacing.s),
               Text(

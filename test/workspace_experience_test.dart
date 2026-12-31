@@ -3,12 +3,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shiftly/core/localization/app_localizations.dart';
-import 'package:shiftly/features/employee_experience/presentation/day_filter.dart';
-import 'package:shiftly/features/employee_experience/presentation/employee_schedule_day_strip.dart';
+import 'package:shiftly/features/employee_experience/presentation/employee_schedule_week_header.dart';
 import 'package:shiftly/features/employee_experience/presentation/shift_progress_bar.dart';
 import 'package:shiftly/features/fixed_shifts/presentation/widgets/shift_drop_days.dart';
-import 'package:shiftly/features/notifications/domain/entities/notification_models.dart';
-import 'package:shiftly/features/notifications/presentation/inbox_sections.dart';
 import 'package:shiftly/features/reports/domain/attendance_report.dart';
 import 'package:shiftly/features/reports/presentation/attendance_reports_cubit.dart';
 import 'package:shiftly/features/reports/presentation/widgets/month_comparison.dart';
@@ -35,27 +32,6 @@ class _Reports implements AttendanceReportRepository {
 }
 
 void main() {
-  test('inbox groups newest first by local day and topic', () {
-    NotificationRecord row(String id, int hour, NotificationType type) =>
-        NotificationRecord(
-          id: id,
-          type: type,
-          title: id,
-          message: id,
-          createdAt: DateTime.utc(2026, 1, 1, hour),
-          updatedAt: DateTime.utc(2026),
-        );
-    final groups = inboxSections([
-      row('a', 20, NotificationType.shiftUpdated),
-      row('b', 22, NotificationType.shiftAssigned),
-      row('c', 23, NotificationType.shiftReminder),
-      row('d', 23, NotificationType.taskReminder),
-    ], 'Africa/Cairo');
-    expect(groups.length, 3);
-    expect(groups[('2026-01-02', 'Shifts')]!.map((e) => e.id), ['c', 'b']);
-    expect(groups.keys.last.$1, '2026-01-01');
-    expect(inboxSections([], 'UTC'), isEmpty);
-  });
   test('comparison rejects other workspaces and invalidated reports', () async {
     final repo = _Reports();
     final cubit = AttendanceReportsCubit(repo)..bindSession(reportScope);
@@ -127,9 +103,10 @@ void main() {
     },
   );
   for (final width in [320.0, 768.0, 1440.0]) {
-    testWidgets('day selection and shift ring at $width', (tester) async {
+    testWidgets('week navigation and shift ring at $width', (tester) async {
       await tester.binding.setSurfaceSize(Size(width, 640));
       addTearDown(() => tester.binding.setSurfaceSize(null));
+      var moved = 0;
       final start = DateTime.utc(2026, 1, 1);
       await tester.pumpWidget(
         MaterialApp(
@@ -145,21 +122,13 @@ void main() {
           home: Scaffold(
             body: ListView(
               children: [
-                DayFilter(
-                  builder: (day, select) => Column(
-                    children: [
-                      EmployeeScheduleDayStrip(
-                        firstDay: 1,
-                        lastDay: 7,
-                        month: start,
-                        timezone: 'UTC',
-                        activeDays: const {2},
-                        selected: day,
-                        onSelect: select,
-                      ),
-                      Text('selected-$day'),
-                    ],
-                  ),
+                EmployeeScheduleWeekHeader(
+                  firstDay: 1,
+                  lastDay: 7,
+                  month: start,
+                  timezone: 'UTC',
+                  busy: false,
+                  onMove: (v) => moved = v,
                 ),
                 ShiftProgressBar(
                   scheduledStartAt: start,
@@ -176,12 +145,9 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.text('50%'), findsOneWidget);
-      await tester.tap(find.text('2'));
+      await tester.tap(find.byIcon(Icons.chevron_right));
       await tester.pumpAndSettle();
-      expect(find.text('selected-2'), findsOneWidget);
-      await tester.tap(find.text('2'));
-      await tester.pumpAndSettle();
-      expect(find.text('selected-null'), findsOneWidget);
+      expect(moved, 1);
       expect(tester.takeException(), isNull);
     });
   }

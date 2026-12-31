@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:shiftly/core/localization/app_localizations.dart';
 import 'package:shiftly/core/models/employee.dart';
-import 'package:shiftly/core/theme/app_palette.dart';
+import 'package:shiftly/core/widgets/dashboard_refresh.dart';
 import 'package:shiftly/features/employees/presentation/widgets/employee_list_row.dart';
 import 'package:shiftly/features/employees/presentation/widgets/employee_master_detail.dart';
 import 'package:shiftly/features/employees/presentation/widgets/employees_data_table.dart';
@@ -22,8 +22,7 @@ class EmployeeList extends StatelessWidget {
   final VoidCallback? onLoadMore;
 
   @override
-  Widget build(BuildContext context) => RefreshIndicator(
-    color: AppPalette.of(context).ink,
+  Widget build(BuildContext context) => DashboardRefresh(
     onRefresh: onRefresh,
     child: LayoutBuilder(
       builder: (context, constraints) {

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shiftly/core/localization/app_localizations.dart';
 import 'package:shiftly/core/widgets/app_content_loading.dart';
+import 'package:shiftly/core/widgets/dashboard_refresh.dart';
 
 import '../../application/tasks_cubit.dart';
 import '../task_actions.dart';
@@ -18,7 +19,7 @@ class TasksListContent extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cubit = context.read<TasksCubit>();
-    return RefreshIndicator(
+    return DashboardRefresh(
       onRefresh: cubit.refresh,
       child: CustomScrollView(
         physics: const AlwaysScrollableScrollPhysics(),

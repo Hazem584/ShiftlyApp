@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:shiftly/core/widgets/dashboard_refresh.dart';
 import 'package:shiftly/features/attendance/presentation/cubit/attendance_calendar_cubit.dart';
 import 'package:shiftly/features/attendance/presentation/cubit/employee_attendance_calendar_cubit.dart';
 import 'package:shiftly/features/attendance/presentation/widgets/attendance_calendar_state.dart';
@@ -12,7 +13,7 @@ class EmployeeAttendanceCalendar extends StatelessWidget {
     final calendar = context.read<EmployeeAttendanceCalendarCubit>();
     return BlocProvider<AttendanceCalendarCubit>.value(
       value: calendar,
-      child: RefreshIndicator(
+      child: DashboardRefresh(
         onRefresh: () => calendar.load(refresh: true),
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),

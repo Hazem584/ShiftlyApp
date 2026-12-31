@@ -4,9 +4,9 @@ Flutter app for managing workspaces, shifts, attendance, personal tasks and team
 
 ## Daily workspace shortcuts
 
-Open the bell on either dashboard to see alerts grouped by workspace date and topic. Pull down to refresh or load more at the bottom. In My Shifts, tap a day to filter the week and tap it again to clear the filter.
+Opening Shiftly shows a time-aware illustration. The last role is a visual hint only. Authentication still determines access. Pull to refresh rotates through twelve locally rendered scenes. Use the arrows, swipe, or choose a date to jump to a week in My Shifts. Today returns to the current workspace week. Confirmed check-outs show a shift summary. Device push notifications remain available.
 
-Managers can enable minute-by-minute refresh on the dashboard and open the approval center from the same screen. Swipe a team card toward the start of the row to open the profile or toward the end to assign a task when available. The menu offers the same actions. In fixed shift assignment, drag the selected template onto a weekday or tap the weekday chips, then confirm the assignment as usual.
+Managers can open Approvals & Attendance from Work. Swipe a team card toward the start of the row to open the profile or toward the end to assign a task when available. The menu offers the same actions. In fixed shift assignment, drag the selected template onto a weekday or tap the weekday chips, then confirm the assignment as usual.
 
 In monthly attendance reports, expand the previous-month comparison to load the earlier month. Each metric expands to show both totals for the selected employee or the whole team. A current month may still be incomplete. This view leaves the active payroll report and export unchanged.
 

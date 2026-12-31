@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shiftly/core/di/service_locator.dart';
 import 'package:shiftly/core/widgets/app_content_loading.dart';
+import 'package:shiftly/core/widgets/dashboard_refresh.dart';
 import 'package:shiftly/features/fixed_shifts/domain/repositories/work_location_repository.dart';
 import 'package:shiftly/features/fixed_shifts/presentation/cubit/fixed_shifts_cubit.dart';
 import 'package:shiftly/features/fixed_shifts/presentation/screens/shift_templates_actions.dart';
@@ -19,7 +20,7 @@ Widget buildShiftTemplatesBody(
   if (templates.isEmpty) {
     return buildShiftTemplatesEmptyView(context, state);
   }
-  return RefreshIndicator(
+  return DashboardRefresh(
     onRefresh: () => context.read<ManagerTemplatesCubit>().load(refresh: true),
     child: LayoutBuilder(
       builder: (context, constraints) {

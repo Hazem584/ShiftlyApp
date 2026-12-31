@@ -13,7 +13,7 @@ import 'package:shiftly/features/dashboard/domain/entities/employee_dashboard_su
 import 'package:shiftly/features/dashboard/domain/entities/manager_dashboard_summary.dart';
 import 'package:shiftly/features/employee_experience/presentation/employee_quick_actions.dart';
 import 'package:shiftly/features/employee_experience/presentation/employee_record_timeline.dart';
-import 'package:shiftly/features/employee_experience/presentation/employee_schedule_day_strip.dart';
+import 'package:shiftly/features/employee_experience/presentation/employee_schedule_week_header.dart';
 import 'package:shiftly/features/manager_experience/presentation/manager_attendance_overview.dart';
 
 Widget _wrap(Widget child, {Locale locale = const Locale('en')}) => MaterialApp(
@@ -65,27 +65,24 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('EmployeeScheduleDayStrip renders 7 days with active dots', (
+  testWidgets('Compact week header removes individual day tiles', (
     tester,
   ) async {
     await tester.pumpWidget(
       _wrap(
-        EmployeeScheduleDayStrip(
+        EmployeeScheduleWeekHeader(
           firstDay: 15,
           lastDay: 21,
           month: DateTime(2026, 12),
           timezone: 'Africa/Cairo',
-          activeDays: const {15, 17, 20},
+          busy: false,
+          onMove: (_) {},
         ),
       ),
     );
     await tester.pumpAndSettle();
-    expect(
-      find.byKey(const Key('employee-schedule-day-strip')),
-      findsOneWidget,
-    );
-    expect(find.text('15'), findsOneWidget);
-    expect(find.text('21'), findsOneWidget);
+    expect(find.byKey(const Key('employee-schedule-day-strip')), findsNothing);
+    expect(find.textContaining('15–21'), findsOneWidget);
   });
 
   testWidgets('EmployeeRecordTimeline shows in, break, scheduled end, out', (

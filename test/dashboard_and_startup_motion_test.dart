@@ -10,8 +10,6 @@ import 'package:shiftly/core/widgets/animated_band.dart';
 import 'package:shiftly/core/widgets/animated_fade_switch.dart';
 import 'package:shiftly/core/widgets/animated_number_text.dart';
 import 'package:shiftly/core/widgets/animated_press_scale.dart';
-import 'package:shiftly/core/widgets/brand_loading_bar.dart';
-import 'package:shiftly/core/widgets/brand_logo_halo.dart';
 import 'package:shiftly/core/widgets/brand_session_loading.dart';
 import 'package:shiftly/features/dashboard/domain/repositories/dashboard_repository.dart';
 import 'package:shiftly/features/dashboard/presentation/cubit/dashboard_cubit.dart';
@@ -62,7 +60,7 @@ Widget _host(
 
 void main() {
   testWidgets(
-    'BrandSessionLoading renders halo and loading bar cleanly across themes and locales',
+    'BrandSessionLoading renders without progress bars cleanly across themes and locales',
     (tester) async {
       for (final (dark, locale, disabled) in [
         (false, 'en', false),
@@ -88,8 +86,8 @@ void main() {
           ),
         );
         await tester.pumpAndSettle();
-        expect(find.byType(BrandLogoHalo), findsOneWidget);
-        expect(find.byType(BrandLoadingBar), findsOneWidget);
+        expect(find.byType(LinearProgressIndicator), findsNothing);
+        expect(find.text('Shiftly'), findsOneWidget);
         expect(tester.takeException(), isNull);
       }
     },

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shiftly/core/routing/app_routes.dart';
+import 'package:shiftly/core/widgets/dashboard_refresh.dart';
 import 'package:shiftly/features/chat/domain/entities/chat_group.dart';
 
 import '../cubit/chat_groups_cubit.dart';
@@ -16,7 +17,7 @@ class ChatGroupsList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cubit = context.read<ChatGroupsCubit>();
-    return RefreshIndicator(
+    return DashboardRefresh(
       onRefresh: () => cubit.load(refresh: true),
       child: LayoutBuilder(
         builder: (context, constraints) {

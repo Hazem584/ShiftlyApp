@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:shiftly/core/widgets/app_shimmer.dart';
+import 'package:shiftly/core/widgets/dashboard_skeleton.dart';
 
 class AppContentLoading extends StatelessWidget {
   const AppContentLoading({
@@ -20,7 +21,10 @@ class AppContentLoading extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (!compact)
+          if (label == 'Loading report' || label == 'Loading attendance') ...[
+            const DashboardSkeleton(height: 112),
+            const SizedBox(height: 16),
+          ] else if (!compact)
             Container(
               width: 150,
               height: 22,
@@ -30,6 +34,8 @@ class AppContentLoading extends StatelessWidget {
               ),
             ),
           if (!compact) const SizedBox(height: 20),
+          if (label == 'Loading calendar')
+            const DashboardSkeleton(height: 14, width: 120),
           for (var i = 0; i < rows; i++)
             Padding(
               padding: const EdgeInsets.only(bottom: 14),
@@ -48,7 +54,9 @@ class AppContentLoading extends StatelessWidget {
                         height: 42,
                         decoration: BoxDecoration(
                           color: Colors.white,
-                          borderRadius: BorderRadius.circular(12),
+                          borderRadius: BorderRadius.circular(
+                            label == 'Loading conversations' ? 24 : 12,
+                          ),
                         ),
                       ),
                     if (!compact) const SizedBox(width: 14),
@@ -64,7 +72,7 @@ class AppContentLoading extends StatelessWidget {
                           ),
                           const SizedBox(height: 12),
                           FractionallySizedBox(
-                            widthFactor: .65,
+                            widthFactor: i.isEven ? .65 : .48,
                             child: Container(height: 9, color: Colors.white),
                           ),
                         ],

@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <base href="$FLUTTER_BASE_HREF">
@@ -16,23 +16,14 @@
     html, body { margin: 0; background: #0B1014; height: 100%; }
     #loading { position: fixed; inset: 0; display: grid; place-items: center;
       font-family: system-ui, sans-serif; color: #edf6f8; text-align: center; }
-    #loading img { width: 156px; height: 156px; }
-    #loading h1 { margin: 18px 0 8px; font-size: 28px; letter-spacing: -.6px; }
-    #loading p { color: #a0b4bf; font-size: 14px; }
-    .progress { width: 140px; height: 4px; margin: 24px auto; border-radius: 4px;
-      background: #e4e1eb; overflow: hidden; }
-    .progress::after { content: ''; display: block; width: 45%; height: 100%;
-      background: #f29446; border-radius: 4px; animation: slide 1.3s ease-in-out infinite alternate; }
-    #retry { background: #0B1014; color: white; border: 0; padding: 12px 24px;
+    #loading p { font-size: 22px; font-weight: 700; } #retry { background: #0B1014; color: white; border: 0; padding: 12px 24px;
       border-radius: 12px; cursor: pointer; }
-    @keyframes slide { to { transform: translateX(125%); } }
-    @media (prefers-reduced-motion: reduce) { .progress::after { animation: none; width: 100%; } }
   </style>
 </head>
 <body>
   <div id="loading" role="status" aria-live="polite">
-    <div><img src="brand/shiftly-mark.png" alt="Shiftly">
-      <p id="loading-message">Your team. Every shift. In sync.</p>
+    <div>
+      <p id="loading-message">Shiftly</p>
       <button id="retry" hidden onclick="location.reload()">Try again</button>
     </div>
   </div>

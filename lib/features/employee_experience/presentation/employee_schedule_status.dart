@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:shiftly/core/localization/app_localizations.dart';
 import 'package:shiftly/core/widgets/app_content_loading.dart';
 import 'package:shiftly/core/widgets/refresh_progress_bar.dart';
+import 'package:shiftly/core/widgets/scenes/activity.dart';
+import 'package:shiftly/core/widgets/scenes/scene_view.dart';
 import 'package:shiftly/features/attendance/presentation/cubit/attendance_calendar_cubit.dart';
 import 'package:shiftly/features/fixed_shifts/presentation/cubit/fixed_shifts_cubit.dart';
 
@@ -36,10 +38,13 @@ List<Widget> employeeScheduleStatus(
     TextButton(onPressed: onRetry, child: Text(context.tr('Retry'))),
   ],
 ];
-Widget emptySchedule(BuildContext context, int? selected) => Text(
-  context.tr(
-    selected == null
-        ? 'No scheduled shifts in this week.'
-        : 'No shifts on this day',
-  ),
+Widget emptySchedule(BuildContext context) => Column(
+  children: [
+    const SizedBox(height: 30),
+    const SizedBox(width: 174, child: SceneView(Activity.coffee, 12)),
+    Text(
+      context.tr('No scheduled shifts in this week.'),
+      textAlign: TextAlign.center,
+    ),
+  ],
 );

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:shiftly/core/localization/app_localizations.dart';
 import 'package:shiftly/core/widgets/app_content_loading.dart';
+import 'package:shiftly/core/widgets/dashboard_refresh.dart';
 import 'package:shiftly/core/widgets/page_action_bar.dart';
 import 'package:shiftly/core/widgets/surface_card.dart';
 import 'package:shiftly/features/holidays/domain/holiday_models.dart';
@@ -24,7 +25,6 @@ class HolidaysPageContent extends StatelessWidget {
     required this.onImport,
     required this.onDelete,
   });
-
   final bool isManager, loading, busy;
   final String? error;
   final HolidayPolicyModel policy;
@@ -33,10 +33,8 @@ class HolidaysPageContent extends StatelessWidget {
   final VoidCallback onCreate, onSave, onImport;
   final ValueChanged<HolidayPolicyModel> onChanged;
   final ValueChanged<PublicHolidayModel> onDelete;
-
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
     return Scaffold(
       appBar: AppBar(title: Text(context.tr('Public holidays'))),
       bottomNavigationBar: isManager
@@ -49,7 +47,7 @@ class HolidaysPageContent extends StatelessWidget {
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 680),
-          child: RefreshIndicator(
+          child: DashboardRefresh(
             onRefresh: onRefresh,
             child: ListView(
               physics: const AlwaysScrollableScrollPhysics(),
@@ -60,7 +58,9 @@ class HolidaysPageContent extends StatelessWidget {
                 else if (error case final message?) ...[
                   Text(
                     context.tr(message),
-                    style: TextStyle(color: colors.error),
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.error,
+                    ),
                   ),
                   OutlinedButton(
                     onPressed: onRefresh,

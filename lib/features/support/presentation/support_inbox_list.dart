@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:shiftly/core/localization/app_localizations.dart';
 import 'package:shiftly/core/widgets/app_content_loading.dart';
+import 'package:shiftly/core/widgets/dashboard_refresh.dart';
 
 import '../domain/support_models.dart';
 import 'support_ticket_card.dart';
@@ -24,7 +25,7 @@ class SupportInboxList extends StatelessWidget {
   final ValueChanged<SupportTicket> onOpenTicket;
 
   @override
-  Widget build(BuildContext context) => RefreshIndicator(
+  Widget build(BuildContext context) => DashboardRefresh(
     onRefresh: onRefresh,
     child: ListView(
       physics: const AlwaysScrollableScrollPhysics(),

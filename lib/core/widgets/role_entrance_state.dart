@@ -3,9 +3,12 @@ import 'package:shiftly/core/session/session_state.dart';
 import 'package:shiftly/core/widgets/brand_session_loading.dart';
 import 'package:shiftly/core/widgets/role_entrance.dart';
 
+import 'scenes/launch_art.dart';
+
 class RoleEntranceState extends State<RoleEntrance> {
   SessionStatus? _shown;
   bool _visible = false;
+  Duration _duration = Duration.zero;
 
   @override
   void didChangeDependencies() {
@@ -24,15 +27,34 @@ class RoleEntranceState extends State<RoleEntrance> {
     if (status != SessionStatus.authenticatedManager &&
         status != SessionStatus.authenticatedEmployee) {
       _visible = false;
-      if (status != SessionStatus.loadingCurrentUser) _shown = null;
+      if (status == SessionStatus.unauthenticated ||
+          status == SessionStatus.sessionExpired) {
+        LaunchArt.clear();
+        _shown = null;
+      }
       return;
     }
-    if (_shown != status) _visible = true;
-    _shown = status;
-    if (MediaQuery.disableAnimationsOf(context)) _visible = false;
+    if (_shown != status) {
+      _shown = status;
+      LaunchArt.confirm(status == SessionStatus.authenticatedManager);
+      _visible = !LaunchArt.finished;
+      _duration = Duration(
+        milliseconds: (2700 - LaunchArt.elapsed.elapsedMilliseconds).clamp(
+          250,
+          2700,
+        ),
+      );
+    }
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _visible = false;
+      LaunchArt.finished = true;
+    }
   }
 
-  void _dismiss() => setState(() => _visible = false);
+  void _dismiss() {
+    LaunchArt.finished = true;
+    setState(() => _visible = false);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -50,10 +72,10 @@ class RoleEntranceState extends State<RoleEntrance> {
             child: TweenAnimationBuilder<double>(
               key: ValueKey(_shown),
               tween: Tween(begin: 0, end: 1),
-              duration: const Duration(milliseconds: 1150),
+              duration: _duration,
               onEnd: _dismiss,
               builder: (_, t, child) => Opacity(
-                opacity: 1 - const Interval(.76, 1).transform(t),
+                opacity: 1 - const Interval(.90, 1).transform(t),
                 child: child,
               ),
               child: BrandSessionLoading(

@@ -7,6 +7,8 @@ import 'package:shiftly/core/widgets/status_snack.dart';
 import 'package:shiftly/features/breaks/application/shift_break_controller.dart';
 import 'package:shiftly/features/fixed_shifts/presentation/cubit/fixed_shifts_cubit.dart';
 
+import 'shift_receipt.dart';
+
 Future<void> employeeClockOut(BuildContext context) async {
   final cubit = context.read<FlexibleAttendanceCubit>();
   final id = cubit.state.current?.id;
@@ -33,10 +35,30 @@ Future<void> employeeClockOut(BuildContext context) async {
     actionKey: 'confirm-employee-clock-out',
   );
   if (!confirmed || !context.mounted || blocked()) return;
+  final scope = cubit.scope;
   final result = await cubit.clockOut();
+  final record = cubit.state.current;
   if (result == FixedShiftMutationResult.success) {
     hapticLight();
     await breaks?.finishFor(id);
+    if (context.mounted &&
+        !cubit.isClosed &&
+        scope != null &&
+        scope == cubit.scope &&
+        record != null &&
+        record.id == id &&
+        record.workspaceId == scope.workspaceId &&
+        record.employeeMembershipId == scope.membershipId &&
+        record.clockOutAt != null &&
+        ModalRoute.of(context)?.isCurrent == true) {
+      await showModalBottomSheet<void>(
+        context: context,
+        isScrollControlled: true,
+        useSafeArea: true,
+        showDragHandle: true,
+        builder: (_) => ShiftReceipt(record, scope.timezone),
+      );
+    }
   }
   if (!context.mounted) return;
   if (result == FixedShiftMutationResult.failure) {

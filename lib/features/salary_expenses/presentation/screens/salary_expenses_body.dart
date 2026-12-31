@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:shiftly/core/localization/app_localizations.dart';
+import 'package:shiftly/core/widgets/dashboard_refresh.dart';
 
 import '../budget_preferences.dart';
 import '../cubit/salary_expenses_cubit.dart';
@@ -17,7 +18,7 @@ Widget buildSalaryExpensesBody(
 ) {
   if (s.timeline) return Timeline(c);
   final rows = s.visibleItems;
-  return RefreshIndicator(
+  return DashboardRefresh(
     onRefresh: c.load,
     child: CustomScrollView(
       physics: const AlwaysScrollableScrollPhysics(),

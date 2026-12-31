@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:shiftly/core/localization/app_localizations.dart';
 import 'package:shiftly/core/widgets/app_content_loading.dart';
+import 'package:shiftly/core/widgets/dashboard_refresh.dart';
 import 'package:shiftly/features/device_sessions/application/device_sessions_cubit.dart';
 import 'package:shiftly/features/device_sessions/domain/device_sessions_repository.dart';
 import 'package:shiftly/features/device_sessions/presentation/device_session_card.dart';
@@ -21,7 +22,7 @@ class DeviceSessionsList extends StatelessWidget {
   final ValueChanged<DeviceSession> onRevoke;
 
   @override
-  Widget build(BuildContext context) => RefreshIndicator(
+  Widget build(BuildContext context) => DashboardRefresh(
     onRefresh: onRefresh,
     child: ListView(
       padding: const EdgeInsets.all(20),
