@@ -2,12 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:shiftly/core/localization/app_localizations.dart';
 
 import 'scenes/launch_art.dart';
+import 'scenes/scene_caption.dart';
 import 'scenes/scene_view.dart';
 
 class BrandSessionLoading extends StatelessWidget {
   const BrandSessionLoading({this.manager, super.key});
   final bool? manager;
-  static const tagline = 'Shiftly';
   @override
   Widget build(BuildContext context) {
     final dark = Theme.of(context).brightness == Brightness.dark;
@@ -16,11 +16,13 @@ class BrandSessionLoading extends StatelessWidget {
     final accent = admin == true
         ? const Color(0xff9683ff)
         : const Color(0xff24c6af);
-    if (scene != null && !LaunchArt.elapsed.isRunning) {
+    final background = dark ? const Color(0xff101426) : const Color(0xfff7f8fc);
+    if (scene == null) return Scaffold(backgroundColor: background);
+    if (!LaunchArt.elapsed.isRunning) {
       LaunchArt.elapsed.start();
     }
     return Scaffold(
-      backgroundColor: dark ? const Color(0xff101426) : const Color(0xfff7f8fc),
+      backgroundColor: background,
       body: DecoratedBox(
         decoration: BoxDecoration(
           gradient: RadialGradient(
@@ -40,34 +42,19 @@ class BrandSessionLoading extends StatelessWidget {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    if (scene != null) SceneView(scene, DateTime.now().hour),
+                    SceneView(scene, DateTime.now().hour),
                     const SizedBox(height: 16),
                     Text(
-                      tagline,
+                      context.tr(sceneCaption(scene)),
+                      textAlign: TextAlign.center,
                       style: TextStyle(
-                        fontWeight: FontWeight.w800,
-                        fontSize: 29,
-                        letterSpacing: -.7,
+                        fontWeight: FontWeight.w700,
+                        fontSize: 21,
                         color: dark
                             ? const Color(0xffedf6f8)
                             : const Color(0xff182344),
                       ),
                     ),
-                    if (admin != null) ...[
-                      const SizedBox(height: 6),
-                      Text(
-                        context.tr(
-                          admin
-                              ? 'Your team at a glance'
-                              : 'Your shift at a glance',
-                        ),
-                        style: TextStyle(
-                          color: dark
-                              ? const Color(0xffb2bdd4)
-                              : const Color(0xff52607a),
-                        ),
-                      ),
-                    ],
                   ],
                 ),
               ),

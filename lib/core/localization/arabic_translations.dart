@@ -15,8 +15,18 @@ import 'arabic_translations_section_5.dart';
 import 'arabic_translations_section_6.dart';
 
 const arabicTranslations = <String, String>{
-  'Your shift at a glance': 'شيفتك في لمحة',
-  'Your team at a glance': 'فريقك في لمحة',
+  'Ready for a new day?': 'جاهز ليوم جديد؟',
+  'Every step counts': 'كل خطوة بتفرق',
+  'Time to get things done': 'وقت الإنجاز',
+  'One box at a time': 'صندوق ورا صندوق، الشغل بيخلص',
+  'Coffee ready?': 'قهوتك جاهزة؟',
+  'A new shift, a fresh start': 'شيفت جديد، بداية جديدة',
+  'A clear schedule, a better day': 'جدول منظم، يوم أسهل',
+  'The numbers tell a story': 'الأرقام بتحكي حكاية',
+  'Success starts with a team': 'النجاح بيبدأ بفريق',
+  'One decision moves the team forward': 'قرارك بيحرّك الفريق لقدّام',
+  'Who’s on shift today?': 'مين معاك النهارده؟',
+  'A role for everyone': 'كل واحد ليه دور',
   'Good morning': 'صباح الخير',
   'Good afternoon': 'نهارك سعيد',
   'Good evening': 'مساء الخير',

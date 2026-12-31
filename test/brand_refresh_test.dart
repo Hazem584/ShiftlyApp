@@ -15,23 +15,22 @@ import 'package:shiftly/features/dashboard/presentation/widgets/dashboard_loadin
 import 'package:shimmer/shimmer.dart';
 
 void main() {
-  testWidgets(
-    'startup shows the wordmark without the old logo while checks are pending',
-    (tester) async {
-      await tester.pumpWidget(
-        MaterialApp(
-          theme: AppTheme.darkTheme(),
-          home: const BrandSessionLoading(),
-        ),
-      );
-      expect(find.byType(BrandLogo), findsNothing);
-      expect(find.text(BrandSessionLoading.tagline), findsOneWidget);
-      expect(find.byType(CircularProgressIndicator), findsNothing);
-      expect(find.textContaining('Checking'), findsNothing);
-      expect(find.textContaining('Restoring'), findsNothing);
-      expect(find.byType(Shimmer), findsNothing);
-    },
-  );
+  testWidgets('startup hides the wordmark and logo while checks are pending', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.darkTheme(),
+        home: const BrandSessionLoading(),
+      ),
+    );
+    expect(find.byType(BrandLogo), findsNothing);
+    expect(find.text('Shiftly'), findsNothing);
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+    expect(find.textContaining('Checking'), findsNothing);
+    expect(find.textContaining('Restoring'), findsNothing);
+    expect(find.byType(Shimmer), findsNothing);
+  });
   testWidgets(
     'content placeholders use one RTL shimmer and respect reduced motion',
     (tester) async {

@@ -87,7 +87,7 @@ void main() {
         );
         await tester.pumpAndSettle();
         expect(find.byType(LinearProgressIndicator), findsNothing);
-        expect(find.text('Shiftly'), findsOneWidget);
+        expect(find.text('Shiftly'), findsNothing);
         expect(tester.takeException(), isNull);
       }
     },

@@ -208,7 +208,7 @@ void main() {
         ),
       );
       await tester.pump();
-      expect(find.text(BrandSessionLoading.tagline), findsOneWidget);
+      expect(find.byType(BrandSessionLoading), findsOneWidget);
       expect(find.text('Sign in'), findsNothing);
       storage.readGate!.complete(false);
       await tester.pumpAndSettle();
@@ -478,13 +478,13 @@ void main() {
     );
   }
 
-  testWidgets('startup shows a static wordmark while identity is unknown', (
+  testWidgets('startup keeps a plain background while identity is unknown', (
     tester,
   ) async {
     await tester.pumpWidget(const MaterialApp(home: BrandSessionLoading()));
     await tester.pump();
     expect(find.byType(BrandLogo), findsNothing);
-    expect(find.text(BrandSessionLoading.tagline), findsOneWidget);
+    expect(find.text('Shiftly'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 
@@ -499,10 +499,7 @@ void main() {
       tester.widget<Scaffold>(find.byType(Scaffold)).backgroundColor,
       const Color(0xFF101426),
     );
-    expect(
-      tester.widget<Text>(find.text(BrandSessionLoading.tagline)).style!.color,
-      const Color(0xFFEDF6F8),
-    );
+    expect(find.text('Shiftly'), findsNothing);
     expect(find.byType(CircularProgressIndicator), findsNothing);
     expect(tester.takeException(), isNull);
   });

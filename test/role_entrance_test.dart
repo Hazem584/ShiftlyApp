@@ -2,11 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shiftly/core/localization/app_localizations.dart';
+import 'package:shiftly/core/localization/arabic_translations.dart';
 import 'package:shiftly/core/session/session_state.dart';
 import 'package:shiftly/core/widgets/brand_session_loading.dart';
 import 'package:shiftly/core/widgets/role_entrance.dart';
 
+import 'package:shiftly/core/widgets/scenes/activity.dart';
 import 'package:shiftly/core/widgets/scenes/launch_art.dart';
+import 'package:shiftly/core/widgets/scenes/scene_caption.dart';
+import 'package:shiftly/core/widgets/scenes/scene_view.dart';
 
 Widget app(SessionStatus status, {bool still = false, bool ar = false}) =>
     MaterialApp(
@@ -53,7 +57,11 @@ void main() {
       expect(splash, findsNothing);
       await tester.pumpWidget(app(employee, ar: true));
       await tester.pump(const Duration(milliseconds: 400));
-      expect(find.text('شيفتك في لمحة'), findsOneWidget);
+      final shown = tester.widget<SceneView>(find.byType(SceneView)).activity;
+      expect(
+        find.text(arabicTranslations[sceneCaption(shown)]!),
+        findsOneWidget,
+      );
       expect(Directionality.of(tester.element(splash)), TextDirection.rtl);
       expect(find.text('home'), findsOneWidget);
       await tester.pump(const Duration(milliseconds: 1500));
@@ -70,9 +78,35 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+  for (final ar in [true, false]) {
+    testWidgets('each launch scene has one localized caption ar=$ar', (
+      tester,
+    ) async {
+      final seen = <String>{};
+      for (final scene in Activity.values.take(12)) {
+        LaunchArt.role = scene.index >= 6;
+        LaunchArt.scene = scene;
+        LaunchArt.finished = false;
+        await tester.pumpWidget(
+          app(LaunchArt.role! ? manager : employee, ar: ar),
+        );
+        expect(
+          tester.widget<SceneView>(find.byType(SceneView)).activity,
+          scene,
+        );
+        final text = find.descendant(of: splash, matching: find.byType(Text));
+        final caption = tester.widget<Text>(text).data!;
+        expect(caption, isNot('Shiftly'));
+        expect(RegExp(r'[ء-ي]').hasMatch(caption), ar);
+        expect(seen.add(caption), isTrue);
+        await tester.pumpWidget(const SizedBox());
+      }
+    });
+  }
   testWidgets('manager cold start uses team scene', (tester) async {
     await tester.pumpWidget(app(manager));
-    expect(find.text('Your team at a glance'), findsOneWidget);
+    expect(find.text(sceneCaption(LaunchArt.scene!)), findsOneWidget);
+    expect(find.text('Shiftly'), findsNothing);
     await tester.tap(splash);
     await tester.pump();
     expect(splash, findsNothing);
