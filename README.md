@@ -108,3 +108,7 @@ Select Next salary to plan payments. The payment date selects a cycle automatica
 ## Team management
 
 Managers can focus search with Ctrl+F. Team tools load all pages matching the search on demand, allow a saved filter and sort per account and workspace, export CSV, compare attendance or assign a task to up to 50 active people. Cards display elapsed time since clock-in, including breaks, based on the latest refresh. The attendance tab compares calendar days and recorded hours against the previous month. These figures are independent of payroll. Activity shows task creation, attendance events, document expiry alerts and private notes. Deploy the manager_notes backend migration and API before releasing the client. Renewing an invitation invalidates its previous token and requires sharing the new code manually.
+
+## Scoped team management
+
+Active workspace members with operational grants can switch between their existing shell and Manage. Access is rechecked every 45 seconds and on refresh. Each request is authorized on the API. Deploy the leadership API and its migration first. Team insights and batch selection use the visible 30-member page. A batch sends independent operations, so failed employees can be retried separately.

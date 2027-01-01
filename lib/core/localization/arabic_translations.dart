@@ -1,3 +1,4 @@
+import 'arabic_leadership.dart';
 import 'arabic_missing_ui_translations.dart';
 import 'arabic_password_recovery_translations.dart';
 import 'arabic_phase1_ux_translations.dart';
@@ -73,4 +74,5 @@ const arabicTranslations = <String, String>{
   ...arabicMissingUiTranslations,
   ...arabicSalaryExpensesTranslations,
   ...teamToolsArabic,
+  ...leadershipArabic,
 };
