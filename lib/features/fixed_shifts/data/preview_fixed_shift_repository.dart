@@ -95,10 +95,15 @@ class PreviewFixedShiftRepository implements FixedShiftRepository {
     String? extraAuthorizationId,
     AttendanceLocationPoint? location,
     String? selfieBase64,
+    String? deviceId,
+    String? deviceName,
+    bool? livenessVerified,
   }) async => _unsupported();
   @override
   Future<FlexibleAttendance> flexibleClockOut(
     String attendanceId, {
     AttendanceLocationPoint? location,
+    String? deviceId,
+    String? deviceName,
   }) async => _unsupported();
 }

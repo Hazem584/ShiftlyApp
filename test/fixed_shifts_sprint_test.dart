@@ -241,6 +241,9 @@ class _FakeRepository implements FixedShiftRepository {
     String? extraAuthorizationId,
     AttendanceLocationPoint? location,
     String? selfieBase64,
+    String? deviceId,
+    String? deviceName,
+    bool? livenessVerified,
   }) async {
     clockInIds.add(clientAttendanceId);
     if (clockInIds.length == 1) {
@@ -253,6 +256,8 @@ class _FakeRepository implements FixedShiftRepository {
   Future<FlexibleAttendance> flexibleClockOut(
     String attendanceId, {
     AttendanceLocationPoint? location,
+    String? deviceId,
+    String? deviceName,
   }) async => attendance(clockOutAt: '2026-10-07T03:01:00.000Z');
   @override
   Future<PendingClockIn?> loadPendingClockIn({
@@ -1732,6 +1737,9 @@ class _ControlledRepository extends _FakeRepository {
     String? extraAuthorizationId,
     AttendanceLocationPoint? location,
     String? selfieBase64,
+    String? deviceId,
+    String? deviceName,
+    bool? livenessVerified,
   }) async {
     payloads.add({
       'workspaceId': workspaceId,
@@ -1763,6 +1771,8 @@ class _ControlledRepository extends _FakeRepository {
   Future<FlexibleAttendance> flexibleClockOut(
     String attendanceId, {
     AttendanceLocationPoint? location,
+    String? deviceId,
+    String? deviceName,
   }) async {
     final canonical = FlexibleAttendance.fromJson({
       ..._attendance(clockOutAt: '2026-10-06T20:00:00Z'),

@@ -52,6 +52,7 @@ Future<FixedShiftMutationResult> submitPendingClockIn(
         throw const ApiException(message: 'Offline', kind: FailureKind.network);
       }
     }
+    final device = recovered == null ? await host.readDeviceInfo() : null;
     final canonical =
         recovered ??
         await host.repository.flexibleClockIn(
@@ -62,6 +63,9 @@ Future<FixedShiftMutationResult> submitPendingClockIn(
           extraAuthorizationId: pending.extraAuthorizationId,
           location: location,
           selfieBase64: selfieBase64,
+          deviceId: device?.id,
+          deviceName: device?.name,
+          livenessVerified: host.lastSelfieLivenessVerified,
         );
     if (!host.current(scope, generation, revision)) {
       return FixedShiftMutationResult.stale;

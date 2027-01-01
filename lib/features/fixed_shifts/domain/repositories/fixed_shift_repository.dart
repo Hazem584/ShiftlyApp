@@ -50,10 +50,15 @@ abstract interface class FixedShiftRepository {
     String? extraAuthorizationId,
     AttendanceLocationPoint? location,
     String? selfieBase64,
+    String? deviceId,
+    String? deviceName,
+    bool? livenessVerified,
   });
   Future<FlexibleAttendance> flexibleClockOut(
     String attendanceId, {
     AttendanceLocationPoint? location,
+    String? deviceId,
+    String? deviceName,
   });
   Future<PendingClockIn?> loadPendingClockIn({
     required String userId,

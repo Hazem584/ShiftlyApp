@@ -83,6 +83,9 @@ class ApiFixedShiftRepository extends ApiFixedShiftExtraAndIntentClient
     String? extraAuthorizationId,
     AttendanceLocationPoint? location,
     String? selfieBase64,
+    String? deviceId,
+    String? deviceName,
+    bool? livenessVerified,
   }) => _attendance(
     () => dio.post<Object?>(
       '/attendance/flexible/clock-in',
@@ -94,6 +97,9 @@ class ApiFixedShiftRepository extends ApiFixedShiftExtraAndIntentClient
         'extraAuthorizationId': ?extraAuthorizationId,
         if (location != null) 'location': location.toJson(),
         'selfieBase64': ?selfieBase64,
+        'deviceId': ?deviceId,
+        'deviceName': ?deviceName,
+        'livenessVerified': ?livenessVerified,
       },
     ),
   );
@@ -102,10 +108,18 @@ class ApiFixedShiftRepository extends ApiFixedShiftExtraAndIntentClient
   Future<FlexibleAttendance> flexibleClockOut(
     String attendanceId, {
     AttendanceLocationPoint? location,
+    String? deviceId,
+    String? deviceName,
   }) => _attendance(
     () => dio.post<Object?>(
       '/attendance/$attendanceId/clock-out',
-      data: location == null ? null : {'location': location.toJson()},
+      data: (location == null && deviceId == null && deviceName == null)
+          ? null
+          : {
+              if (location != null) 'location': location.toJson(),
+              'deviceId': ?deviceId,
+              'deviceName': ?deviceName,
+            },
     ),
   );
 

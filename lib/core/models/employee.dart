@@ -37,6 +37,9 @@ class Employee extends Equatable {
     this.standardShiftHours = 8,
     this.hourlyRate,
     this.payrollWorkDays = 26,
+    this.hasTrustedDevice = false,
+    this.trustedDeviceName,
+    this.trustedDeviceBoundAt,
     this.createdAt,
     this.updatedAt,
   });
@@ -55,6 +58,9 @@ class Employee extends Equatable {
   final double? monthlySalary, configuredDailyRate, weeklySalary, hourlyRate;
   final int weeklyWorkDays, payrollWorkDays;
   final double standardShiftHours;
+  final bool hasTrustedDevice;
+  final String? trustedDeviceName;
+  final DateTime? trustedDeviceBoundAt;
 
   double? get dailyRate => computeEmployeeDailyRate(
     payType: payType,

@@ -91,4 +91,15 @@ class ApiWorkforceRepository extends ApiWorkforceBase
     );
     return parseEmployee(asJsonMap(res.data));
   });
+
+  @override
+  Future<Employee> resetTrustedDevice({
+    required String workspaceId,
+    required String membershipId,
+  }) => request(() async {
+    final res = await dio.delete<Object?>(
+      '${ApiEndpoints.employee(workspaceId, membershipId)}/trusted-device',
+    );
+    return parseEmployee(asJsonMap(res.data));
+  });
 }

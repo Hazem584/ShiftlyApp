@@ -50,6 +50,20 @@ class _Fake implements DashboardRepository {
     if (error != null) throw error!;
     return employee;
   }
+
+  @override
+  Future<LaborRadarData?> getLaborRadar(String workspaceId) async => null;
+
+  @override
+  Future<List<AnomalyRadarItem>> getAnomalyRadar(String workspaceId) async =>
+      const [];
+
+  @override
+  Future<CopilotReply> askCopilot(
+    String workspaceId,
+    String question, {
+    String locale = 'en',
+  }) async => const CopilotReply(answer: '', intent: 'SUMMARY');
 }
 
 Future<void> _settle() => Future<void>.delayed(Duration.zero);

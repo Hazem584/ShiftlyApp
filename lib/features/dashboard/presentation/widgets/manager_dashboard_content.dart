@@ -11,6 +11,7 @@ import 'package:shiftly/features/dashboard/presentation/widgets/manager_dashboar
 import 'package:shiftly/features/manager_experience/presentation/manager_attendance_overview.dart';
 import 'package:shiftly/features/manager_experience/presentation/manager_expiring_documents_card.dart';
 import 'package:shiftly/features/manager_experience/presentation/manager_punctuality_card.dart';
+import 'package:shiftly/features/manager_experience/presentation/manager_radar_cards.dart';
 import 'package:shiftly/features/manager_experience/presentation/manager_review_summary.dart';
 import 'package:shiftly/features/manager_experience/presentation/manager_setup_wizard_card.dart';
 
@@ -73,6 +74,11 @@ class ManagerDashboardContent extends StatelessWidget {
           const SizedBox(height: 12),
           MotionEntry(order: 2, child: const DashboardActions.manager()),
           ManagerFocus(data),
+          if (scope != null && scope.workspaceId.isNotEmpty)
+            buildManagerRadarCards(
+              workspaceId: scope.workspaceId,
+              refreshToken: data.generatedAt,
+            ),
           if (data.summary.totalCheckInsMonth > 0) ...[
             const SizedBox(height: 16),
             MotionEntry(

@@ -63,6 +63,13 @@ String? apiErrorAttendanceMessage(String? code) => switch (code) {
     'GPS signal is too weak. Move near a window or outdoors and retry.',
   'MOCK_LOCATION_DETECTED' =>
     'Disable mock location apps before recording attendance.',
+  'DEVICE_MISMATCH' => 'This account is bound to another device. Ask your manager to reset your trusted device.',
+  'DEVICE_ID_REQUIRED' =>
+    'Device verification is required to clock in at this workspace.',
+  'IMPOSSIBLE_TRAVEL_DETECTED' =>
+    'Unusual location jump detected. Disable any GPS spoofing apps and retry.',
+  'SELFIE_LIVENESS_REQUIRED' =>
+    'Complete the live camera check before clocking in.',
   'WORK_LOCATION_NAME_CONFLICT' =>
     'An active work location already uses this name.',
   'WORK_LOCATION_NOT_FOUND' => 'That work location could not be found.',

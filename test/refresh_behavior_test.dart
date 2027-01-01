@@ -22,6 +22,17 @@ class _Pending implements DashboardRepository, AttendanceReportRepository {
   Future<EmployeeDashboardData> getEmployeeDashboard(String workspaceId) =>
       throw UnimplementedError();
   @override
+  Future<LaborRadarData?> getLaborRadar(String workspaceId) async => null;
+  @override
+  Future<List<AnomalyRadarItem>> getAnomalyRadar(String workspaceId) async =>
+      const [];
+  @override
+  Future<CopilotReply> askCopilot(
+    String workspaceId,
+    String question, {
+    String locale = 'en',
+  }) async => const CopilotReply(answer: '', intent: 'SUMMARY');
+  @override
   Future<AttendanceReport> load({
     required String workspaceId,
     required String workspaceName,

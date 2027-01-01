@@ -36,10 +36,13 @@ Future<FixedShiftMutationResult> performFlexibleClockOut(
   try {
     location = await host.readLocation(requiredForPunch: false);
     if (!isCurrent()) return FixedShiftMutationResult.stale;
+    final device = await host.readDeviceInfo();
     final repo = host.repository;
     final canonical = await repo.flexibleClockOut(
       active.id,
       location: location,
+      deviceId: device?.id,
+      deviceName: device?.name,
     );
     if (!isCurrent()) return FixedShiftMutationResult.stale;
     if (canonical.id != active.id ||

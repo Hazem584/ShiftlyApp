@@ -39,6 +39,8 @@ class _DelayedClockOutRepository extends PreviewFixedShiftRepository
   Future<FlexibleAttendance> flexibleClockOut(
     String attendanceId, {
     AttendanceLocationPoint? location,
+    String? deviceId,
+    String? deviceName,
   }) {
     started.complete();
     return response.future;

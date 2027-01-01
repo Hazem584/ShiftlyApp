@@ -3,6 +3,7 @@ import 'dart:js_interop';
 import 'package:flutter/widgets.dart';
 import 'package:shiftly/core/error/api_exception.dart';
 import 'package:shiftly/core/error/failure.dart';
+import 'package:shiftly/core/location/captured_selfie.dart';
 import 'package:shiftly/core/location/selfie_capture.dart';
 
 @JS('eval')
@@ -80,7 +81,7 @@ final _frontCameraOverlayScript = _frontCameraOverlayTemplate
     )
     .replaceFirst('__BUTTON__', attendanceSelfieButtonLabel);
 
-Future<String?> showFrontCamera(BuildContext context) async {
+Future<CapturedSelfie?> showFrontCamera(BuildContext context) async {
   final isAr = Localizations.maybeLocaleOf(context)?.languageCode == 'ar';
   final script = _frontCameraOverlayScript
       .replaceFirst('__DIR__', isAr ? 'rtl' : 'ltr')
@@ -88,7 +89,9 @@ Future<String?> showFrontCamera(BuildContext context) async {
   try {
     final promise = _jsEval(script.toJS) as JSPromise<JSString?>;
     final result = (await promise.toDart)?.toDart ?? '';
-    if (result != '__ERROR__') return result.isEmpty ? null : result;
+    if (result != '__ERROR__') {
+      return result.isEmpty ? null : CapturedSelfie(base64: result);
+    }
   } catch (_) {}
   throw const ApiException(
     code: 'SELFIE_CAMERA_UNAVAILABLE',

@@ -1,8 +1,10 @@
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:shiftly/core/device/attendance_device_info.dart';
 import 'package:shiftly/core/error/api_exception.dart';
 import 'package:shiftly/core/error/failure.dart';
+import 'package:shiftly/core/location/captured_selfie.dart';
 import 'package:shiftly/core/location/location_reader.dart';
 import 'package:shiftly/core/location/selfie_capture.dart';
 import 'package:shiftly/core/session/feature_scope.dart';
@@ -24,6 +26,8 @@ class FlexibleAttendanceCubit extends Cubit<FlexibleAttendanceState>
     DateTime Function()? now,
     AttendanceLocationReader? locationReader,
     this._selfieReader,
+    this._selfieCaptureReader,
+    this._deviceInfoReader,
   }) : _now = now ?? DateTime.now,
        _uuid = uuid ?? fixedShiftUuid,
        _locationReader = locationReader ?? readDeviceAttendanceLocation,
@@ -34,6 +38,10 @@ class FlexibleAttendanceCubit extends Cubit<FlexibleAttendanceState>
   final DateTime Function() _now;
   final AttendanceLocationReader _locationReader;
   final AttendanceSelfieReader? _selfieReader;
+  final Future<CapturedSelfie?> Function({required bool requiredForPunch})?
+  _selfieCaptureReader;
+  final Future<AttendanceDeviceInfo?> Function()? _deviceInfoReader;
+  bool _lastLivenessVerified = false;
   FeatureSessionScope? _scope;
   int _generation = 0, _revision = 0;
   bool _refreshQueued = false, _busy = false;
@@ -126,11 +134,26 @@ class FlexibleAttendanceCubit extends Cubit<FlexibleAttendanceState>
   }
 
   @override
+  bool get lastSelfieLivenessVerified => _lastLivenessVerified;
+
+  @override
+  Future<AttendanceDeviceInfo?> readDeviceInfo() =>
+      _deviceInfoReader?.call() ?? Future.value(null);
+
+  @override
   Future<String?> readSelfie() async {
+    _lastLivenessVerified = false;
     final mode = state.eligibility?.selfieMode ?? 'OFF';
     if (mode == 'OFF') return null;
     final required = mode == 'REQUIRED';
-    final selfie = await _selfieReader?.call(requiredForPunch: required);
+    String? selfie;
+    if (_selfieCaptureReader != null) {
+      final captured = await _selfieCaptureReader(requiredForPunch: required);
+      _lastLivenessVerified = captured?.livenessVerified ?? false;
+      selfie = captured?.base64;
+    } else {
+      selfie = await _selfieReader?.call(requiredForPunch: required);
+    }
     if ((selfie == null || selfie.isEmpty) && required) {
       throw const ApiException(
         code: 'SELFIE_REQUIRED',

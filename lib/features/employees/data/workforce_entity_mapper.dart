@@ -79,6 +79,9 @@ Employee parseEmployee(Map<String, Object?> json) => Employee(
     final int count when count >= 1 && count <= 31 => count,
     _ => 26,
   },
+  hasTrustedDevice: json['hasTrustedDevice'] == true,
+  trustedDeviceName: optionalString(json['trustedDeviceName']),
+  trustedDeviceBoundAt: optionalDate(json['trustedDeviceBoundAt']),
   createdAt: requiredDate(json, 'createdAt'),
   updatedAt: requiredDate(json, 'updatedAt'),
 );

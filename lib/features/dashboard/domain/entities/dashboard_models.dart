@@ -1,3 +1,5 @@
+export 'package:shiftly/features/dashboard/domain/entities/anomaly_radar_item.dart';
+export 'package:shiftly/features/dashboard/domain/entities/copilot_reply.dart';
 export 'package:shiftly/features/dashboard/domain/entities/dashboard_attendance.dart';
 export 'package:shiftly/features/dashboard/domain/entities/dashboard_attendance_status.dart';
 export 'package:shiftly/features/dashboard/domain/entities/dashboard_data.dart';
@@ -9,4 +11,6 @@ export 'package:shiftly/features/dashboard/domain/entities/employee_dashboard_id
 export 'package:shiftly/features/dashboard/domain/entities/employee_dashboard_leave.dart';
 export 'package:shiftly/features/dashboard/domain/entities/employee_dashboard_shift.dart';
 export 'package:shiftly/features/dashboard/domain/entities/employee_dashboard_summary.dart';
+export 'package:shiftly/features/dashboard/domain/entities/labor_radar_alert.dart';
+export 'package:shiftly/features/dashboard/domain/entities/labor_radar_data.dart';
 export 'package:shiftly/features/dashboard/domain/entities/manager_dashboard_summary.dart';

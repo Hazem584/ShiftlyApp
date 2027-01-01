@@ -1,4 +1,5 @@
 import 'package:shiftly/app/app_composition_state.dart';
+import 'package:shiftly/core/device/attendance_device_identity.dart';
 import 'package:shiftly/core/session/session_coordinator.dart';
 import 'package:shiftly/features/attendance/presentation/cubit/employee_attendance_cubit.dart';
 import 'package:shiftly/features/attendance/presentation/cubit/employee_leave_requests_cubit.dart';
@@ -56,11 +57,12 @@ void initializeWorkforceComposition(
       registered<NotificationsCubit>() ?? NotificationsCubit(c.notifications);
   c.flexibleAttendanceCubit = FlexibleAttendanceCubit(
     c.fixedShifts,
-    selfieReader: ({required requiredForPunch}) async {
+    deviceInfoReader: readAttendanceDeviceInfo,
+    selfieCaptureReader: ({required requiredForPunch}) async {
       final context =
           c.router.routerDelegate.navigatorKey.currentState?.overlay?.context;
       if (context == null || !context.mounted) return null;
-      return showAttendanceSelfieCamera(context);
+      return showAttendanceSelfieCapture(context);
     },
     onAttendanceChanged: () async {
       await c.employeeAttendanceCubit.load(refresh: true);

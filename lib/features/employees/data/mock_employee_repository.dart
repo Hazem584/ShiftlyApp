@@ -97,4 +97,12 @@ class MockEmployeeRepository implements EmployeeRepository {
     workspaceId: workspaceId,
     membershipId: membershipId,
   );
+  @override
+  Future<Employee> resetTrustedDevice({
+    required String workspaceId,
+    required String membershipId,
+  }) => getWorkspaceEmployee(
+    workspaceId: workspaceId,
+    membershipId: membershipId,
+  );
 }

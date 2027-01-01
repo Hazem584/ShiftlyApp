@@ -37,6 +37,15 @@ class _Repository implements EmployeeRepository, InvitationRepository {
   int updateCalls = 0;
 
   @override
+  Future<Employee> resetTrustedDevice({
+    required String workspaceId,
+    required String membershipId,
+  }) => getWorkspaceEmployee(
+    workspaceId: workspaceId,
+    membershipId: membershipId,
+  );
+
+  @override
   Future<EmployeePage> listEmployees({
     required String workspaceId,
     String search = '',

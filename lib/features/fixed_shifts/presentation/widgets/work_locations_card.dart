@@ -22,6 +22,10 @@ Widget buildWorkLocationsCard({
   required ValueChanged<WorkspaceWorkLocation> onEdit,
   required ValueChanged<WorkspaceWorkLocation> onArchive,
   required VoidCallback onRefresh,
+  bool deviceBindingEnabled = false,
+  bool selfieLivenessRequired = false,
+  ValueChanged<bool>? onDeviceBindingChanged,
+  ValueChanged<bool>? onLivenessChanged,
 }) {
   final disabled = loading || busy;
   final scheme = Theme.of(context).colorScheme;
@@ -38,6 +42,10 @@ Widget buildWorkLocationsCard({
         onModeChanged,
         onSelfieModeChanged,
         onRefresh,
+        deviceBindingEnabled: deviceBindingEnabled,
+        selfieLivenessRequired: selfieLivenessRequired,
+        onDeviceBindingChanged: onDeviceBindingChanged,
+        onLivenessChanged: onLivenessChanged,
       ),
       const SizedBox(height: 14),
       SurfaceCard(

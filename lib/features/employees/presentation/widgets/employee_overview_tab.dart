@@ -4,6 +4,7 @@ import 'package:shiftly/core/models/employee.dart';
 import 'package:shiftly/core/theme/app_theme.dart';
 import 'package:shiftly/features/employees/presentation/widgets/employee_information_sections.dart';
 import 'package:shiftly/features/employees/presentation/widgets/employee_status_action.dart';
+import 'package:shiftly/features/employees/presentation/widgets/employee_trusted_device_card.dart';
 import 'package:shiftly/features/employees/presentation/widgets/employee_work_section.dart';
 
 class EmployeeOverviewTab extends StatelessWidget {
@@ -29,6 +30,14 @@ class EmployeeOverviewTab extends StatelessWidget {
         EmployeeContactSection(employee: employee),
         const SizedBox(height: AppSpacing.l),
         EmployeeWorkSection(employee: employee),
+        if (employee.hasTrustedDevice) ...[
+          const SizedBox(height: AppSpacing.l),
+          EmployeeTrustedDeviceCard(
+            employee: employee,
+            workspaceId: workspaceId,
+            membershipId: membershipId,
+          ),
+        ],
         if (active || suspended) ...[
           const SizedBox(height: AppSpacing.l),
           FilledButton.tonalIcon(

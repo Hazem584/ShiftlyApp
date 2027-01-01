@@ -66,6 +66,23 @@ class MockDashboardRepository implements DashboardRepository {
       recentLeaveRequests: const [],
     );
   }
+
+  @override
+  Future<LaborRadarData?> getLaborRadar(String workspaceId) async => null;
+
+  @override
+  Future<List<AnomalyRadarItem>> getAnomalyRadar(String workspaceId) async =>
+      const [];
+
+  @override
+  Future<CopilotReply> askCopilot(
+    String workspaceId,
+    String question, {
+    String locale = 'en',
+  }) async => const CopilotReply(
+    answer: 'Copilot preview is available with live workspace data.',
+    intent: 'SUMMARY',
+  );
 }
 
 String _date(DateTime value) =>

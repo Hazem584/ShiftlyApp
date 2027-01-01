@@ -129,6 +129,9 @@ class _GeofenceRepo implements FixedShiftRepository {
     String? extraAuthorizationId,
     AttendanceLocationPoint? location,
     String? selfieBase64,
+    String? deviceId,
+    String? deviceName,
+    bool? livenessVerified,
   }) async {
     lastClockInLocation = location;
     lastSelfieBase64 = selfieBase64;
@@ -161,6 +164,8 @@ class _GeofenceRepo implements FixedShiftRepository {
   Future<FlexibleAttendance> flexibleClockOut(
     String attendanceId, {
     AttendanceLocationPoint? location,
+    String? deviceId,
+    String? deviceName,
   }) async {
     lastClockOutLocation = location;
     return FlexibleAttendance(
@@ -401,6 +406,9 @@ class _UnavailableClockInRepository extends _GeofenceRepo
     String? extraAuthorizationId,
     AttendanceLocationPoint? location,
     String? selfieBase64,
+    String? deviceId,
+    String? deviceName,
+    bool? livenessVerified,
   }) async =>
       throw const ApiException(message: 'Offline', kind: FailureKind.network);
 

@@ -41,6 +41,13 @@ abstract interface class EmployeeRepository {
     workspaceId: workspaceId,
     membershipId: membershipId,
   );
+  Future<Employee> resetTrustedDevice({
+    required String workspaceId,
+    required String membershipId,
+  }) => getWorkspaceEmployee(
+    workspaceId: workspaceId,
+    membershipId: membershipId,
+  );
   List<Shift> get availableShifts;
   List<WorkLocation> get availableLocations;
 }

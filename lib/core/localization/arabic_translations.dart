@@ -1,3 +1,7 @@
+import 'arabic_anomaly_radar_translations.dart';
+import 'arabic_anti_fraud_translations.dart';
+import 'arabic_copilot_translations.dart';
+import 'arabic_labor_radar_translations.dart';
 import 'arabic_missing_ui_translations.dart';
 import 'arabic_password_recovery_translations.dart';
 import 'arabic_phase1_ux_translations.dart';
@@ -73,4 +77,8 @@ const arabicTranslations = <String, String>{
   ...arabicMissingUiTranslations,
   ...arabicSalaryExpensesTranslations,
   ...teamToolsArabic,
+  ...arabicAntiFraudTranslations,
+  ...arabicLaborRadarTranslations,
+  ...arabicAnomalyRadarTranslations,
+  ...arabicCopilotTranslations,
 };

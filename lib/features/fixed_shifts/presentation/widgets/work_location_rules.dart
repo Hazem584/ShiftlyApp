@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:shiftly/core/localization/app_localizations.dart';
 import 'package:shiftly/core/widgets/surface_card.dart';
 
+import 'anti_fraud_rules_toggles.dart';
 import 'attendance_rule_selector.dart';
 
 Widget workLocationRules(
@@ -11,8 +12,12 @@ Widget workLocationRules(
   bool disabled,
   ValueChanged<String> onModeChanged,
   ValueChanged<String> onSelfieModeChanged,
-  VoidCallback onRefresh,
-) {
+  VoidCallback onRefresh, {
+  bool deviceBindingEnabled = false,
+  bool selfieLivenessRequired = false,
+  ValueChanged<bool>? onDeviceBindingChanged,
+  ValueChanged<bool>? onLivenessChanged,
+}) {
   final scheme = Theme.of(context).colorScheme;
   final theme = Theme.of(context);
   return SurfaceCard(
@@ -70,6 +75,16 @@ Widget workLocationRules(
           disabled,
           onSelfieModeChanged,
         ),
+        if (onDeviceBindingChanged != null && onLivenessChanged != null)
+          antiFraudRulesToggles(
+            context: context,
+            selfieMode: selfieMode,
+            deviceBindingEnabled: deviceBindingEnabled,
+            selfieLivenessRequired: selfieLivenessRequired,
+            disabled: disabled,
+            onDeviceBindingChanged: onDeviceBindingChanged,
+            onLivenessChanged: onLivenessChanged,
+          ),
       ],
     ),
   );

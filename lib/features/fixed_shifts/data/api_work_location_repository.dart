@@ -39,6 +39,59 @@ class ApiWorkLocationRepository implements WorkLocationRepository {
   });
 
   @override
+  Future<WorkspaceAttendancePolicies> getAntiFraudPolicies(String w) => _run(
+    () async {
+      final res = await _dio.get<Object?>('/workspaces/$w');
+      final json = ApiModelParser.map(res.data);
+      return WorkspaceAttendancePolicies(
+        geofenceMode:
+            ApiModelParser.optionalString(json['geofenceMode']) ?? 'OFF',
+        selfieMode: ApiModelParser.optionalString(json['selfieMode']) ?? 'OFF',
+        deviceBindingEnabled: json['deviceBindingEnabled'] == true,
+        selfieLivenessRequired: json['selfieLivenessRequired'] == true,
+      );
+    },
+  );
+
+  @override
+  Future<WorkspaceAttendancePolicies> updateAntiFraudPolicies(
+    String w, {
+    String? geofenceMode,
+    String? selfieMode,
+    bool? deviceBindingEnabled,
+    bool? selfieLivenessRequired,
+  }) => _run(() async {
+    final res = await _dio.patch<Object?>(
+      '/workspaces/$w/geofence',
+      data: {
+        'geofenceMode': ?geofenceMode,
+        'selfieMode': ?selfieMode,
+        'deviceBindingEnabled': ?deviceBindingEnabled,
+        'selfieLivenessRequired': ?selfieLivenessRequired,
+      },
+    );
+    final json = ApiModelParser.map(res.data);
+    return WorkspaceAttendancePolicies(
+      geofenceMode:
+          ApiModelParser.optionalString(json['geofenceMode']) ??
+          geofenceMode ??
+          'OFF',
+      selfieMode:
+          ApiModelParser.optionalString(json['selfieMode']) ??
+          selfieMode ??
+          'OFF',
+      deviceBindingEnabled:
+          json['deviceBindingEnabled'] as bool? ??
+          deviceBindingEnabled ??
+          false,
+      selfieLivenessRequired:
+          json['selfieLivenessRequired'] as bool? ??
+          selfieLivenessRequired ??
+          false,
+    );
+  });
+
+  @override
   Future<List<WorkspaceWorkLocation>> list(
     String w, {
     bool includeArchived = false,
