@@ -11,6 +11,8 @@ import 'package:shiftly/features/dashboard/data/api_dashboard_repository.dart';
 import 'package:shiftly/features/dashboard/domain/repositories/dashboard_repository.dart';
 import 'package:shiftly/features/dashboard/presentation/cubit/dashboard_cubit.dart';
 import 'package:shiftly/features/employees/presentation/cubit/employee_details_cubit.dart';
+import 'package:shiftly/features/field_tracking/data/api_field_tracking_repository.dart';
+import 'package:shiftly/features/field_tracking/domain/repositories/field_tracking_repository.dart';
 import 'package:shiftly/features/fixed_shifts/data/api_fixed_shift_repository.dart';
 import 'package:shiftly/features/fixed_shifts/data/api_schedule_exception_repository.dart';
 import 'package:shiftly/features/fixed_shifts/data/api_work_location_repository.dart';
@@ -32,6 +34,9 @@ void registerOperationsAndFactoryDependencies(GetIt t) {
   t
     ..registerLazySingleton<DashboardRepository>(
       () => ApiDashboardRepository(t()),
+    )
+    ..registerLazySingleton<FieldTrackingRepository>(
+      () => ApiFieldTrackingRepository(t()),
     )
     ..registerLazySingleton<FixedShiftRepository>(
       () => ApiFixedShiftRepository(

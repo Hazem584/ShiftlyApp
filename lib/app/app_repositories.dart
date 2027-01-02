@@ -7,6 +7,8 @@ import 'package:shiftly/features/dashboard/data/mock_dashboard_repository.dart';
 import 'package:shiftly/features/dashboard/domain/repositories/dashboard_repository.dart';
 import 'package:shiftly/features/employees/data/mock_employee_repository.dart';
 import 'package:shiftly/features/employees/domain/repositories/employee_repository.dart';
+import 'package:shiftly/features/field_tracking/data/mock_field_tracking_repository.dart';
+import 'package:shiftly/features/field_tracking/domain/repositories/field_tracking_repository.dart';
 import 'package:shiftly/features/fixed_shifts/data/preview_fixed_shift_repository.dart';
 import 'package:shiftly/features/fixed_shifts/domain/repositories/fixed_shift_repository.dart';
 import 'package:shiftly/features/invitations/data/mock_invitation_repository.dart';
@@ -78,6 +80,10 @@ class AppRepositories {
             : throw StateError(
                 'Authenticated apps must inject NotificationRepository.',
               ));
+    fieldTracking =
+        dependencies.fieldTrackingRepository ??
+        registered<FieldTrackingRepository>() ??
+        const MockFieldTrackingRepository();
   }
   late final EmployeeRepository employees;
   late final InvitationRepository invitations;
@@ -88,5 +94,6 @@ class AppRepositories {
   late final ProfileImagePicker profileImagePicker;
   late final AttendanceRepository attendance;
   late final FixedShiftRepository fixedShifts;
+  late final FieldTrackingRepository fieldTracking;
   late final NotificationRepository notifications;
 }

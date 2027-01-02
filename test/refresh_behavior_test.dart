@@ -31,6 +31,7 @@ class _Pending implements DashboardRepository, AttendanceReportRepository {
     String workspaceId,
     String question, {
     String locale = 'en',
+    List<({bool user, String text})> history = const [],
   }) async => const CopilotReply(answer: '', intent: 'SUMMARY');
   @override
   Future<AttendanceReport> load({

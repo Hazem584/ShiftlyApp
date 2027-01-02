@@ -40,6 +40,7 @@ class Employee extends Equatable {
     this.hasTrustedDevice = false,
     this.trustedDeviceName,
     this.trustedDeviceBoundAt,
+    this.fieldTrackingEnabled = false,
     this.createdAt,
     this.updatedAt,
   });
@@ -61,6 +62,7 @@ class Employee extends Equatable {
   final bool hasTrustedDevice;
   final String? trustedDeviceName;
   final DateTime? trustedDeviceBoundAt;
+  final bool fieldTrackingEnabled;
 
   double? get dailyRate => computeEmployeeDailyRate(
     payType: payType,

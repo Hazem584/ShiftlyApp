@@ -6,6 +6,8 @@ import 'package:shiftly/app/app_composition_session_binding.dart';
 import 'package:shiftly/app/app_composition_state.dart';
 import 'package:shiftly/app/app_composition_workforce_init.dart';
 import 'package:shiftly/core/session/session_state.dart';
+import 'package:shiftly/features/field_tracking/data/mock_field_tracking_repository.dart';
+import 'package:shiftly/features/field_tracking/domain/repositories/field_tracking_repository.dart';
 
 class AppComposition extends AppCompositionState {
   AppComposition(
@@ -60,6 +62,11 @@ class AppComposition extends AppCompositionState {
       applyCompositionSession(this, state, generation);
 
   Future<void> openTaskTap() => taskCoordinator.openPending();
+
+  FieldTrackingRepository get fieldTracking =>
+      dependencies.fieldTrackingRepository ??
+      registered<FieldTrackingRepository>() ??
+      const MockFieldTrackingRepository();
 
   void invalidateDashboardAndCalendar({bool reports = true}) {
     dashboardCubit.invalidate();

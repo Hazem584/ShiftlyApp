@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:shiftly/core/localization/app_localizations.dart';
 import 'package:shiftly/core/models/employee.dart';
 import 'package:shiftly/core/theme/app_theme.dart';
+import 'package:shiftly/features/employees/presentation/widgets/employee_field_tracking_card.dart';
 import 'package:shiftly/features/employees/presentation/widgets/employee_information_sections.dart';
 import 'package:shiftly/features/employees/presentation/widgets/employee_status_action.dart';
 import 'package:shiftly/features/employees/presentation/widgets/employee_trusted_device_card.dart';
@@ -30,6 +31,12 @@ class EmployeeOverviewTab extends StatelessWidget {
         EmployeeContactSection(employee: employee),
         const SizedBox(height: AppSpacing.l),
         EmployeeWorkSection(employee: employee),
+        const SizedBox(height: AppSpacing.l),
+        EmployeeFieldTrackingCard(
+          employee: employee,
+          workspaceId: workspaceId,
+          membershipId: membershipId,
+        ),
         if (employee.hasTrustedDevice) ...[
           const SizedBox(height: AppSpacing.l),
           EmployeeTrustedDeviceCard(

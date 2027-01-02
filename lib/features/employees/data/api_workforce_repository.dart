@@ -102,4 +102,17 @@ class ApiWorkforceRepository extends ApiWorkforceBase
     );
     return parseEmployee(asJsonMap(res.data));
   });
+
+  @override
+  Future<Employee> setFieldTracking({
+    required String workspaceId,
+    required String membershipId,
+    required bool enabled,
+  }) => request(() async {
+    final res = await dio.patch<Object?>(
+      ApiEndpoints.employee(workspaceId, membershipId),
+      data: {'fieldTrackingEnabled': enabled},
+    );
+    return parseEmployee(asJsonMap(res.data));
+  });
 }

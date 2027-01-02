@@ -25,6 +25,7 @@ List<Object?> employeeValues(Employee e) => [
   e.hasTrustedDevice,
   e.trustedDeviceName,
   e.trustedDeviceBoundAt,
+  e.fieldTrackingEnabled,
   e.createdAt,
   e.updatedAt,
   e.today,

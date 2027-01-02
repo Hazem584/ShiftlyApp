@@ -53,6 +53,8 @@ dependencies:
   stream_chat_flutter: 10.7.0
   stream_chat_persistence: 10.7.0
   local_auth: ^3.0.2
+  flutter_map: ^8.4.0
+  latlong2: ^0.10.1
 
 dev_dependencies:
   image: 4.3.0

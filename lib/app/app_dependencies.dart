@@ -8,6 +8,7 @@ import 'package:shiftly/features/chat/domain/repositories/chat_realtime.dart';
 import 'package:shiftly/features/chat/domain/repositories/chat_repository.dart';
 import 'package:shiftly/features/dashboard/domain/repositories/dashboard_repository.dart';
 import 'package:shiftly/features/employees/domain/repositories/employee_repository.dart';
+import 'package:shiftly/features/field_tracking/domain/repositories/field_tracking_repository.dart';
 import 'package:shiftly/features/fixed_shifts/domain/repositories/fixed_shift_repository.dart';
 import 'package:shiftly/features/invitations/domain/repositories/invitation_repository.dart';
 import 'package:shiftly/features/notifications/domain/repositories/notification_repository.dart';
@@ -35,6 +36,7 @@ class AppDependencies {
     this.chatRepository,
     this.chatRealtime,
     this.fixedShiftRepository,
+    this.fieldTrackingRepository,
     this.languageStore,
   });
 
@@ -58,5 +60,6 @@ class AppDependencies {
   final ChatRepository? chatRepository;
   final ChatRealtime? chatRealtime;
   final FixedShiftRepository? fixedShiftRepository;
+  final FieldTrackingRepository? fieldTrackingRepository;
   final LanguagePreferenceStore? languageStore;
 }

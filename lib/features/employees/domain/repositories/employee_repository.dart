@@ -48,6 +48,14 @@ abstract interface class EmployeeRepository {
     workspaceId: workspaceId,
     membershipId: membershipId,
   );
+  Future<Employee> setFieldTracking({
+    required String workspaceId,
+    required String membershipId,
+    required bool enabled,
+  }) => getWorkspaceEmployee(
+    workspaceId: workspaceId,
+    membershipId: membershipId,
+  );
   List<Shift> get availableShifts;
   List<WorkLocation> get availableLocations;
 }

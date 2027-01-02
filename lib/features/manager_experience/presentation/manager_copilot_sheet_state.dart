@@ -22,6 +22,7 @@ class ManagerCopilotSheetState extends State<ManagerCopilotSheet> {
     final text = raw.trim();
     if (text.isEmpty || _loading) return;
     _controller.clear();
+    final prior = [for (final m in _messages) (user: m.user, text: m.text)];
     final locale = Localizations.maybeLocaleOf(context)?.languageCode ?? 'en';
     setState(() {
       _messages.add((user: true, text: text, reply: null));
@@ -33,6 +34,7 @@ class ManagerCopilotSheetState extends State<ManagerCopilotSheet> {
         widget.workspaceId,
         text,
         locale: locale == 'ar' ? 'ar' : 'en',
+        history: prior.length > 6 ? prior.sublist(prior.length - 6) : prior,
       );
       if (!mounted) return;
       setState(() {

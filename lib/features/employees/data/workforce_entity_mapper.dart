@@ -82,6 +82,7 @@ Employee parseEmployee(Map<String, Object?> json) => Employee(
   hasTrustedDevice: json['hasTrustedDevice'] == true,
   trustedDeviceName: optionalString(json['trustedDeviceName']),
   trustedDeviceBoundAt: optionalDate(json['trustedDeviceBoundAt']),
+  fieldTrackingEnabled: json['fieldTrackingEnabled'] == true,
   createdAt: requiredDate(json, 'createdAt'),
   updatedAt: requiredDate(json, 'updatedAt'),
 );

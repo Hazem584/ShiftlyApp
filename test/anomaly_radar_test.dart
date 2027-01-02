@@ -21,6 +21,7 @@ class _FakeAnomalyRepo implements DashboardRepository {
     String workspaceId,
     String question, {
     String locale = 'en',
+    List<({bool user, String text})> history = const [],
   }) async => const CopilotReply(answer: '', intent: 'SUMMARY');
 
   @override

@@ -46,6 +46,16 @@ class _Repository implements EmployeeRepository, InvitationRepository {
   );
 
   @override
+  Future<Employee> setFieldTracking({
+    required String workspaceId,
+    required String membershipId,
+    required bool enabled,
+  }) => getWorkspaceEmployee(
+    workspaceId: workspaceId,
+    membershipId: membershipId,
+  );
+
+  @override
   Future<EmployeePage> listEmployees({
     required String workspaceId,
     String search = '',

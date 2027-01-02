@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shiftly/features/dashboard/domain/repositories/dashboard_repository.dart';
 
 import 'manager_copilot_sheet_state.dart';
+import 'resolve_dashboard_repository.dart';
 
 class ManagerCopilotSheet extends StatefulWidget {
   const ManagerCopilotSheet({required this.workspaceId, super.key});
@@ -14,7 +15,8 @@ class ManagerCopilotSheet extends StatefulWidget {
 }
 
 Future<void> showManagerCopilotSheet(BuildContext context, String workspaceId) {
-  final repo = context.read<DashboardRepository>();
+  final repo = resolveDashboardRepository(context);
+  if (repo == null) return Future.value();
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,

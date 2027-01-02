@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shiftly/features/dashboard/domain/repositories/dashboard_repository.dart';
 
 import 'manager_anomaly_radar_body.dart';
 import 'manager_anomaly_radar_card.dart';
+import 'resolve_dashboard_repository.dart';
 
 class ManagerAnomalyRadarCardState extends State<ManagerAnomalyRadarCard> {
   List<AnomalyRadarItem> _items = const [];
@@ -27,12 +27,8 @@ class ManagerAnomalyRadarCardState extends State<ManagerAnomalyRadarCard> {
   Future<void> _load() async {
     final generation = ++_generation;
     if (widget.workspaceId.isEmpty) return;
-    DashboardRepository repo;
-    try {
-      repo = context.read<DashboardRepository>();
-    } catch (_) {
-      return;
-    }
+    final repo = resolveDashboardRepository(context);
+    if (repo == null) return;
     try {
       final result = await repo.getAnomalyRadar(widget.workspaceId);
       if (!mounted || generation != _generation) return;

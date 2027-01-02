@@ -4,6 +4,8 @@ import 'package:shiftly/app/app_composition.dart';
 import 'package:shiftly/core/offline/read_sync_cubit.dart';
 import 'package:shiftly/features/chat/domain/repositories/chat_realtime.dart';
 import 'package:shiftly/features/chat/domain/repositories/chat_repository.dart';
+import 'package:shiftly/features/dashboard/domain/repositories/dashboard_repository.dart';
+import 'package:shiftly/features/field_tracking/domain/repositories/field_tracking_repository.dart';
 import 'package:shiftly/features/fixed_shifts/domain/repositories/fixed_shift_repository.dart';
 import 'package:shiftly/features/payroll/data/pdf_payslip_exporter.dart';
 import 'package:shiftly/features/payroll/domain/payroll_repository.dart';
@@ -33,6 +35,12 @@ Widget buildAppScopeProviders({
         create: (_) => NativeReportFileDelivery(),
       ),
       RepositoryProvider.value(value: composition.notifications),
+      RepositoryProvider<DashboardRepository>.value(
+        value: composition.dashboardCubit.repository,
+      ),
+      RepositoryProvider<FieldTrackingRepository>.value(
+        value: composition.fieldTracking,
+      ),
       RepositoryProvider<ChatRepository>.value(value: composition.chat),
       RepositoryProvider<ChatRealtime>.value(value: composition.chatRealtime),
       RepositoryProvider<FixedShiftRepository>.value(

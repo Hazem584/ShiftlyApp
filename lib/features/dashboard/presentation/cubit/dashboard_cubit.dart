@@ -11,6 +11,7 @@ class DashboardCubit extends Cubit<DashboardState> {
   DashboardCubit(this._repository) : super(const DashboardLoading());
 
   final DashboardRepository _repository;
+  DashboardRepository get repository => _repository;
   FeatureSessionScope? _scope;
   var _generation = 0;
   Completer<void>? _inFlight;

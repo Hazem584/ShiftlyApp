@@ -105,4 +105,13 @@ class MockEmployeeRepository implements EmployeeRepository {
     workspaceId: workspaceId,
     membershipId: membershipId,
   );
+  @override
+  Future<Employee> setFieldTracking({
+    required String workspaceId,
+    required String membershipId,
+    required bool enabled,
+  }) => getWorkspaceEmployee(
+    workspaceId: workspaceId,
+    membershipId: membershipId,
+  );
 }

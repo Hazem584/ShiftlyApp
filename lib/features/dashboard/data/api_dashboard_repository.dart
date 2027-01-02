@@ -62,10 +62,22 @@ class ApiDashboardRepository implements DashboardRepository {
     String workspaceId,
     String question, {
     String locale = 'en',
+    List<({bool user, String text})> history = const [],
   }) => _request(() async {
+    final turns = history.length > 6
+        ? history.sublist(history.length - 6)
+        : history;
     final response = await _dio.post<Object?>(
       '/workspaces/$workspaceId/dashboard/copilot',
-      data: {'question': question, 'locale': locale},
+      data: {
+        'question': question,
+        'locale': locale,
+        if (turns.isNotEmpty)
+          'history': [
+            for (final m in turns)
+              {'role': m.user ? 'user' : 'assistant', 'text': m.text},
+          ],
+      },
     );
     return CopilotReply.fromJson(ApiModelParser.map(response.data));
   });

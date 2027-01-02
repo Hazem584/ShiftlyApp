@@ -79,6 +79,7 @@ class MockDashboardRepository implements DashboardRepository {
     String workspaceId,
     String question, {
     String locale = 'en',
+    List<({bool user, String text})> history = const [],
   }) async => const CopilotReply(
     answer: 'Copilot preview is available with live workspace data.',
     intent: 'SUMMARY',
